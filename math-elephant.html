@@ -1,0 +1,1168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elephant Math</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: the Capybara Math layout on a savanna. Score pills on top, Elly the elephant by her waterhole on the left, the question card on the right. */
+:root{
+  color-scheme:light;
+  --sky:#dff4ff; --surface:#ffffff; --ink:#2b2157; --muted:#6a628f;
+  --coral:#ff5c8a; --teal:#0fb5a3; --sun:#ffc93c; --grape:#7b5cff; --grass:#f2cf6a; --grass-dark:#d9ab3c;
+  --ok:#0b8f6a; --ok-soft:#d6f8ea; --bad:#d6336c; --bad-soft:#ffe3ec; --line:#cfe6f5;
+  --skin:#a3adc2; --skin-dark:#8590a8; --ear-in:#f4b6c8; --water:#4db8ff;
+  --font-display:"Fredoka","Trebuchet MS",system-ui,sans-serif;
+  --font-body:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--sky);color:var(--ink);font-family:var(--font-body);font-weight:500;font-size:17px;line-height:1.4;padding:16px}
+h1,h2{font-family:var(--font-display);margin:0;line-height:1.1;text-wrap:balance}
+h1{font-size:32px;font-weight:700}
+p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer;border:none}
+button:focus-visible{outline:4px solid var(--grape);outline-offset:2px}
+.page{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill{background:var(--surface);border-radius:999px;padding:6px 16px 6px 8px;display:flex;align-items:center;gap:8px;font-weight:800;font-variant-numeric:tabular-nums;border:3px solid var(--line)}
+.pill i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-family:var(--font-display);color:#fff;font-size:16px}
+.pill small{font-size:13px;color:var(--muted);font-weight:700;display:block;line-height:1}
+.pill b{font-family:var(--font-display);font-size:20px;line-height:1.1;display:block}
+.p-points i{background:var(--coral)} .p-streak i{background:var(--grape)} .p-right i{background:var(--teal)} .p-stars i{background:var(--sun);color:var(--ink)}
+.opts{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.seg{display:flex;flex-wrap:wrap;background:var(--surface);border-radius:14px;padding:4px;gap:4px;border:3px solid var(--line)}
+.seg button{background:transparent;border-radius:10px;padding:7px 12px;font-weight:800;line-height:1.15}
+.seg button small{display:block;font-size:12px;font-weight:700;opacity:.75}
+.seg button .bst{color:#d99a00;font-size:12px;letter-spacing:1px}
+.seg button[aria-pressed="true"]{background:var(--grape);color:#fff}
+.seg button[aria-pressed="true"] .bst{color:var(--sun)}
+.opts .lab{font-weight:800;color:var(--muted);font-size:15px}
+.opt{display:flex;align-items:center;gap:8px}
+.game{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:14px;align-items:start}
+.stage{position:sticky;top:12px;background:linear-gradient(#cdeeff,#e9f7ff);border-radius:24px;overflow:hidden;min-height:380px;display:flex;align-items:flex-end;justify-content:center;border:3px solid var(--line)}
+.stage::before{content:"";position:absolute;right:26px;top:22px;width:64px;height:64px;border-radius:50%;background:var(--sun)}
+.stage::after{content:"";position:absolute;left:-10%;right:-10%;bottom:-70px;height:170px;border-radius:50%;background:var(--grass)}
+.stage[data-mood="sad"]{background:#c9d6ea}
+.stage[data-mood="sad"]::before{background:#eef2f8}
+.tree{position:absolute;right:6%;bottom:62px;width:120px;z-index:0}
+.pond{position:absolute;left:6%;bottom:16px;width:120px;height:26px;border-radius:50%;background:var(--water);opacity:.8;z-index:1}
+.walker{position:relative;z-index:2;width:min(64%,280px);margin-bottom:6px;will-change:transform}
+.ele{width:100%;height:auto;display:block;overflow:visible}
+.legs rect{transform-box:fill-box;transform-origin:50% 0}
+.walking .legs rect:nth-child(odd){animation:step .4s ease-in-out infinite alternate}
+.walking .legs rect:nth-child(even){animation:step .4s ease-in-out infinite alternate-reverse}
+.walking .body{animation:bob .4s ease-in-out infinite alternate}
+@keyframes step{from{transform:rotate(-12deg)}to{transform:rotate(12deg)}}
+@keyframes bob{from{transform:translateY(0)}to{transform:translateY(-3px)}}
+.sound{background:var(--surface);border:3px solid var(--line);border-radius:14px;padding:9px 14px;font-weight:800}
+.sound[aria-pressed="true"]{border-color:var(--teal);color:var(--ok)}
+.bubble{position:absolute;z-index:3;left:16px;top:16px;max-width:66%;background:var(--surface);border-radius:18px 18px 18px 4px;padding:10px 14px;font-weight:800;border:3px solid var(--line)}
+.stage[data-mood="happy"] .bubble{border-color:var(--ok);color:var(--ok)}
+.stage[data-mood="sad"] .bubble{border-color:var(--bad);color:var(--bad)}
+.skin{fill:var(--skin)} .legs rect{fill:var(--skin-dark)} .ear-out{fill:var(--skin-dark)} .ear-in{fill:var(--ear-in)}
+.trunk{fill:none;stroke:var(--skin);stroke-width:26;stroke-linecap:round}
+.trunk-tip{fill:var(--skin-dark)}
+.tusk{fill:#fffaf0;stroke:#d8cdb4;stroke-width:2}
+.tail{fill:none;stroke:var(--skin-dark);stroke-width:6;stroke-linecap:round}
+.tuft{fill:#5d6578}
+.hair{fill:none;stroke:#5d6578;stroke-width:4;stroke-linecap:round}
+.shadow{fill:#9a7a2a;opacity:.25}
+.stroke{fill:none;stroke:#2a2f3d;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+.eye{fill:#1f2330} .shine{fill:#fff}
+.blush{fill:var(--coral);opacity:.5}
+.smile{fill:#7a2038;stroke:#2a2f3d;stroke-width:4;stroke-linejoin:round}
+.tear{fill:var(--water)}
+.spray circle{fill:var(--water)}
+.face{display:none}
+.stage[data-mood="idle"] .f-idle,.stage[data-mood="happy"] .f-happy,.stage[data-mood="sad"] .f-sad{display:block}
+.whole,.head,.body,.ear,.tear,.spray circle{transform-box:fill-box}
+.whole{transform-origin:50% 100%}
+.body{transform-origin:50% 100%;animation:breathe 3.2s ease-in-out infinite}
+.head{transform-origin:10% 90%}
+.ear{transform-origin:85% 40%}
+.stage[data-mood="idle"] .ear{animation:fan 3s ease-in-out infinite}
+.stage[data-mood="happy"] .whole{animation:hop .55s cubic-bezier(.3,.7,.4,1) 3}
+.stage[data-mood="happy"] .ear{animation:flap .25s ease-in-out 8}
+.stage[data-mood="happy"] .spray circle{animation:spray .9s ease-out infinite}
+.stage[data-mood="happy"] .spray circle:nth-child(2){animation-delay:.15s}
+.stage[data-mood="happy"] .spray circle:nth-child(3){animation-delay:.3s}
+.stage[data-mood="happy"] .spray circle:nth-child(4){animation-delay:.45s}
+.stage[data-mood="happy"] .spray circle:nth-child(5){animation-delay:.6s}
+.stage[data-mood="sad"] .head{animation:droop 2.4s ease-in-out infinite}
+.stage[data-mood="sad"] .tear{animation:tear 1.4s ease-in infinite}
+.stage[data-mood="idle"] .eye{animation:blink 4s infinite;transform-origin:center}
+@keyframes breathe{50%{transform:scaleY(1.03)}}
+@keyframes fan{0%,80%,100%{transform:scaleX(1)}90%{transform:scaleX(.82)}}
+@keyframes flap{50%{transform:scaleX(.7) rotate(-6deg)}}
+@keyframes hop{0%,100%{transform:translateY(0) scale(1,1)}15%{transform:translateY(0) scale(1.06,.9)}50%{transform:translateY(-40px) scale(.96,1.05) rotate(-3deg)}85%{transform:translateY(0) scale(1.05,.93)}}
+@keyframes droop{0%,100%{transform:rotate(7deg) translateY(6px)}50%{transform:rotate(10deg) translateY(9px)}}
+@keyframes tear{0%{transform:translateY(0) scale(.4);opacity:0}20%{opacity:1;transform:translateY(2px) scale(1)}100%{transform:translateY(44px) scale(1);opacity:0}}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+@keyframes spray{0%{transform:translate(0,30px) scale(.3);opacity:0}30%{opacity:1}100%{transform:translate(0,-26px) scale(1.2);opacity:0}}
+.bit{position:absolute;z-index:4;left:50%;top:55%;width:14px;height:14px;border-radius:4px;animation:burst 1.1s ease-out forwards;pointer-events:none}
+@keyframes burst{0%{transform:translate(0,0) rotate(0) scale(.4);opacity:1}100%{transform:translate(var(--dx),var(--dy)) rotate(var(--r)) scale(1);opacity:0}}
+.card{background:var(--surface);border-radius:24px;padding:18px;display:flex;flex-direction:column;gap:12px;border:3px solid var(--line);min-width:0}
+.qhead{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:800;color:var(--muted);font-size:15px}
+.bar{height:10px;border-radius:99px;background:#eef6ff;overflow:hidden}
+.bar span{display:block;height:100%;background:var(--teal);border-radius:99px;transition:width .3s}
+.qtext{font-family:var(--font-display);font-weight:600;font-size:22px;line-height:1.3;text-wrap:pretty}
+.qvis{display:flex;justify-content:center;overflow-x:auto}
+.qvis:empty{display:none}
+.qvis svg{max-width:100%;height:auto}
+.line{font-family:var(--font-display);font-weight:700;font-size:clamp(24px,3.6vw,36px);text-align:center;line-height:1.5;display:flex;justify-content:center;align-items:center;gap:.3em;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+.line:empty{display:none}
+.slot{min-width:2.4em;padding:0 .25em;border-radius:14px;background:#fff7d6;border:4px dashed var(--sun);color:var(--grape);text-align:center;cursor:pointer;line-height:1.25}
+.slot.on{border-style:solid;border-color:var(--grape);background:#f0ebff}
+.slot.sm{min-width:1.6em;font-size:.8em;border-radius:10px;border-width:3px}
+.card[data-state="right"] .slot{background:var(--ok-soft);border:4px solid var(--ok);color:var(--ok)}
+.card[data-state="wrong"] .slot,.card[data-state="out"] .slot{background:var(--bad-soft);border:4px solid var(--bad);color:var(--bad)}
+.fin{display:inline-flex;align-items:center;gap:.15em}
+.fin .stk{display:inline-flex;flex-direction:column;align-items:center;gap:3px}
+.fin .stk i{display:block;width:100%;height:4px;background:var(--ink);border-radius:2px}
+.fr{display:inline-flex;align-items:center;gap:.12em;vertical-align:middle;font-variant-numeric:tabular-nums}
+.fr .fs{display:inline-flex;flex-direction:column;align-items:center;font-size:.72em;line-height:1.05}
+.fr .fn{border-bottom:.12em solid currentColor;padding:0 .12em}
+.fr .fd{padding:0 .12em}
+.feedback{min-height:48px;text-align:center;font-weight:800;border-radius:14px;padding:6px 10px;display:grid;place-items:center;text-wrap:pretty}
+.card[data-state="right"] .feedback{color:var(--ok);background:var(--ok-soft)}
+.card[data-state="wrong"] .feedback,.card[data-state="out"] .feedback{color:var(--bad);background:var(--bad-soft)}
+.card[data-state="ask"] .feedback{color:var(--muted)}
+.card[data-state="nudge"] .feedback{color:#8a5a00;background:#fff3cc}
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.key{background:#eef6ff;border-radius:16px;padding:10px 0;font-family:var(--font-display);font-weight:600;font-size:26px;border-bottom:4px solid #cfe0f5}
+.key:hover{background:#e0eeff}
+.key:active{transform:translateY(2px);border-bottom-width:2px}
+.key.del{background:#fff0d1;border-bottom-color:#f3d48f;font-size:18px}
+.key.nb{background:#f0ebff;border-bottom-color:#d6ccff;font-size:18px}
+.go{background:var(--teal);color:#fff;border-radius:16px;padding:12px 0;font-family:var(--font-display);font-weight:600;font-size:22px;border-bottom:4px solid #0a8d80;width:100%}
+.go.next{background:var(--coral);border-bottom-color:#d93e6c}
+.go:active{transform:translateY(2px);border-bottom-width:2px}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.choices.wide{grid-template-columns:1fr}
+.cbtn{background:#eef6ff;border:3px solid #cfe0f5;border-radius:16px;padding:12px 10px;font-family:var(--font-display);font-weight:600;font-size:21px;line-height:1.2;min-height:56px}
+.cbtn:hover{background:#e0eeff}
+.cbtn[aria-pressed="true"]{border-color:var(--grape);background:#f0ebff;color:var(--grape)}
+.cbtn.good{border-color:var(--ok);background:var(--ok-soft);color:var(--ok)}
+.cbtn.badc{border-color:var(--bad);background:var(--bad-soft);color:var(--bad)}
+.cbtn svg{max-width:100%;height:auto;display:block;margin:0 auto}
+.seq{min-height:62px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;padding:8px;border-radius:16px;border:4px dashed var(--sun);background:#fff7d6}
+.seq:empty::before{content:attr(data-ph);color:var(--muted);font-weight:800;font-size:15px}
+.card[data-state="right"] .seq{border:4px solid var(--ok);background:var(--ok-soft)}
+.card[data-state="wrong"] .seq,.card[data-state="out"] .seq{border:4px solid var(--bad);background:var(--bad-soft)}
+.pool{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.chipb{background:#eef6ff;border:3px solid #cfe0f5;border-radius:14px;padding:8px 14px;font-family:var(--font-display);font-weight:600;font-size:21px}
+.chipb[disabled]{opacity:.3;cursor:default}
+.seq .chipb{background:#fff;border-color:var(--grape);color:var(--grape)}
+.seq .chipb b{font-size:13px;color:var(--muted);margin-right:6px}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;color:var(--muted);font-size:15px}
+.reset{background:var(--surface);border:3px solid var(--line);border-radius:12px;padding:6px 12px;font-weight:800;font-size:15px}
+/* visuals */
+.colm{font-family:var(--font-display);font-weight:600;font-size:34px;line-height:1.25;text-align:right;display:inline-block;font-variant-numeric:tabular-nums;letter-spacing:.06em;padding:4px 18px}
+.colm .rule{border-top:4px solid var(--ink);margin-top:4px;height:6px}
+.colm .op{color:var(--coral);margin-right:.4em}
+.patt{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.patt div{display:flex;flex-direction:column;align-items:center;gap:2px;background:#fff7d6;border:3px solid #f6dd8f;border-radius:16px;padding:6px 10px;min-width:72px}
+.patt span{font-size:26px;line-height:1}
+.patt b{font-family:var(--font-display);font-size:22px}
+.patt small{font-weight:800;color:var(--muted);font-size:13px}
+.tbl{border-collapse:collapse;font-weight:700;font-size:17px;font-variant-numeric:tabular-nums}
+.tbl th,.tbl td{border:2px solid var(--line);padding:5px 12px;text-align:center}
+.tbl th{background:#eef6ff;font-family:var(--font-display);font-weight:600}
+.grid10{display:grid;grid-template-columns:repeat(10,auto);gap:4px 14px;font-family:var(--font-display);font-weight:600;font-size:22px;background:#fff7d6;border:3px solid #f6dd8f;border-radius:16px;padding:10px 16px}
+.summary{text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center;padding:12px 0}
+.summary .big{font-family:var(--font-display);font-size:30px;font-weight:700}
+.summary .stars{font-size:52px;color:#f5b400;letter-spacing:6px}
+.summary .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.summary .row button{background:var(--teal);color:#fff;border-radius:14px;padding:12px 18px;font-family:var(--font-display);font-size:19px;font-weight:600}
+.summary .row button+button{background:var(--grape)}
+@media (max-width:820px){
+  body{padding:12px}
+  h1{font-size:26px}
+  .game{grid-template-columns:minmax(0,1fr)}
+  .stage{position:relative;top:0;min-height:220px}
+  .walker{width:min(44%,200px)}
+  .tree{width:80px}
+  .qtext{font-size:20px}
+}
+@media (prefers-reduced-motion: reduce){
+  .body,.whole,.head,.ear,.tear,.eye,.bit,.legs rect,.spray circle{animation:none !important}
+  .stage[data-mood="sad"] .head{transform:rotate(7deg) translateY(6px)}
+  .bit{display:none}
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="top">
+    <h1>Elephant Math</h1>
+    <div class="pills" aria-label="Score">
+      <div class="pill p-points"><i aria-hidden="true">P</i><span><small>Points</small><b id="sPoints">0</b></span></div>
+      <div class="pill p-streak"><i aria-hidden="true">S</i><span><small>In a row</small><b id="sStreak">0</b></span></div>
+      <div class="pill p-right"><i aria-hidden="true">&#10003;</i><span><small>Correct</small><b id="sRight">0 of 0</b></span></div>
+      <div class="pill p-stars"><i aria-hidden="true">&#9733;</i><span><small>Stars</small><b id="sStars">0</b></span></div>
+    </div>
+  </header>
+
+  <div class="opts">
+    <div class="opt"><span class="lab" id="labCh">Chapter</span>
+      <div class="seg" id="segCh" role="group" aria-labelledby="labCh"></div></div>
+    <div class="opt"><span class="lab" id="labMode">Mode</span>
+      <div class="seg" id="segMode" role="group" aria-labelledby="labMode">
+        <button type="button" data-v="test">School test</button>
+        <button type="button" data-v="endless">Endless practice</button>
+      </div></div>
+    <button type="button" class="sound" id="sound" aria-pressed="true">Sound on</button>
+  </div>
+
+  <main class="game">
+    <section class="stage" id="stage" data-mood="idle" aria-label="Elly the elephant">
+      <p class="bubble" id="bubble">Hi! I’m Elly. Let’s do some math.</p>
+      <svg class="tree" viewBox="0 0 120 110" aria-hidden="true"><rect x="55" y="40" width="10" height="70" rx="4" fill="#9b6a3c"/><path d="M60 60 L38 38 M60 52 L84 34" stroke="#9b6a3c" stroke-width="7" stroke-linecap="round"/><ellipse cx="60" cy="30" rx="58" ry="18" fill="#7cc46a"/><ellipse cx="40" cy="22" rx="30" ry="12" fill="#8fd47a"/></svg>
+      <span class="pond" aria-hidden="true"></span>
+      <div class="walker" id="walker"><div id="flip"><svg class="ele" viewBox="0 0 350 250" role="img" aria-labelledby="eleTitle">
+        <title id="eleTitle">Elly the elephant</title>
+        <ellipse class="shadow" cx="165" cy="238" rx="128" ry="10"/>
+        <g class="whole">
+          <path class="tail" d="M56 126 q-20 20 -14 52"/><ellipse class="tuft" cx="42" cy="182" rx="6" ry="9"/>
+          <g class="legs">
+            <rect x="68" y="166" width="36" height="70" rx="14"/><rect x="112" y="172" width="34" height="64" rx="14"/>
+            <rect x="174" y="172" width="34" height="64" rx="14"/><rect x="212" y="166" width="36" height="70" rx="14"/>
+          </g>
+          <g class="body"><ellipse class="skin" cx="152" cy="140" rx="104" ry="68"/></g>
+          <g class="head">
+            <circle class="skin" cx="258" cy="96" r="56"/>
+            <path class="hair" d="M252 42 q-4 -12 4 -18 M262 41 q2 -12 12 -14"/>
+            <g class="face f-idle">
+              <path class="trunk" d="M300 112 C326 138 324 180 306 206"/>
+              <path class="tusk" d="M284 128 q4 22 28 24 q-16 -10 -18 -26z"/>
+            </g>
+            <g class="face f-happy">
+              <path class="trunk" d="M300 106 C332 96 338 62 320 40"/>
+              <g class="spray"><circle cx="318" cy="22" r="5"/><circle cx="334" cy="14" r="4"/><circle cx="306" cy="12" r="4"/><circle cx="342" cy="30" r="3.5"/><circle cx="324" cy="4" r="3.5"/></g>
+              <path class="tusk" d="M284 128 q4 22 28 24 q-16 -10 -18 -26z"/>
+              <path class="smile" d="M270 132 q14 22 30 4z"/>
+            </g>
+            <g class="face f-sad">
+              <path class="trunk" d="M298 116 C312 152 306 192 296 216"/>
+              <path class="tusk" d="M284 130 q4 22 28 24 q-16 -10 -18 -26z"/>
+            </g>
+            <g class="ear"><ellipse class="ear-out" cx="214" cy="104" rx="42" ry="54"/><ellipse class="ear-in" cx="217" cy="107" rx="28" ry="38"/></g>
+            <g class="face f-idle"><circle class="eye" cx="272" cy="84" r="6.5"/><circle class="shine" cx="274" cy="82" r="2"/></g>
+            <g class="face f-happy"><path class="stroke" d="M262 88 q10 -13 20 0"/><circle class="blush" cx="266" cy="108" r="9"/></g>
+            <g class="face f-sad">
+              <path class="stroke" d="M260 68 l22 8"/>
+              <circle class="eye" cx="272" cy="86" r="6.5"/><circle class="shine" cx="273" cy="88" r="2"/>
+              <path class="tear" d="M270 96 q-7 11 0 15 q7 -4 0 -15z"/>
+            </g>
+          </g>
+        </g>
+      </svg></div></div>
+    </section>
+
+    <section class="card" id="card" data-state="ask" aria-label="Question">
+      <div class="qhead"><span id="qLabel"></span><span id="qCount"></span></div>
+      <div class="bar" id="bar"><span id="barFill" style="width:0%"></span></div>
+      <div id="qbody">
+        <p class="qtext" id="qtext" aria-live="polite"></p>
+      </div>
+      <div class="qvis" id="qvis"></div>
+      <div class="line" id="line"></div>
+      <div id="answerArea"></div>
+      <p class="feedback" id="feedback" aria-live="assertive"></p>
+      <div class="keypad" id="keypad">
+        <button type="button" class="key" data-k="7">7</button><button type="button" class="key" data-k="8">8</button><button type="button" class="key" data-k="9">9</button>
+        <button type="button" class="key" data-k="4">4</button><button type="button" class="key" data-k="5">5</button><button type="button" class="key" data-k="6">6</button>
+        <button type="button" class="key" data-k="1">1</button><button type="button" class="key" data-k="2">2</button><button type="button" class="key" data-k="3">3</button>
+        <button type="button" class="key del" data-k="del" aria-label="Erase last digit">Erase</button><button type="button" class="key" data-k="0">0</button>
+        <button type="button" class="key nb" id="nextBox" data-k="nb">Next box ▸</button>
+      </div>
+      <button type="button" class="go" id="go">Check</button>
+      <div class="foot">
+        <span id="footText">10 points for a right answer on the first try, 5 on the second.</span>
+        <button type="button" class="reset" id="reset">Reset score</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+(function(){
+var $=function(id){return document.getElementById(id);};
+function rnd(lo,hi){ return lo+Math.floor(Math.random()*(hi-lo+1)); }
+function pick(a){ return a[Math.floor(Math.random()*a.length)]; }
+function shuffle(a){ a=a.slice(); for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)), t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+/* ---------- fractions ---------- */
+function gcd(a,b){ a=Math.abs(a); b=Math.abs(b); while(b){ var t=a%b; a=b; b=t; } return a||1; }
+function simp(n,d){ var g=gcd(n,d); n/=g; d/=g; var w=Math.floor(n/d); n-=w*d; return n===0?[w,0,0]:[w,n,d]; }
+function F(w,n,d){
+  var h='<span class="fr">';
+  if(w) h+='<span>'+w+'</span>';
+  if(n) h+='<span class="fs"><span class="fn">'+n+'</span><span class="fd">'+d+'</span></span>';
+  return h+'</span>';
+}
+/* {3 1/5} or {7/8} inside text become stacked fractions */
+function fmt(s){ return esc(s).replace(/\{(?:(\d+) )?(\d+)\/(\d+)\}/g,function(_,w,n,d){ return F(w?+w:0,+n,+d); }); }
+function ftok(a){ if(!a[1]) return String(a[0]); return '{'+(a[0]?a[0]+' ':'')+a[1]+'/'+a[2]+'}'; }
+function fval(w,n,d){ return w+(n?n/d:0); }
+
+/* ---------- question builders ---------- */
+function IN(t,line,a,o){ var q={k:'in',t:t,line:line,a:a}; for(var k in o) q[k]=o[k]; return q; }
+function CH(t,c,a,o){ var q={k:'ch',t:t,c:c,a:a}; for(var k in o) q[k]=o[k]; return q; }
+function OR(t,items,a,o){ var q={k:'or',t:t,items:items,a:a}; for(var k in o) q[k]=o[k]; return q; }
+var CMP=['>','<'];
+function cmpQ(x,y,o){ return CH('Compare the numbers. Choose > or <.',CMP,x>y?'>':'<',o); }
+
+/* ---------- pictures ---------- */
+function svg(w,h,inner,label){ return '<svg viewBox="0 0 '+w+' '+h+'" width="'+w+'" role="img" aria-label="'+esc(label||'picture')+'">'+inner+'</svg>'; }
+function gridLines(x,y,w,h,nx,ny,col){
+  var d='';
+  for(var i=1;i<nx;i++) d+='M'+(x+w*i/nx).toFixed(1)+' '+y+'v'+h;
+  for(var j=1;j<ny;j++) d+='M'+x+' '+(y+h*j/ny).toFixed(1)+'h'+w;
+  return '<path d="'+d+'" stroke="'+col+'" stroke-width="1" fill="none"/>';
+}
+function blocks(c,f,r,u){
+  var R='#e8443a', T='#c22f27', S='#f07a73', L='#9e1f19', x=10, s='';
+  for(var i=0;i<c;i++){
+    s+='<polygon points="'+x+',34 '+(x+14)+',20 '+(x+74)+',20 '+(x+60)+',34" fill="'+T+'" stroke="'+L+'"/>';
+    s+='<polygon points="'+(x+60)+',34 '+(x+74)+',20 '+(x+74)+',80 '+(x+60)+',94" fill="'+S+'" stroke="'+L+'"/>';
+    s+='<rect x="'+x+'" y="34" width="60" height="60" fill="'+R+'" stroke="'+L+'"/>'+gridLines(x,34,60,60,10,10,L);
+    x+=84;
+  }
+  for(i=0;i<f;i++){ s+='<rect x="'+x+'" y="34" width="60" height="60" fill="'+R+'" stroke="'+L+'"/>'+gridLines(x,34,60,60,10,10,L); x+=68; }
+  if(f) x+=6;
+  for(i=0;i<r;i++){ s+='<rect x="'+x+'" y="34" width="7" height="60" fill="'+R+'" stroke="'+L+'"/>'+gridLines(x,34,7,60,1,10,L); x+=12; }
+  if(r) x+=10;
+  for(i=0;i<u;i++){ s+='<rect x="'+(x+(i%2)*14)+'" y="'+(40+Math.floor(i/2)*14)+'" width="9" height="9" fill="'+R+'" stroke="'+L+'"/>'; }
+  if(u) x+=30;
+  return svg(x+4,110,s,c+' cubes, '+f+' flats, '+r+' rods and '+u+' units');
+}
+function bib(n){
+  return svg(300,140,'<text x="40" y="96" font-size="70">🏃</text><rect x="110" y="18" width="170" height="106" rx="14" fill="#fff" stroke="#2b2157" stroke-width="4"/><circle cx="126" cy="34" r="5" fill="#bbb"/><circle cx="264" cy="34" r="5" fill="#bbb"/><text x="195" y="52" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="16" fill="#6a628f">Ahmad</text><text x="195" y="104" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="48" fill="#2b2157">'+n+'</text>','Bib number '+n);
+}
+function pattern(items,icon,ordinal){
+  var ords=['1st','2nd','3rd','4th','5th','6th','7th','8th','9th','10th'];
+  return '<div class="patt">'+items.map(function(t,i){ return '<div>'+(ordinal?'<small>'+ords[i]+'</small>':'')+'<span>'+icon+'</span><b>'+esc(t)+'</b></div>'; }).join('')+'</div>';
+}
+function nline(start,step,arrows,labels){
+  labels=labels||[0,5,10];
+  var s='<path d="M14 40 H526" stroke="#2b2157" stroke-width="3"/><path d="M20 32 L10 40 L20 48 M520 32 L530 40 L520 48" stroke="#2b2157" stroke-width="3" fill="none"/>';
+  for(var i=0;i<=10;i++){
+    var x=40+i*46;
+    s+='<path d="M'+x+' 30 V50" stroke="#2b2157" stroke-width="3"/>';
+    if(labels.indexOf(i)>=0) s+='<text x="'+x+'" y="74" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="20" font-weight="600" fill="#2b2157">'+(start+step*i)+'</text>';
+  }
+  arrows.forEach(function(i,k){
+    var x=40+i*46;
+    s+='<path d="M'+x+' 104 V58" stroke="#7b5cff" stroke-width="3"/><path d="M'+(x-7)+' 64 L'+x+' 54 L'+(x+7)+' 64z" fill="#7b5cff"/><circle cx="'+x+'" cy="114" r="14" fill="#7b5cff"/><text x="'+x+'" y="120" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="17" font-weight="700" fill="#fff">'+'ABC'[k]+'</text>';
+  });
+  return svg(540,132,s,'Number line');
+}
+/* fraction shapes */
+var FC='#7b5cff';
+function pie(cx,cy,r,n,shaded,col){
+  var s='';
+  for(var i=0;i<n;i++){
+    var a0=-Math.PI/2+i*2*Math.PI/n, a1=a0+2*Math.PI/n;
+    var x0=cx+r*Math.cos(a0), y0=cy+r*Math.sin(a0), x1=cx+r*Math.cos(a1), y1=cy+r*Math.sin(a1);
+    var on=shaded.indexOf(i)>=0;
+    s+='<path d="M'+cx+' '+cy+' L'+x0.toFixed(1)+' '+y0.toFixed(1)+' A'+r+' '+r+' 0 0 1 '+x1.toFixed(1)+' '+y1.toFixed(1)+'Z" fill="'+(on?col:'#fff')+'" stroke="'+col+'" stroke-width="2.5"/>';
+  }
+  return s;
+}
+function sq(x,y,sz,nx,ny,k,col){ /* square split nx by ny, first k parts shaded */
+  var s='', w=sz/nx, h=sz/ny, c=0;
+  for(var j=0;j<ny;j++) for(var i=0;i<nx;i++){ s+='<rect x="'+(x+i*w)+'" y="'+(y+j*h)+'" width="'+w+'" height="'+h+'" fill="'+(c<k?col:'#f4f4f4')+'" stroke="#2f8f63" stroke-width="2.5"/>'; c++; }
+  return s;
+}
+function fracPic(kind,a,b,c){
+  var s='', i;
+  if(kind==='pie'){ return svg(160,150,pie(80,75,68,a,b,FC),'circle in '+a+' parts'); }
+  if(kind==='diag'){
+    s='<rect x="10" y="10" width="130" height="130" fill="#eef6fa"/>';
+    s+='<polygon points="10,10 140,10 75,75" fill="#e05a22"/><polygon points="140,10 140,140 75,75" fill="#e05a22"/>';
+    s+='<path d="M10 10 L140 140 M140 10 L10 140" stroke="#666" stroke-width="2.5"/><rect x="10" y="10" width="130" height="130" fill="none" stroke="#555" stroke-width="5"/>';
+    return svg(150,150,s,'square in 4 triangles, 2 shaded');
+  }
+  if(kind==='circles'){ /* a whole circles, then one circle with b parts, c shaded */
+    for(i=0;i<a;i++) s+='<circle cx="'+(70+i*140)+'" cy="70" r="62" fill="#3fa9f5" stroke="#3fa9f5" stroke-width="2.5"/>';
+    s+=pie(70+a*140,70,62,b,Array.apply(null,{length:c}).map(function(_,k){return (k+b-1)%b;}),'#3fa9f5');
+    return svg(140*(a+1),140,s,a+' whole circles and '+c+' of '+b+' parts');
+  }
+  if(kind==='squares'){ /* a whole squares + one square of 2x2 with b shaded */
+    var n=a+1, per=3;
+    for(i=0;i<n;i++){
+      var x=6+(i%per)*74, y=6+Math.floor(i/per)*74;
+      s+= i<a ? sq(x,y,64,1,1,1,'#d9ecd5') : sq(x,y,64,2,2,b,'#d9ecd5');
+    }
+    return svg(6+Math.min(n,per)*74,6+Math.ceil(n/per)*74,s,a+' whole squares and '+b+' quarters');
+  }
+  if(kind==='bar'){ /* bar in a parts, b shaded */
+    return svg(320,60,sq2(10,10,300,40,a,b),'bar in '+a+' parts');
+  }
+}
+function sq2(x,y,w,h,n,k){ var s='',pw=w/n; for(var i=0;i<n;i++) s+='<rect x="'+(x+i*pw).toFixed(1)+'" y="'+y+'" width="'+pw.toFixed(1)+'" height="'+h+'" fill="'+(i<k?FC:'#fff')+'" stroke="'+FC+'" stroke-width="2.5"/>'; return s; }
+/* weighing scales, dial 0-1000 g */
+function scales(list){
+  var s='', w=list.length*190;
+  list.forEach(function(it,k){
+    var cx=95+k*190, cy=110, r=70;
+    s+='<rect x="'+(cx-60)+'" y="40" width="120" height="14" rx="7" fill="#9aa4b5"/><text x="'+cx+'" y="34" text-anchor="middle" font-size="34">'+it.icon+'</text>';
+    s+='<rect x="'+(cx-78)+'" y="54" width="156" height="150" rx="22" fill="#1e7fe0"/><circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="#fff" stroke="#0e5fb0" stroke-width="4"/>';
+    for(var t=0;t<20;t++){
+      var a=t*Math.PI/10-Math.PI/2, big=t%2===0, r0=big?r-12:r-7;
+      s+='<path d="M'+(cx+r0*Math.cos(a)).toFixed(1)+' '+(cy+r0*Math.sin(a)).toFixed(1)+' L'+(cx+(r-2)*Math.cos(a)).toFixed(1)+' '+(cy+(r-2)*Math.sin(a)).toFixed(1)+'" stroke="#2b2157" stroke-width="'+(big?2.5:1.5)+'"/>';
+      if(big){ var lab=t===0?'1 kg':(t*50)+' g', rl=r-26; s+='<text x="'+(cx+rl*Math.cos(a)).toFixed(1)+'" y="'+(cy+rl*Math.sin(a)+4).toFixed(1)+'" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="'+(t===0?11:9)+'" fill="#2b2157">'+lab+'</text>'; }
+    }
+    var ang=it.g/1000*2*Math.PI-Math.PI/2;
+    s+='<path d="M'+cx+' '+cy+' L'+(cx+(r-10)*Math.cos(ang)).toFixed(1)+' '+(cy+(r-10)*Math.sin(ang)).toFixed(1)+'" stroke="#e0242e" stroke-width="4.5" stroke-linecap="round"/><circle cx="'+cx+'" cy="'+cy+'" r="7" fill="#e0242e"/>';
+    s+='<rect x="'+(cx-55)+'" y="210" width="110" height="30" rx="8" fill="#fff8e5" stroke="#1e7fe0" stroke-width="3"/><text x="'+cx+'" y="231" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="17" fill="#2b2157">'+esc(it.name)+'</text>';
+  });
+  return svg(w,246,s,'Weighing scales');
+}
+/* ruler from 0 to 12 cm with objects or lines; lengths in mm */
+var PX=40;
+function ruler(objs){
+  var s='', top=objs.length*34+8, i;
+  objs.forEach(function(o,k){
+    var y=10+k*34, L=o.mm/10*PX, x=20;
+    if(o.kind==='line'){
+      s+='<path d="M'+x+' '+(y+12)+' h'+L+'" stroke="'+o.col+'" stroke-width="6" stroke-linecap="butt"/><text x="'+(x+L+10)+'" y="'+(y+19)+'" font-family="Fredoka,sans-serif" font-weight="700" font-size="18" fill="'+o.col+'">'+o.name+'</text>';
+    } else if(o.kind==='brush'){
+      s+='<rect x="'+x+'" y="'+(y+8)+'" width="'+L+'" height="12" rx="6" fill="#2f6fd6"/><rect x="'+(x+4)+'" y="'+(y-2)+'" width="'+Math.min(40,L/3)+'" height="11" rx="3" fill="#e8eef8" stroke="#9fb3d1"/>';
+    } else if(o.kind==='thermo'){
+      s+='<rect x="'+x+'" y="'+(y+6)+'" width="'+L+'" height="16" rx="8" fill="#e6e9ee" stroke="#9aa3b0" stroke-width="2"/><rect x="'+(x+2)+'" y="'+(y+11)+'" width="'+(L*0.7)+'" height="5" rx="2" fill="#c3463d"/>';
+    } else if(o.kind==='band'){
+      s+='<rect x="'+x+'" y="'+(y+2)+'" width="'+L+'" height="26" rx="13" fill="#f6b989" stroke="#2b2157" stroke-width="2"/><rect x="'+(x+L*0.3)+'" y="'+(y+5)+'" width="'+(L*0.4)+'" height="20" rx="8" fill="#f2f2f2" stroke="#2b2157" stroke-width="2"/>';
+    } else {
+      s+='<rect x="'+x+'" y="'+(y+6)+'" width="'+L+'" height="16" rx="4" fill="'+(o.col||'#ffb347')+'" stroke="#2b2157" stroke-width="2"/>';
+    }
+  });
+  s+='<rect x="10" y="'+top+'" width="'+(12*PX+24)+'" height="62" rx="4" fill="#fff7d6" stroke="#2b2157" stroke-width="2.5"/>';
+  for(i=0;i<=120;i++){
+    var x=20+i*PX/10, h=i%10===0?20:(i%5===0?14:8);
+    s+='<path d="M'+x.toFixed(1)+' '+top+' v'+h+'" stroke="#2b2157" stroke-width="'+(i%10===0?2:1)+'"/>';
+    if(i%10===0) s+='<text x="'+x.toFixed(1)+'" y="'+(top+42)+'" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="15" fill="#2b2157">'+(i/10)+'</text>';
+  }
+  s+='<text x="'+(12*PX+26)+'" y="'+(top+56)+'" text-anchor="end" font-family="Nunito,sans-serif" font-size="11" font-weight="800" fill="#6a628f">cm</text>';
+  return svg(12*PX+44,top+66,s,'Ruler');
+}
+function table(head,rows){
+  return '<table class="tbl"><tr>'+head.map(function(h){return '<th>'+esc(h)+'</th>';}).join('')+'</tr>'+rows.map(function(r){ return '<tr>'+r.map(function(c){return '<td>'+fmt(c)+'</td>';}).join('')+'</tr>'; }).join('')+'</table>';
+}
+function barChart(labels,vals,max,step,small){
+  var W=small?260:440, H=small?150:230, l=small?26:40, b=small?24:34, t=10, pw=(W-l-10)/labels.length, s='';
+  for(var v=0;v<=max;v+=step){
+    var y=H-b-(H-b-t)*v/max;
+    s+='<path d="M'+l+' '+y.toFixed(1)+' H'+(W-6)+'" stroke="#dbe7f3" stroke-width="1.5"/><text x="'+(l-5)+'" y="'+(y+4).toFixed(1)+'" text-anchor="end" font-family="Nunito,sans-serif" font-weight="800" font-size="'+(small?9:12)+'" fill="#6a628f">'+v+'</text>';
+  }
+  labels.forEach(function(L,i){
+    var h=(H-b-t)*vals[i]/max, x=l+i*pw+pw*0.18;
+    s+='<rect x="'+x.toFixed(1)+'" y="'+(H-b-h).toFixed(1)+'" width="'+(pw*0.64).toFixed(1)+'" height="'+h.toFixed(1)+'" rx="3" fill="#0fb5a3"/>';
+    s+='<text x="'+(x+pw*0.32).toFixed(1)+'" y="'+(H-b+(small?13:18))+'" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="'+(small?9:12)+'" fill="#2b2157">'+esc(L)+'</text>';
+  });
+  s+='<path d="M'+l+' '+t+' V'+(H-b)+' H'+(W-6)+'" stroke="#2b2157" stroke-width="2" fill="none"/>';
+  return svg(W,H,s,'Bar graph');
+}
+function pictogram(labels,vals,key,title){
+  /* vals in children; each full circle = key, half circle = key/2 */
+  var cw=62, ch=34, rows=0, i, s='';
+  vals.forEach(function(v){ rows=Math.max(rows,Math.ceil(v/key)); });
+  var H=rows*ch+50, W=labels.length*cw+150;
+  for(i=0;i<labels.length;i++){
+    var full=Math.floor(vals[i]/key), half=(vals[i]%key)>0, x=10+i*cw+cw/2;
+    for(var r=0;r<full;r++) s+='<circle cx="'+x+'" cy="'+(H-46-r*ch)+'" r="14" fill="#e8501c"/>';
+    if(half){ var y=H-46-full*ch; s+='<path d="M'+(x-14)+' '+y+' A14 14 0 0 0 '+(x+14)+' '+y+'Z" fill="#e8501c"/>'; }
+    s+='<text x="'+x+'" y="'+(H-14)+'" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="13" fill="#2b2157">'+esc(labels[i])+'</text>';
+  }
+  s+='<path d="M8 '+(H-28)+' H'+(labels.length*cw+12)+'" stroke="#bbb" stroke-width="2"/>';
+  var kx=labels.length*cw+30;
+  s+='<rect x="'+kx+'" y="'+(H/2-48)+'" width="110" height="96" rx="8" fill="#fff" stroke="#e8501c" stroke-width="2.5"/><text x="'+(kx+55)+'" y="'+(H/2-24)+'" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="17" fill="#2b2157">Key:</text><circle cx="'+(kx+30)+'" cy="'+(H/2+10)+'" r="14" fill="#e8501c"/><text x="'+(kx+50)+'" y="'+(H/2+16)+'" font-family="Fredoka,sans-serif" font-size="17" fill="#2b2157">= '+key+'</text><text x="'+(kx+55)+'" y="'+(H/2+40)+'" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="13" fill="#2b2157">children</text>';
+  return (title?'<div style="text-align:center;font-weight:800">'+esc(title)+'</div>':'')+svg(W,H,s,'Pictogram');
+}
+function tallyMarks(n){
+  var s='', x=4;
+  for(var g=0;g<Math.floor(n/5);g++){ for(var i=0;i<4;i++) s+='<path d="M'+(x+i*8)+' 4 V30" stroke="#2b2157" stroke-width="3"/>'; s+='<path d="M'+(x-4)+' 26 L'+(x+28)+' 8" stroke="#2b2157" stroke-width="3"/>'; x+=44; }
+  for(i=0;i<n%5;i++) s+='<path d="M'+(x+i*8)+' 4 V30" stroke="#2b2157" stroke-width="3"/>';
+  x+=(n%5)*8;
+  return svg(Math.max(x+4,20),34,s,n+' tally marks');
+}
+function venn(a,b,big){
+  var s='<rect x="2" y="2" width="456" height="236" fill="#fff" stroke="#2b2157" stroke-width="2"/>';
+  s+='<ellipse cx="230" cy="135" rx="210" ry="95" fill="#fff7d6" stroke="#2b2157" stroke-width="2.5"/>';
+  s+='<circle cx="170" cy="140" r="72" fill="#e7f6ff" fill-opacity=".9" stroke="#2b2157" stroke-width="2.5"/><circle cx="290" cy="140" r="72" fill="#eee8ff" fill-opacity=".8" stroke="#2b2157" stroke-width="2.5"/>';
+  s+='<text x="20" y="28" font-family="Nunito,sans-serif" font-weight="800" font-size="14" fill="#2b2157">Divisible by '+big+'</text><text x="118" y="60" font-family="Nunito,sans-serif" font-weight="800" font-size="13" fill="#2b2157">Divisible by '+a+'</text><text x="262" y="60" font-family="Nunito,sans-serif" font-weight="800" font-size="13" fill="#2b2157">Divisible by '+b+'</text>';
+  [['A',140,148],['B',230,148],['C',320,148],['D',70,148]].forEach(function(p){ s+='<circle cx="'+p[1]+'" cy="'+(p[2]-6)+'" r="16" fill="#7b5cff"/><text x="'+p[1]+'" y="'+p[2]+'" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="17" fill="#fff">'+p[0]+'</text>'; });
+  return svg(460,240,s,'Venn diagram');
+}
+function vennChoices(a,b,big){ return ['A: only in the '+a+' circle','B: in both circles','C: only in the '+b+' circle','D: only by '+big+', outside both circles']; }
+function vennAns(n,a,b){ var x=n%a===0, y=n%b===0; return x&&y?'B':x?'A':y?'C':'D'; }
+function colm(a,op,b){ return '<div class="colm"><div>'+a+'</div><div><span class="op">'+op+'</span>'+b+'</div><div class="rule"></div></div>'; }
+
+/* ======================================================
+   SCHOOL TESTS (every question from the 5 daily tests)
+   ====================================================== */
+function testB1(){
+  var L=[], bl=blocks(2,3,5,7), bb=bib(5672);
+  L.push(IN('Please write the number! Count the place value blocks.','Numeral: []',[2357],{v:bl,h:'A cube is 1000, a flat is 100, a rod is 10 and a small cube is 1.',x:'2 cubes, 3 flats, 5 rods and 7 units: 2000 + 300 + 50 + 7 = 2357.'}));
+  L.push(CH('Now write 2357 in words.',['Two thousand three hundred fifty-seven','Two thousand five hundred thirty-seven','Two thousand three hundred seventy-five'],'Two thousand three hundred fifty-seven',{v:bl,wide:1,h:'2 thousands, 3 hundreds, 5 tens and 7 ones.'}));
+  L.push(IN('Ahmad is in a running race. His bib number is 5672. Write the expanded form of the number.','5672 = [] + [] + [] + []',[5000,600,70,2],{v:bb,h:'Split the number into thousands, hundreds, tens and ones.'}));
+  L.push(CH('In 5672, the digit 7 is in the ___ place.',['ones','tens','hundreds','thousands'],'tens',{v:bb,h:'From the right: ones, tens, hundreds, thousands.'}));
+  L.push(IN('In 5672, the digit 5 stands for…','[]',[5000],{v:bb,h:'5 is in the thousands place.'}));
+  L.push(CH('Which number has 5 in the hundreds place?',['2457','6815','5134','9523'],'9523',{h:'In a 4-digit number, the hundreds digit is the second digit from the left.',x:'9523 = 9 thousands, 5 hundreds, 2 tens, 3 ones.'}));
+  L.push(CH('Which number has 4 in the tens place?',['7243','4325','3654','5421'],'7243',{h:'The tens digit is the second digit from the right.',x:'7243 = 7 thousands, 2 hundreds, 4 tens, 3 ones.'}));
+  L.push(IN('Write the missing number!','4053 = 4000 + [] + 50 + 3',[0],{h:'How many hundreds does 4053 have?',x:'4053 has 0 hundreds, so the missing number is 0.'}));
+  L.push(IN('Write the missing number!','9347 = [] + 300 + 40 + 7',[9000],{h:'What does the 9 stand for?'}));
+  L.push(IN('Write the missing number!','40 more than 1879 is []',[1919],{x:'1879 + 40 = 1919.'}));
+  L.push(IN('Write the missing number!','200 less than 9220 is []',[9020],{x:'9220 − 200 = 9020.'}));
+  L.push(IN('Write the missing number!','[] is 6 less than 8786',[8780],{x:'8786 − 6 = 8780.'}));
+  L.push(IN('Write the missing number!','4555 is [] more than 4535',[20],{x:'4555 − 4535 = 20.'}));
+  var fl=pattern(['3356','4356','5356','6356','?','?'],'🌼');
+  L.push(CH('Start at 3356. How does the pattern go?',['Count on by 1000','Count on by 100','Count back by 1000','Count on by 10'],'Count on by 1000',{v:fl,h:'Which digit changes each time? Do the numbers get bigger or smaller?'}));
+  L.push(IN('Write the two missing numbers in the pattern.','[] , []',[7356,8356],{v:fl,x:'6356 + 1000 = 7356, 7356 + 1000 = 8356.'}));
+  var tr=pattern(['2657','?','2637','2627','2617','?'],'🚃');
+  L.push(CH('Start at 2657. How does the pattern go?',['Count on by 10','Count back by 10','Count back by 100','Count on by 100'],'Count back by 10',{v:tr,h:'The numbers get smaller. Which digit changes?'}));
+  L.push(IN('Write the two missing numbers in the pattern.','[] , []',[2647,2607],{v:tr,x:'2657, 2647, 2637, 2627, 2617, 2607.'}));
+  L.push(IN('Look at the pattern. What is the number in the 9th place?','[]',[45],{v:pattern(['9','10','12','15','19','24'],'🍎',true),h:'The jumps are +1, +2, +3, +4, +5. What jump comes next?',x:'24 + 6 = 30 (7th), 30 + 7 = 37 (8th), 37 + 8 = 45 (9th).'}));
+  [[1103,1031],[5852,5858],[2420,4212],[4887,4889]].forEach(function(p){ L.push(cmpQ(p[0],p[1],{big:p[0]+'  ?  '+p[1],h:'Compare the thousands first, then the hundreds, tens and ones.'})); });
+  L.push(OR('Arrange the numbers in order. Begin with the least!',['9110','9091','1910','1909'],['1909','1910','9091','9110'],{h:'Look at the thousands first.'}));
+  L.push(OR('Arrange the numbers in order. Begin with the greatest!',['2142','1252','2515','1225'],['2515','2142','1252','1225'],{h:'Look at the thousands first, then the hundreds.'}));
+  L.push(IN('Complete the number line! What numbers do the arrows A, B and C point to?','A = [] B = [] C = []',[7020,7060,7090],{v:nline(7000,10,[2,6,9]),h:'From 7000 to 7050 there are 5 jumps. Each jump is 10.'}));
+  L.push(CH('Which number is between 5500 and 5600?',['5605','5504','5455'],'5504',{h:'It must be more than 5500 and less than 5600.'}));
+  L.push(CH('Which number is between 2330 and 2345?',['2335','2435','2325'],'2335',{h:'It must be more than 2330 and less than 2345.'}));
+  [[3897,10,3900],[5271,10,5270],[5095,100,5100],[2304,100,2300],[8898,1000,9000],[6023,1000,6000]].forEach(function(r){ L.push(roundQ(r[0],r[1],r[2])); });
+  L.push(IN('Ms Widiya has four digits: 4, 3, 6 and 9. Help her make the greatest number possible from these four digits.','[]',[9643],{h:'Put the biggest digit in the thousands place.',x:'9 > 6 > 4 > 3, so the greatest number is 9643.'}));
+  L.push(IN('Rayhan has 1045 stickers. Round the number of stickers to the nearest ten.','1045 ≈ []',[1050],{h:'Look at the ones digit. 5 or more rounds up.',x:'The ones digit is 5, so round up: 1050.'}));
+  return L;
+}
+function roundQ(n,to,a){
+  var nm={10:'ten',100:'hundred',1000:'thousand'}[to], look={10:'ones',100:'tens',1000:'hundreds'}[to];
+  return IN('Round '+n+' to the nearest '+nm+'.',n+' ≈ []',[a],{h:'Look at the '+look+' digit. 5 or more rounds up; 4 or less rounds down.',x:n+' rounded to the nearest '+nm+' is '+a+'.'});
+}
+function testB23(){
+  var L=[];
+  [[4225,'+',54,4279],[8548,'+',621,9169],[4618,'+',2225,6843],[5654,'−',3112,2542],[4231,'−',822,3409],[6090,'−',93,5997],[532,'×',6,3192],[90,'×',9,810],[7,'×',8,56]].forEach(function(r){
+    L.push(IN('Find the answer!','[]',[r[3]],{v:colm(r[0],r[1],r[2]),h:r[1]==='×'?'Multiply the ones first, then the tens, then the hundreds.':r[1]==='+'?'Add the ones first. Remember to carry.':'Subtract the ones first. Regroup if you need to.',x:r[0]+' '+r[1]+' '+r[2]+' = '+r[3]+'.'}));
+  });
+  L.push(IN('Find the answer!','27 ÷ 9 = []',[3],{h:'9 × ? = 27'}));
+  L.push(IN('Find the answer!','364 ÷ 2 = []',[182],{h:'Divide the hundreds, then the tens, then the ones.',x:'364 ÷ 2 = 182, because 182 × 2 = 364.'}));
+  L.push(IN('Find the answer!','351 ÷ 3 = []',[117],{h:'Divide the hundreds, then the tens, then the ones.',x:'351 ÷ 3 = 117, because 117 × 3 = 351.'}));
+  L.push(IN('Find the answer.','5386 + 3629 = []',[9015]));
+  L.push(IN('Now use estimation to check. Round each number to the nearest thousand.','5386 + 3629 ≈ [] + [] = []',[5000,4000,9000],{h:'5386 is closer to 5000. 3629 is closer to 4000.',x:'5000 + 4000 = 9000, close to 9015. Our answer makes sense!'}));
+  L.push(IN('Find the answer.','9044 − 4409 = []',[4635]));
+  L.push(IN('Now use estimation to check. Round each number to the nearest thousand.','9044 − 4409 ≈ [] − [] = []',[9000,4000,5000],{h:'9044 is closer to 9000. 4409 is closer to 4000.',x:'9000 − 4000 = 5000, close to 4635. Our answer makes sense!'}));
+  L.push(IN('Find the answer.','782 × 4 = []',[3128]));
+  L.push(IN('Now use estimation to check. Round 782 to the nearest hundred.','782 × 4 ≈ [] × 4 = []',[800,3200],{x:'800 × 4 = 3200, close to 3128.'}));
+  L.push(IN('Find the answer.','528 ÷ 6 = []',[88],{x:'88 × 6 = 528.'}));
+  L.push(IN('Now estimate: round the answer 88 to the nearest ten.','528 ÷ 6 = 88 ≈ []',[90],{h:'88 is closer to 90 than to 80.'}));
+  L.push(IN('A company sent out 4567 letters on Monday and 1564 letters on Tuesday. How many letters were sent out on the two days altogether?','[] letters',[6131],{h:'Altogether means add.',x:'4567 + 1564 = 6131 letters.'}));
+  L.push(IN('Nino and Fardhan scored a total of 6733 points in a game. Nino scored 5670 points. How many points did Fardhan score?','[] points',[1063],{h:'Total minus Nino’s points.',x:'6733 − 5670 = 1063 points.'}));
+  L.push(IN('At a two-day bake sale, 3525 brownies were sold. 1452 brownies were sold on the first day. How many more brownies were sold on the second day than on the first day?','[] more brownies',[621],{h:'Two steps! First find the second day: 3525 − 1452. Then compare it with 1452.',x:'Second day: 3525 − 1452 = 2073. Difference: 2073 − 1452 = 621.'}));
+  L.push(IN('Caca packs 175 balls in a box. How many balls can she pack in 5 such boxes?','[] balls',[875],{x:'175 × 5 = 875 balls.'}));
+  L.push(IN('Grandma gives $290 to her 5 grandchildren. Each grandchild gets an equal amount. How much money does each child get?','$ []',[58],{h:'Share equally means divide.',x:'290 ÷ 5 = 58, so each child gets $58.'}));
+  L.push(IN('Hisyam bought 6 boxes of erasers with 128 erasers in each box. He repacked all the erasers into bags of 5. What is the least number of bags needed to hold all the erasers?','[] bags',[154],{h:'First 128 × 6. Then divide by 5. Leftover erasers need one more bag!',x:'128 × 6 = 768 erasers. 768 ÷ 5 = 153 remainder 3. The 3 extra erasers need 1 more bag: 154 bags.'}));
+  return L;
+}
+function testB45(){
+  var L=[], FQ='Write a fraction for the shaded part. If you can, write it as a mixed number in its simplest form.';
+  L.push(IN(FQ,'[F]',[[0,3,8]],{v:fracPic('pie',8,[0,2,4]),h:'Count all the parts, then the shaded parts.'}));
+  L.push(IN(FQ,'[F]',[[0,1,2]],{v:fracPic('diag'),h:'2 of the 4 parts are shaded. Can you simplify?',x:'{2/4} = {1/2}.'}));
+  L.push(IN(FQ,'[F]',[[1,1,4]],{v:fracPic('circles',1,4,1),h:'One whole circle, and one part of 4 in the next circle.',x:'1 whole and {1/4} = {1 1/4}.'}));
+  L.push(IN(FQ,'[F]',[[5,3,4]],{v:fracPic('squares',5,3),h:'Count the whole squares. The last square has 3 of 4 parts shaded.',x:'5 wholes and {3/4} = {5 3/4}.'}));
+  var cols=['Proper fraction','Improper fraction','Whole number','Mixed number'];
+  [['{10/8}',1],['{7/7}',1],['{4 2/13}',3],['{2/3}',0],['{3 1/5}',3],['8',2],['{4/9}',0],['{12/11}',1]].forEach(function(p){
+    L.push(CH('Which column of the table does this number go in?',cols,cols[p[1]],{big:p[0],wide:1,h:'Proper: top smaller than bottom. Improper: top the same as or bigger than the bottom. Mixed: a whole number and a fraction.'}));
+  });
+  [['{3 1/5}','{4 1/10}','<'],['{6 3/8}','{6 3/10}','>'],['{5 3/4}','{5 1/4}','>'],['{10 1/4}','{10 2/7}','<']].forEach(function(p){
+    L.push(CH('Compare the mixed numbers. Choose > or <.',CMP,p[2],{big:p[0]+'  ?  '+p[1],h:'Compare the whole numbers first. If they are the same, compare the fractions.'}));
+  });
+  L.push(OR('Arrange the mixed numbers in order. Begin with the greatest!',['{6 1/5}','{6 3/10}','{6 1/2}'],['{6 1/2}','{6 3/10}','{6 1/5}'],{h:'Change them to tenths: {1/5} = {2/10}, {1/2} = {5/10}.'}));
+  L.push(OR('Arrange the mixed numbers in order. Begin with the least!',['{5 7/10}','{6 3/5}','{5 3/5}'],['{5 3/5}','{5 7/10}','{6 3/5}'],{h:'Compare the wholes first. {3/5} = {6/10}.'}));
+  [[31,6],[63,10],[32,4]].forEach(function(p){ var a=simp(p[0],p[1]); L.push(IN('Write the improper fraction as a mixed number or a whole number.','{'+p[0]+'/'+p[1]+'} = [F]',[a],{h:'How many times does '+p[1]+' go into '+p[0]+'? The leftover is the top number.',x:'{'+p[0]+'/'+p[1]+'} = '+ftok(a)+'.'})); });
+  [[4,3,5],[3,1,8]].forEach(function(p){ var n=p[0]*p[2]+p[1]; L.push(IN('Write the mixed number as an improper fraction.','{'+p[0]+' '+p[1]+'/'+p[2]+'} = [F]',[[0,n,p[2]]],{form:'improper',h:'Multiply the whole by the bottom number, then add the top number.',x:p[0]+' × '+p[2]+' + '+p[1]+' = '+n+', so the answer is {'+n+'/'+p[2]+'}.'})); });
+  var SF='Add. Write the answer as a mixed number in its simplest form if you can.';
+  L.push(IN(SF,'{5/8} + {7/8} = [F]',[[1,1,2]],{x:'{5/8} + {7/8} = {12/8} = {1 4/8} = {1 1/2}.'}));
+  L.push(IN(SF,'{7/10} + {4/5} = [F]',[[1,1,2]],{h:'Change {4/5} into tenths first.',x:'{4/5} = {8/10}. {7/10} + {8/10} = {15/10} = {1 5/10} = {1 1/2}.'}));
+  L.push(IN(SF,'{1/4} + {3/4} + {1/4} = [F]',[[1,1,4]],{x:'{1/4} + {3/4} + {1/4} = {5/4} = {1 1/4}.'}));
+  L.push(IN(SF,'{5/8} + {1/2} + {1/8} = [F]',[[1,1,4]],{h:'Change {1/2} into eighths first.',x:'{1/2} = {4/8}. {5/8} + {4/8} + {1/8} = {10/8} = {1 2/8} = {1 1/4}.'}));
+  var SB='Subtract. Write the answer in its simplest form.';
+  L.push(IN(SB,'{7/8} − {3/8} = [F]',[[0,1,2]],{x:'{7/8} − {3/8} = {4/8} = {1/2}.'}));
+  L.push(IN(SB,'5 − {4/5} = [F]',[[4,1,5]],{h:'Take 1 whole as {5/5}.',x:'5 = {4 5/5}. {4 5/5} − {4/5} = {4 1/5}.'}));
+  L.push(IN(SB,'{10/11} − {8/11} − {1/11} = [F]',[[0,1,11]],{x:'10 − 8 − 1 = 1, so the answer is {1/11}.'}));
+  L.push(IN(SB,'6 − {1/2} − {3/4} = [F]',[[4,3,4]],{h:'{1/2} = {2/4}. Together {1/2} and {3/4} make {5/4}.',x:'{1/2} + {3/4} = {5/4} = {1 1/4}. 6 − {1 1/4} = {4 3/4}.'}));
+  L.push(IN('Find the value.','{2/3} of 30 = []',[20],{h:'Find {1/3} of 30 first, then double it.',x:'30 ÷ 3 = 10. 10 × 2 = 20.'}));
+  L.push(IN('Find the value. Write it in its simplest form.','{3/7} of 8 = [F]',[[3,3,7]],{h:'{3/7} of 8 = {24/7}.',x:'3 × 8 = 24, so {24/7} = {3 3/7}.'}));
+  L.push(IN('Caca made 6 apple pies. She shared them equally with 9 friends. What fraction of an apple pie did each friend get? Write it in its simplest form.','[F] of a pie',[[0,2,3]],{h:'6 pies shared by 9 friends = {6/9}.',x:'{6/9} = {2/3}.'}));
+  L.push(IN('Ms Rosi used {7/10} cup of flour to bake a cake and {2/5} cup of flour to bake some cookies. How many cups of flour did she use in all?','[F] cups',[[1,1,10]],{h:'{2/5} = {4/10}.',x:'{7/10} + {4/10} = {11/10} = {1 1/10} cups.'}));
+  L.push(IN('Naufal had 4 meters of ribbon. He used {5/8} meter of ribbon to make bookmarks. How many meters of ribbon did he have left?','[F] m',[[3,3,8]],{h:'4 = {3 8/8}.',x:'{3 8/8} − {5/8} = {3 3/8} m.'}));
+  L.push(IN('Arsyila had $360. She gave {5/9} of the money to her sister. How much did she give to her sister?','$ []',[200],{h:'Find {1/9} of 360 first.',x:'360 ÷ 9 = 40. 40 × 5 = $200.'}));
+  return L;
+}
+function testB6(){
+  var L=[];
+  L.push(IN('Complete the measurement table.','5 kg = [] g',[5000],{h:'1 kg = 1000 g.'}));
+  L.push(IN('Complete the measurement table.','14 cm = [] mm',[140],{h:'1 cm = 10 mm.'}));
+  L.push(IN('Complete the measurement table.','25 kl = [] l',[25000],{h:'1 kl = 1000 l.'}));
+  L.push(IN('Complete the measurement table.','35000 g = [] kg',[35],{h:'1000 g = 1 kg.'}));
+  L.push(CH('Complete the measurement table.',['0.9 cm','9 cm','90 cm','0.09 cm'],'0.9 cm',{big:'9 mm = ? cm',h:'10 mm = 1 cm, so 9 mm is a bit less than 1 cm.',x:'9 mm = {9/10} cm = 0.9 cm.'}));
+  L.push(CH('Complete the measurement table.',['0.02 kl','0.2 kl','2 kl','20000 kl'],'0.02 kl',{big:'20 l = ? kl',h:'1000 l = 1 kl, so 20 l is much less than 1 kl.',x:'20 l = {20/1000} kl = {2/100} kl = 0.02 kl.'}));
+  var sc=scales([{name:'Shoes',icon:'👟',g:300},{name:'Gift box',icon:'🎁',g:500},{name:'Sardines',icon:'🥫',g:200}]);
+  L.push(IN('Read the weighing scales. What is the mass of the shoes?','[] g',[300],{v:sc,h:'Each big mark is 100 g.'}));
+  L.push(IN('Read the weighing scales. What is the mass of the gift box?','[] g',[500],{v:sc,h:'Each big mark is 100 g.'}));
+  L.push(IN('Read the weighing scales. What is the mass of the sardines?','[] g',[200],{v:sc,h:'Each big mark is 100 g.'}));
+  L.push(CH('Which is heavier, the gift box or the sardines?',['Gift box','Sardines'],'Gift box',{v:sc,x:'500 g is more than 200 g.'}));
+  L.push(OR('Arrange the items in order. Begin with the lightest!',['Shoes','Gift box','Sardines'],['Sardines','Shoes','Gift box'],{v:sc,x:'200 g, 300 g, 500 g.'}));
+  L.push(IN('Convert the measurement.','7 kg 27 g = [] g',[7027],{h:'7 kg = 7000 g.',x:'7000 g + 27 g = 7027 g.'}));
+  L.push(IN('Convert the measurement.','11 m 11 mm = [] mm',[11011],{h:'1 m = 1000 mm.',x:'11000 mm + 11 mm = 11011 mm.'}));
+  L.push(IN('Convert the measurement.','9 L 30 ml = [] ml',[9030],{h:'1 L = 1000 ml.',x:'9000 ml + 30 ml = 9030 ml.'}));
+  L.push(IN('Convert the measurement.','2600 g = [] kg [] g',[2,600],{h:'1000 g = 1 kg.'}));
+  L.push(IN('Convert the measurement.','312 cm = [] m [] cm',[3,12],{h:'100 cm = 1 m.'}));
+  L.push(IN('Convert the measurement.','5423 L = [] kl [] L',[5,423],{h:'1000 L = 1 kl.'}));
+  L.push(CH('Choose the correct answer.',['longer than','equal to','shorter than'],'equal to',{big:'4000 m  ?  4 km',x:'4 km = 4000 m.'}));
+  L.push(CH('Choose the correct answer.',['more than','equal to','less than'],'less than',{big:'5 L 35 ml  ?  5350 ml',x:'5 L 35 ml = 5035 ml, which is less than 5350 ml.'}));
+  L.push(CH('Choose the correct answer.',['heavier than','equal to','lighter than'],'heavier than',{big:'4600 g  ?  4 kg 60 g',x:'4 kg 60 g = 4060 g. 4600 g is heavier.'}));
+  L.push(OR('Arrange these lengths in order. Begin with the longest!',['4 km 6 m','6 km 30 m','5300 m'],['6 km 30 m','5300 m','4 km 6 m'],{h:'Change them all to metres.',x:'6030 m, 5300 m, 4006 m.'}));
+  L.push(OR('Arrange these lengths in order. Begin with the shortest!',['345 cm','4 m 65 cm','3 m 54 cm','5 m 10 cm'],['345 cm','3 m 54 cm','4 m 65 cm','5 m 10 cm'],{h:'Change them all to centimetres.',x:'345 cm, 354 cm, 465 cm, 510 cm.'}));
+  L.push(IN('Measure the toothbrush with the ruler.','[] cm [] mm',[6,5],{v:ruler([{kind:'brush',mm:65}]),h:'Find the big number before the end, then count the small marks.'}));
+  L.push(IN('Measure the thermometer with the ruler.','[] cm [] mm',[7,6],{v:ruler([{kind:'thermo',mm:76}]),h:'Find the big number before the end, then count the small marks.'}));
+  L.push(IN('Measure the plaster (bandage) with the ruler.','[] cm',[4],{v:ruler([{kind:'band',mm:40}])}));
+  L.push(CH('Which line is 90 mm long?',['A','B','C'],'B',{v:ruler([{kind:'line',mm:9,col:'#e8501c',name:'A'},{kind:'line',mm:90,col:'#0fb5a3',name:'B'},{kind:'line',mm:105,col:'#7b5cff',name:'C'}]),h:'90 mm = 9 cm.'}));
+  L.push(CH('Which line is 11 cm 4 mm long?',['A','B','C'],'C',{v:ruler([{kind:'line',mm:104,col:'#e8501c',name:'A'},{kind:'line',mm:51,col:'#0fb5a3',name:'B'},{kind:'line',mm:114,col:'#7b5cff',name:'C'}]),h:'Find 11 on the ruler, then count 4 small marks.'}));
+  L.push(IN('Add.','1 L 528 ml + 3 L 752 ml = [] L [] ml',[5,280],{h:'Add the ml first. 1000 ml make 1 L.',x:'528 + 752 = 1280 ml = 1 L 280 ml. 1 + 3 + 1 = 5 L. Answer: 5 L 280 ml.'}));
+  L.push(IN('Add.','2 kg 40 g + 5 kg 100 g = [] kg [] g',[7,140]));
+  L.push(IN('Subtract.','3 km 488 m − 1 km 252 m = [] km [] m',[2,236]));
+  L.push(IN('Subtract.','4 L 345 ml − 2 L 421 ml = [] L [] ml',[1,924],{h:'345 ml is less than 421 ml. Change 1 L into 1000 ml first.',x:'4 L 345 ml = 3 L 1345 ml. 1345 − 421 = 924 ml, 3 − 2 = 1 L.'}));
+  L.push(IN('Qinan bought a watermelon and a pumpkin. The watermelon was 2 kg 32 g. The pumpkin was 2 kg 5 g. What was the total mass?','[] kg [] g',[4,37],{x:'2 kg 32 g + 2 kg 5 g = 4 kg 37 g.'}));
+  L.push(IN('A rope is 6 m long. Mr Surya cut off 2 m 50 cm and gave it to Syafiq. How long is the rope now?','[] m [] cm',[3,50],{h:'6 m = 5 m 100 cm.',x:'5 m 100 cm − 2 m 50 cm = 3 m 50 cm.'}));
+  return L;
+}
+var SHOES=[37,38,39,36,37,40,41,37,42,38, 38,39,38,37,36,38,42,41,40,38, 36,38,39,40,41,42,43,38,39,40, 37,40,41,42,38,36,38,41,43,38];
+function shoeGrid(){ return '<div class="grid10">'+SHOES.map(function(n){return '<span>'+n+'</span>';}).join('')+'</div>'; }
+function testB7(){
+  var L=[], g=shoeGrid();
+  for(var size=36;size<=43;size++){
+    var c=SHOES.filter(function(x){return x===size;}).length;
+    L.push(IN('These are the shoe sizes of Grade 4 students. Let’s make a tally chart! How many students wear size '+size+'?','Size '+size+': [] students',[c],{v:g,h:'Go row by row and make a tally mark each time you see '+size+'.',xh:'Size '+size+': '+tallyMarks(c).replace('<svg','<svg style="vertical-align:middle"')+' = '+c}));
+  }
+  var M=['Jan','Feb','Mar','Apr','May','Jun'], S=[35,40,45,50,40,55];
+  var tb=table(['Month','Sales (units)'],[['January',35],['February',40],['March',45],['April',50],['May',40],['June',55]]);
+  L.push(IN('Look at the motorcycle sales of PT Gemar Berbagi. What is the total number of motorcycles sold from January to June?','[] motorcycles',[265],{v:tb,x:'35 + 40 + 45 + 50 + 40 + 55 = 265.'}));
+  L.push(CH('In which month were the fewest motorcycles sold?',['January','February','March','April','May','June'],'January',{v:tb,h:'Fewest means the smallest number.'}));
+  L.push(IN('What is the difference in motorcycle sales between January and June?','[] motorcycles',[20],{v:tb,x:'55 − 35 = 20.'}));
+  L.push(CH('Which bar graph matches the table?',[{v:'A',h:barChart(M,[35,40,45,50,40,55],60,10,1)},{v:'B',h:barChart(M,[35,40,45,55,40,50],60,10,1)},{v:'C',h:barChart(M,[35,45,40,50,40,55],60,10,1)}],'A',{v:tb,wide:1,h:'Check each month’s bar against the table.'}));
+  var pg=pictogram(['Walk','Bicycle','Car','Bus','Tram','Train','Other'],[13,4,5,6,3,2,3],2,'How students travel to school');
+  L.push(IN('Look at the pictogram. How many students go to school by bus?','[] students',[6],{v:pg,h:'Each circle is 2 students. Half a circle is 1 student.',x:'3 circles × 2 = 6 students.'}));
+  L.push(IN('What is the difference between the number of students who go by car and who walk?','[] students',[8],{v:pg,h:'Walk: 6 and a half circles. Car: 2 and a half circles.',x:'Walk = 13, car = 5. 13 − 5 = 8.'}));
+  [70,100,16,52,76,20,98,48,34,50].forEach(function(n){
+    L.push(CH('Sort the numbers into the Venn diagram. Where does '+n+' go?',vennChoices(4,10,2),null,{v:venn(4,10,2),wide:1,vn:[n,4,10],h:'Is '+n+' divisible by 4? Is it divisible by 10?'}));
+  });
+  L.forEach(function(q){ if(q.vn){ var k=vennAns(q.vn[0],q.vn[1],q.vn[2]); q.a=q.c.filter(function(c){return c.charAt(0)===k;})[0]; } });
+  return L;
+}
+
+/* ======================================================
+   ENDLESS PRACTICE generators
+   ====================================================== */
+var NAMES=['Caca','Nino','Rayhan','Hisyam','Arsyila','Naufal','Qinan','Syafiq','Fardhan','Widiya'];
+var PLACES=['ones','tens','hundreds','thousands'];
+function digits(n){ return String(n).split('').map(Number); }
+function dAt(n,p){ return Math.floor(n/Math.pow(10,p))%10; }
+var G={};
+G.b1=[
+  function(){ var n,p,d; do{ n=rnd(1000,9999); p=rnd(0,3); d=dAt(n,p); }while(String(n).split(String(d)).length!==2);
+    return CH('In '+n+', the digit '+d+' is in the ___ place.',PLACES,PLACES[p],{h:'From the right: ones, tens, hundreds, thousands.'}); },
+  function(){ var n,p,d; do{ n=rnd(1000,9999); p=rnd(0,3); d=dAt(n,p); }while(d===0||String(n).split(String(d)).length!==2);
+    return IN('In '+n+', what does the digit '+d+' stand for?','[]',[d*Math.pow(10,p)],{h:d+' is in the '+PLACES[p]+' place.'}); },
+  function(){ var n=rnd(1000,9999), ds=digits(n), parts=[ds[0]*1000,ds[1]*100,ds[2]*10,ds[3]], hide=rnd(0,3);
+    var line=n+' = '+parts.map(function(v,i){return i===hide?'[]':v;}).join(' + ');
+    return IN('Write the missing number!',line,[parts[hide]],{h:'Split the number into thousands, hundreds, tens and ones.'}); },
+  function(){ var d=pick([10,20,30,40,50,100,200,300,500,1000,2000]), n=rnd(d+1000,9999-d), k=rnd(0,3);
+    if(k===0) return IN('Write the missing number!',d+' more than '+n+' is []',[n+d],{x:n+' + '+d+' = '+(n+d)+'.'});
+    if(k===1) return IN('Write the missing number!',d+' less than '+n+' is []',[n-d],{x:n+' − '+d+' = '+(n-d)+'.'});
+    if(k===2) return IN('Write the missing number!','[] is '+d+' less than '+n,[n-d],{x:n+' − '+d+' = '+(n-d)+'.'});
+    return IN('Write the missing number!',(n+d)+' is [] more than '+n,[d],{x:(n+d)+' − '+n+' = '+d+'.'}); },
+  function(){ var a=rnd(1000,9999), b; do{ var p=rnd(0,3); b=a+(rnd(0,1)?1:-1)*rnd(1,9)*Math.pow(10,p); }while(b<1000||b>9999||b===a);
+    return cmpQ(a,b,{big:a+'  ?  '+b,h:'Compare the thousands first, then the hundreds, tens and ones.'}); },
+  function(){ var ds=[rnd(1,9),rnd(0,9),rnd(1,9),rnd(0,9)], set={}, arr=[], t=0;
+    while(arr.length<4 && t++<200){ var s=shuffle(ds); if(s[0]===0) continue; var v=+s.join(''); if(!set[v]){ set[v]=1; arr.push(v); } }
+    if(arr.length<4) return G.b1[4]();
+    var least=rnd(0,1), sorted=arr.slice().sort(function(x,y){return least?x-y:y-x;});
+    return OR('Arrange the numbers in order. Begin with the '+(least?'least':'greatest')+'!',arr.map(String),sorted.map(String),{h:'Look at the thousands first, then the hundreds.'}); },
+  function(){ var to=pick([10,100,1000]), n; do{ n=rnd(1000,9400); }while(n%to===0);
+    return roundQ(n,to,Math.round(n/to)*to); },
+  function(){ var lo=rnd(10,89)*100, hi=lo+100, inside=lo+rnd(1,99), below=lo-rnd(1,99), above=hi+rnd(1,99);
+    return CH('Which number is between '+lo+' and '+hi+'?',shuffle([inside,below,above]).map(String),String(inside),{h:'It must be more than '+lo+' and less than '+hi+'.'}); },
+  function(){ var ds=shuffle([1,2,3,4,5,6,7,8,9]).slice(0,4), gr=rnd(0,1), s=ds.slice().sort(function(a,b){return gr?b-a:a-b;});
+    return IN(pick(NAMES)+' has four digit cards: '+ds.join(', ')+'. What is the '+(gr?'greatest':'smallest')+' number she can make with all four cards?','[]',[+s.join('')],{h:gr?'Put the biggest digit in the thousands place.':'Put the smallest digit in the thousands place.'}); },
+  function(){ var step=pick([10,100,1000,-10,-100,-1000]), st=step>0?rnd(1000,9999-4*step):rnd(1000-4*step,9999), seq=[0,1,2,3].map(function(i){return st+step*i;});
+    return IN('Look at the number pattern. What number comes next?',seq.join(', ')+', []',[st+step*4],{h:'How much does it change each time?',x:'The pattern counts '+(step>0?'on':'back')+' by '+Math.abs(step)+'.'}); },
+  function(){ var step=pick([10,100]), start=step===10?rnd(10,90)*100:rnd(1,8)*1000, idx=pick([1,2,3,4,6,7,8,9]);
+    return IN('Complete the number line! What number does arrow A point to?','A = []',[start+step*idx],{v:nline(start,step,[idx]),h:'Find how much each jump is: there are 5 jumps between the labels.'}); },
+  function(){ var c=rnd(1,4), f=rnd(0,5), r=rnd(0,6), u=rnd(0,9);
+    return IN('Count the place value blocks. What number do they show?','[]',[c*1000+f*100+r*10+u],{v:blocks(c,f,r,u),h:'Cube = 1000, flat = 100, rod = 10, small cube = 1.'}); }
+];
+G.b23=[
+  function(){ var a=rnd(1000,6999), b=rnd(100,2999); return IN('Find the answer!','[]',[a+b],{v:colm(a,'+',b),h:'Add the ones first. Remember to carry.',x:a+' + '+b+' = '+(a+b)+'.'}); },
+  function(){ var a=rnd(3000,9999), b=rnd(100,a-500); return IN('Find the answer!','[]',[a-b],{v:colm(a,'−',b),h:'Subtract the ones first. Regroup if you need to.',x:a+' − '+b+' = '+(a-b)+'.'}); },
+  function(){ var a=rnd(100,999), b=rnd(2,9); return IN('Find the answer!','[]',[a*b],{v:colm(a,'×',b),h:'Multiply the ones, then the tens, then the hundreds.',x:a+' × '+b+' = '+(a*b)+'.'}); },
+  function(){ var d=rnd(2,9), q=rnd(12,Math.floor(999/d)); return IN('Find the answer!',(q*d)+' ÷ '+d+' = []',[q],{h:'Divide the hundreds, then the tens, then the ones.',x:q+' × '+d+' = '+(q*d)+'.'}); },
+  function(){ var d=rnd(3,9), q=rnd(12,99), r=rnd(1,d-1), n=q*d+r; return IN('Divide. Write the answer and the remainder.',n+' ÷ '+d+' = [] remainder []',[q,r],{x:q+' × '+d+' = '+(q*d)+', and '+n+' − '+(q*d)+' = '+r+'.'}); },
+  function(){ var a=rnd(1100,6400), b=rnd(1100,3400), ra=Math.round(a/1000)*1000, rb=Math.round(b/1000)*1000, add=rnd(0,1);
+    if(!add && a<b){ var t=a; a=b; b=t; t=ra; ra=rb; rb=t; }
+    return IN('Estimate. Round each number to the nearest thousand.',a+(add?' + ':' − ')+b+' ≈ [] '+(add?'+':'−')+' [] = []',[ra,rb,add?ra+rb:ra-rb],{h:'Look at the hundreds digit to round to the nearest thousand.'}); },
+  function(){ var a=rnd(110,940), b=rnd(2,9), ra=Math.round(a/100)*100; return IN('Estimate. Round '+a+' to the nearest hundred.',a+' × '+b+' ≈ [] × '+b+' = []',[ra,ra*b]); },
+  function(){ var n=pick(NAMES), a=rnd(1200,5500), b=rnd(1000,3999); return IN(n+' collected '+a+' stickers in May and '+b+' stickers in June. How many stickers did '+n+' collect altogether?','[] stickers',[a+b],{h:'Altogether means add.',x:a+' + '+b+' = '+(a+b)+'.'}); },
+  function(){ var a=rnd(4000,9500), b=rnd(1000,a-1000); return IN('There were '+a+' people at a school fair. '+b+' people went home. How many people are still at the fair?','[] people',[a-b],{h:'Went home means take away.',x:a+' − '+b+' = '+(a-b)+'.'}); },
+  function(){ var t=rnd(3000,9000), d1=rnd(1000,Math.floor(t/2)-100), d2=t-d1; return IN('At a two-day book sale, '+t+' books were sold. '+d1+' books were sold on the first day. How many more books were sold on the second day than on the first day?','[] more books',[d2-d1],{h:'Two steps: find the second day first, then compare.',x:'Second day: '+t+' − '+d1+' = '+d2+'. '+d2+' − '+d1+' = '+(d2-d1)+'.'}); },
+  function(){ var n=pick(NAMES), a=rnd(105,250), b=rnd(3,9); return IN(n+' packs '+a+' balls in a box. How many balls are in '+b+' boxes?','[] balls',[a*b],{x:a+' × '+b+' = '+(a*b)+'.'}); },
+  function(){ var k=rnd(3,8), e=rnd(25,120); return IN('Grandma shares $'+(k*e)+' equally among her '+k+' grandchildren. How much does each grandchild get?','$ []',[e],{h:'Share equally means divide.',x:(k*e)+' ÷ '+k+' = '+e+'.'}); },
+  function(){ var bx=rnd(3,8), per=rnd(105,180), s=rnd(4,9), tot=bx*per; if(tot%s===0) per++, tot=bx*per; if(tot%s===0) return G.b23[10]();
+    var need=Math.ceil(tot/s); return IN(pick(NAMES)+' bought '+bx+' boxes of pencils with '+per+' pencils in each box. He repacked all the pencils into bags of '+s+'. What is the least number of bags needed?','[] bags',[need],{h:'Find all the pencils first, then divide. Leftovers need one more bag!',x:per+' × '+bx+' = '+tot+'. '+tot+' ÷ '+s+' = '+Math.floor(tot/s)+' remainder '+(tot%s)+', so '+need+' bags.'}); }
+];
+var REL=[[2,4],[2,8],[4,8],[5,10],[3,6],[2,6],[3,9],[2,10]];
+G.b45=[
+  function(){ var n=pick([4,6,8,10,12]), k=rnd(1,n-1), sh=[]; for(var i=0;i<k;i++) sh.push(i);
+    return IN('Write a fraction for the shaded part in its simplest form.','[F]',[simp(k,n)],{v:fracPic('pie',n,sh),h:k+' of '+n+' parts are shaded.',x:'{'+k+'/'+n+'} = '+ftok(simp(k,n))+'.'}); },
+  function(){ var d=rnd(2,10), w=rnd(1,9), r=rnd(0,d-1), n=w*d+r; if(r===0&&Math.random()<.6) r=1, n=w*d+1;
+    var a=simp(n,d); return IN('Write the improper fraction as a mixed number or a whole number in its simplest form.','{'+n+'/'+d+'} = [F]',[a],{h:'How many times does '+d+' go into '+n+'?',x:'{'+n+'/'+d+'} = '+ftok(a)+'.'}); },
+  function(){ var d=rnd(2,10), w=rnd(1,9), r=rnd(1,d-1), n=w*d+r;
+    return IN('Write the mixed number as an improper fraction.','{'+w+' '+r+'/'+d+'} = [F]',[[0,n,d]],{form:'improper',h:'Multiply the whole by the bottom number, then add the top number.',x:w+' × '+d+' + '+r+' = '+n+'.'}); },
+  function(){ var d=rnd(3,12), a=rnd(1,d-1), b=rnd(1,d-1);
+    return IN('Add. Write the answer in its simplest form (as a mixed number if you can).','{'+a+'/'+d+'} + {'+b+'/'+d+'} = [F]',[simp(a+b,d)],{h:'Same bottom numbers: just add the top numbers.',x:'{'+(a+b)+'/'+d+'} = '+ftok(simp(a+b,d))+'.'}); },
+  function(){ var p=pick(REL), s=p[0], l=p[1], m=l/s, a=rnd(1,s-1), b=rnd(1,l-1), sw=rnd(0,1);
+    var line=sw?'{'+b+'/'+l+'} + {'+a+'/'+s+'} = [F]':'{'+a+'/'+s+'} + {'+b+'/'+l+'} = [F]';
+    return IN('Add. Write the answer in its simplest form (as a mixed number if you can).',line,[simp(a*m+b,l)],{h:'Change {'+a+'/'+s+'} into '+l+'ths: {'+a+'/'+s+'} = {'+(a*m)+'/'+l+'}.',x:'{'+(a*m)+'/'+l+'} + {'+b+'/'+l+'} = {'+(a*m+b)+'/'+l+'} = '+ftok(simp(a*m+b,l))+'.'}); },
+  function(){ var d=rnd(3,12), a=rnd(2,d-1), b=rnd(1,a-1);
+    return IN('Subtract. Write the answer in its simplest form.','{'+a+'/'+d+'} − {'+b+'/'+d+'} = [F]',[simp(a-b,d)],{x:'{'+(a-b)+'/'+d+'} = '+ftok(simp(a-b,d))+'.'}); },
+  function(){ var w=rnd(2,9), d=rnd(2,10), n=rnd(1,d-1);
+    return IN('Subtract. Write the answer in its simplest form.',w+' − {'+n+'/'+d+'} = [F]',[simp(w*d-n,d)],{h:'Take 1 whole as {'+d+'/'+d+'}.',x:w+' = {'+(w-1)+' '+d+'/'+d+'}, so the answer is '+ftok(simp(w*d-n,d))+'.'}); },
+  function(){ var d=rnd(2,9), n=rnd(1,d-1), k=rnd(2,12), N=d*k;
+    return IN('Find the value.','{'+n+'/'+d+'} of '+N+' = []',[n*k],{h:'Find {1/'+d+'} of '+N+' first.',x:N+' ÷ '+d+' = '+k+'. '+k+' × '+n+' = '+(n*k)+'.'}); },
+  function(){ var d=rnd(3,9), n=rnd(1,d-1), N; do{ N=rnd(2,12); }while(N%d===0);
+    return IN('Find the value. Write it in its simplest form.','{'+n+'/'+d+'} of '+N+' = [F]',[simp(n*N,d)],{h:'{'+n+'/'+d+'} of '+N+' = {'+(n*N)+'/'+d+'}.',x:'{'+(n*N)+'/'+d+'} = '+ftok(simp(n*N,d))+'.'}); },
+  function(){ var w1=rnd(1,9), w2=w1, p=pick(REL), a=rnd(1,p[0]-1), b; do{ b=rnd(1,p[1]-1); }while(a*p[1]/p[0]===b);
+    if(Math.random()<.3) w2=w1+pick([-1,1]); if(w2<1) w2=2;
+    var v1=w1+a/p[0], v2=w2+b/p[1], L1='{'+w1+' '+a+'/'+p[0]+'}', L2='{'+w2+' '+b+'/'+p[1]+'}';
+    return CH('Compare the mixed numbers. Choose > or <.',CMP,v1>v2?'>':'<',{big:L1+'  ?  '+L2,h:'Compare the whole numbers first. If they are the same, change the fractions to the same bottom number.'}); },
+  function(){ var cols=['Proper fraction','Improper fraction','Whole number','Mixed number'], t=rnd(0,3), d=rnd(2,13), s;
+    if(t===0) s='{'+rnd(1,d-1)+'/'+d+'}'; else if(t===1) s='{'+rnd(d,d*2+3)+'/'+d+'}'; else if(t===2) s=String(rnd(1,20)); else s='{'+rnd(1,9)+' '+rnd(1,d-1)+'/'+d+'}';
+    return CH('What kind of number is this?',cols,cols[t],{big:s,wide:1,h:'Proper: top smaller than bottom. Improper: top the same as or bigger than the bottom.'}); },
+  function(){ var p=pick(REL), a=rnd(1,p[0]-1), b=rnd(1,p[1]-1), m=p[1]/p[0], n=pick(NAMES);
+    return IN(n+' used {'+a+'/'+p[0]+'} cup of sugar for a cake and {'+b+'/'+p[1]+'} cup of sugar for some cookies. How many cups of sugar did '+n+' use in all?','[F] cups',[simp(a*m+b,p[1])],{h:'Change {'+a+'/'+p[0]+'} to '+p[1]+'ths first.'}); },
+  function(){ var w=rnd(2,8), d=pick([3,4,5,8,10]), n=rnd(1,d-1);
+    return IN(pick(NAMES)+' had '+w+' meters of ribbon and used {'+n+'/'+d+'} meter. How many meters are left?','[F] m',[simp(w*d-n,d)],{h:w+' = {'+(w-1)+' '+d+'/'+d+'}.'}); }
+];
+var UNITS=[['kg','g',1000,'mass'],['km','m',1000,'length'],['m','cm',100,'length'],['cm','mm',10,'length'],['L','ml',1000,'volume'],['kl','L',1000,'volume'],['m','mm',1000,'length']];
+var CMPW={mass:['heavier than','equal to','lighter than'],length:['longer than','equal to','shorter than'],volume:['more than','equal to','less than']};
+G.b6=[
+  function(){ var u=pick(UNITS), n=rnd(2,40); return IN('Convert the measurement.',n+' '+u[0]+' = [] '+u[1],[n*u[2]],{h:'1 '+u[0]+' = '+u[2]+' '+u[1]+'.'}); },
+  function(){ var u=pick(UNITS), a=rnd(1,12), b=rnd(1,u[2]-1); return IN('Convert the measurement.',a+' '+u[0]+' '+b+' '+u[1]+' = [] '+u[1],[a*u[2]+b],{h:'1 '+u[0]+' = '+u[2]+' '+u[1]+'.',x:(a*u[2])+' + '+b+' = '+(a*u[2]+b)+' '+u[1]+'.'}); },
+  function(){ var u=pick(UNITS), a=rnd(1,12), b=rnd(1,u[2]-1), n=a*u[2]+b; return IN('Convert the measurement.',n+' '+u[1]+' = [] '+u[0]+' [] '+u[1],[a,b],{h:u[2]+' '+u[1]+' = 1 '+u[0]+'.'}); },
+  function(){ var u=pick(UNITS.filter(function(x){return x[2]===1000;})), a=rnd(1,9), b=rnd(1,999), L=a*1000+b, k=rnd(0,2);
+    var R=k===1?L:L+(k===0?-1:1)*pick([9,90,100,270,450,900]);
+    if(R<1001) R=L+90; if(R%1000===0) R+=5;
+    var comp=function(v){ return Math.floor(v/1000)+' '+u[0]+' '+(v%1000)+' '+u[1]; }, sw=rnd(0,1);
+    var lb=sw?L+' '+u[1]:comp(L), rb=sw?comp(R):R+' '+u[1], w=CMPW[u[3]], ans=L>R?w[0]:L<R?w[2]:w[1];
+    return CH('Choose the correct answer.',w,ans,{big:lb+'  ?  '+rb,h:'Change both to '+u[1]+' first.',x:comp(L)+' = '+L+' '+u[1]+' and '+comp(R)+' = '+R+' '+u[1]+'.'}); },
+  function(){ var u=pick(UNITS.filter(function(x){return x[2]===1000;})), a=rnd(1,5), b=rnd(100,999), c=rnd(1,4), d=rnd(100,999), t=(a+c)*1000+b+d;
+    return IN('Add.',a+' '+u[0]+' '+b+' '+u[1]+' + '+c+' '+u[0]+' '+d+' '+u[1]+' = [] '+u[0]+' [] '+u[1],[Math.floor(t/1000),t%1000],{h:'Add the '+u[1]+' first. 1000 '+u[1]+' = 1 '+u[0]+'.'}); },
+  function(){ var u=pick(UNITS.filter(function(x){return x[2]===1000;})), a=rnd(3,9), b=rnd(100,899), c=rnd(1,a-1), d=rnd(100,999), t=a*1000+b-(c*1000+d);
+    return IN('Subtract.',a+' '+u[0]+' '+b+' '+u[1]+' − '+c+' '+u[0]+' '+d+' '+u[1]+' = [] '+u[0]+' [] '+u[1],[Math.floor(t/1000),t%1000],{h:'If the '+u[1]+' on top is smaller, change 1 '+u[0]+' into 1000 '+u[1]+'.'}); },
+  function(){ var m=rnd(3,9), c=rnd(10,90); return IN('A rope is '+m+' m long. '+pick(NAMES)+' cut off 1 m '+c+' cm. How long is the rope now?','[] m [] cm',[m-2,100-c],{h:m+' m = '+(m-1)+' m 100 cm.'}); },
+  function(){ var items=[['Book','📘'],['Apples','🍎'],['Ball','⚽'],['Teddy','🧸'],['Rice','🍚']], it=pick(items), g=rnd(1,19)*50;
+    return IN('Read the weighing scale. What is the mass of the '+it[0].toLowerCase()+'?','[] g',[g],{v:scales([{name:it[0],icon:it[1],g:g}]),h:'Each big mark is 100 g. Each small mark is 50 g.'}); },
+  function(){ var mm=rnd(20,118); return IN('Measure the stick with the ruler.','[] cm [] mm',[Math.floor(mm/10),mm%10],{v:ruler([{kind:'stick',mm:mm}]),h:'Find the big number before the end, then count the small marks.'}); },
+  function(){ var base=rnd(2,6), v=shuffle([base*100+rnd(1,99),base*100+rnd(1,99)+100,(base+2)*100+rnd(1,99),(base-1)*100+rnd(1,99)]).slice(0,4), lng=rnd(0,1);
+    var lab=v.map(function(x,i){ return i%2?Math.floor(x/100)+' m '+(x%100)+' cm':x+' cm'; }), order=v.map(function(x,i){return [x,lab[i]];}).sort(function(a,b){return lng?b[0]-a[0]:a[0]-b[0];});
+    var uniq={}; v.forEach(function(x){uniq[x]=1;}); if(Object.keys(uniq).length<4) return G.b6[0]();
+    return OR('Arrange these lengths in order. Begin with the '+(lng?'longest':'shortest')+'!',lab,order.map(function(p){return p[1];}),{h:'Change them all to centimetres.'}); }
+];
+G.b7=[
+  function(){ var cats=pick([['Mon','Tue','Wed','Thu','Fri'],['Jan','Feb','Mar','Apr','May','Jun'],['Red','Blue','Green','Yellow']]), vals=cats.map(function(){return rnd(2,14)*5;}), k=rnd(0,3);
+    var tb=table(['Item','Number'],cats.map(function(c,i){return [c,vals[i]];})), mx=Math.max.apply(null,vals), mn=Math.min.apply(null,vals);
+    if(k===0) return IN('Look at the table. What is the total?','[]',[vals.reduce(function(a,b){return a+b;},0)],{v:tb});
+    if((k===1&&vals.indexOf(mx)!==vals.lastIndexOf(mx))||(k===2&&vals.indexOf(mn)!==vals.lastIndexOf(mn))) k=3;
+    if(k===1) return CH('Look at the table. Which one has the most?',cats,cats[vals.indexOf(mx)],{v:tb});
+    if(k===2) return CH('Look at the table. Which one has the fewest?',cats,cats[vals.indexOf(mn)],{v:tb});
+    var i=rnd(0,cats.length-1), j; do{ j=rnd(0,cats.length-1); }while(j===i);
+    return IN('What is the difference between '+cats[i]+' and '+cats[j]+'?','[]',[Math.abs(vals[i]-vals[j])],{v:tb,h:'Subtract the smaller number from the bigger one.'}); },
+  function(){ var cats=['Walk','Bicycle','Car','Bus','Train'], key=pick([2,4]), vals=cats.map(function(){ return key===2?rnd(1,13):rnd(1,7)*2; }), i=rnd(0,4), k=rnd(0,1), pg=pictogram(cats,vals,key);
+    if(k===0) return IN('Look at the pictogram. How many children travel by '+cats[i].toLowerCase()+'?','[] children',[vals[i]],{v:pg,h:'Each circle is '+key+' children. Half a circle is '+(key/2)+'.'});
+    var j; do{ j=rnd(0,4); }while(j===i||vals[j]===vals[i]);
+    return IN('What is the difference between '+cats[i].toLowerCase()+' and '+cats[j].toLowerCase()+'?','[] children',[Math.abs(vals[i]-vals[j])],{v:pg,h:'Find both numbers first. Each circle is '+key+' children.'}); },
+  function(){ var cats=['Cats','Dogs','Fish','Birds'], vals=cats.map(function(){return rnd(2,17);}), i=rnd(0,3);
+    var tb='<table class="tbl"><tr><th>Pet</th><th>Tally</th></tr>'+cats.map(function(c,k){return '<tr><td>'+c+'</td><td style="text-align:left">'+tallyMarks(vals[k])+'</td></tr>';}).join('')+'</table>';
+    return IN('Look at the tally chart. How many children like '+cats[i].toLowerCase()+'?','[]',[vals[i]],{v:tb,h:'Each bundle of tally marks is 5.'}); },
+  function(){ var cats=['A','B','C','D','E'], vals=cats.map(function(){return rnd(1,12)*5;}), i=rnd(0,4);
+    return IN('Look at the bar graph. What is the value of bar '+cats[i]+'?','[]',[vals[i]],{v:barChart(cats,vals,60,10),h:'Each line on the graph is 10. Halfway is 5.'}); },
+  function(){ var n=rnd(1,60)*2, a=4, b=10;
+    return CH('Where does '+n+' go in the Venn diagram?',vennChoices(a,b,2),vennChoices(a,b,2)['ABCD'.indexOf(vennAns(n,a,b))],{v:venn(a,b,2),wide:1,h:'Is '+n+' divisible by 4? Is it divisible by 10?'}); }
+];
+G.all=[];
+
+/* ---------- chapters ---------- */
+var CHS=[{id:'b1',short:'Bab 1',name:'Big numbers',test:testB1},{id:'b23',short:'Bab 2–3',name:'Operations',test:testB23},{id:'b45',short:'Bab 4–5',name:'Fractions',test:testB45},{id:'b6',short:'Bab 6',name:'Measurement',test:testB6},{id:'b7',short:'Bab 7',name:'Data',test:testB7},{id:'all',short:'All',name:'Everything'}];
+var TESTS={};
+function testList(ch){
+  if(TESTS[ch]) return TESTS[ch];
+  if(ch==='all'){ var all=[]; CHS.forEach(function(c){ if(c.test) all=all.concat(testList(c.id)); }); return TESTS.all=all; }
+  var c=CHS.filter(function(x){return x.id===ch;})[0];
+  return TESTS[ch]=c.test();
+}
+function genQ(ch){
+  if(ch==='all') ch=pick(['b1','b23','b45','b6','b7']);
+  return pick(G[ch])();
+}
+
+/* ======================================================
+   GAME ENGINE
+   ====================================================== */
+var stage=$('stage'), card=$('card'), fb=$('feedback'), bubble=$('bubble'), go=$('go'), keypad=$('keypad'), area=$('answerArea'), lineEl=$('line');
+var st={ch:'b1', mode:'test', points:0, streak:0, right:0, total:0, sound:true, pos:{}, best:{}};
+var STORE='elephant-math-v1';
+try{ var sv=JSON.parse(localStorage.getItem(STORE)||'null'); if(sv) for(var k in st) if(sv[k]!==undefined) st[k]=sv[k]; }catch(e){}
+function save(){ try{ localStorage.setItem(STORE, JSON.stringify(st)); }catch(e){} }
+
+var q=null, phase='ask', tries=0, slots=[], cur=0, sel=null, seq=[], lastText='';
+var CHEERS=['Yes! Great job!','You got it!','Correct! Elly is so happy!','Wow, nice work!','That’s right!','Super!','Trumpet time! 🎺'];
+var COMFORT=['Oh no. Let’s look again.','Not quite. You can do it!','Elly is sad, but we keep trying.','Almost! Read the hint.'];
+
+/* wandering */
+var walker=$('walker'), flip=$('flip'), pos=0, wTimer=null;
+var still=window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function wander(){
+  if(still || phase==='right') return;
+  var max=Math.max(0,(stage.clientWidth-walker.offsetWidth)/2-12);
+  var target=(Math.random()*2-1)*max, dist=Math.abs(target-pos);
+  if(dist<40){ wTimer=setTimeout(wander,500); return; }
+  var dur=dist/45;
+  flip.style.transform=target<pos?'scaleX(-1)':'scaleX(1)';
+  walker.style.transition='transform '+dur.toFixed(2)+'s linear';
+  walker.style.transform='translateX('+target.toFixed(0)+'px)';
+  walker.classList.add('walking');
+  pos=target;
+  wTimer=setTimeout(function(){ walker.classList.remove('walking'); wTimer=setTimeout(wander,900+Math.random()*2200); }, dur*1000);
+}
+function freeze(){
+  clearTimeout(wTimer);
+  var m=getComputedStyle(walker).transform;
+  if(m && m!=='none'){ try{ pos=new DOMMatrixReadOnly(m).m41; }catch(e){} }
+  walker.style.transition='none';
+  walker.style.transform='translateX('+pos.toFixed(0)+'px)';
+  walker.classList.remove('walking');
+}
+/* sounds, made with the browser's synthesizer */
+var ac=null;
+function audio(){
+  if(!st.sound) return null;
+  try{
+    if(!ac){ var AC=window.AudioContext||window.webkitAudioContext; if(!AC) return null; ac=new AC(); }
+    if(ac.state==='suspended') ac.resume();
+    return ac;
+  }catch(e){ return null; }
+}
+function note(a,freq,start,dur,type,vol,slideTo){
+  var o=a.createOscillator(), g=a.createGain(), t=a.currentTime+start;
+  o.type=type; o.frequency.setValueAtTime(freq,t);
+  if(slideTo) o.frequency.exponentialRampToValueAtTime(slideTo,t+dur);
+  g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.connect(g); g.connect(a.destination); o.start(t); o.stop(t+dur+0.05);
+}
+function playHappy(){
+  var a=audio(); if(!a) return;
+  note(a,233,0,0.35,'sawtooth',0.07,466); /* little trumpet */
+  [[523.25,0.3],[659.25,0.4],[783.99,0.5],[1046.5,0.6],[783.99,0.72],[1046.5,0.82],[1318.5,0.94]].forEach(function(n,i){ note(a,n[0],n[1],i===6?0.45:0.16,'triangle',0.2); });
+}
+function playSad(){
+  var a=audio(); if(!a) return;
+  [[440,0,0.4],[415.3,0.45,0.4],[349.23,0.9,0.8,293.66]].forEach(function(n){ note(a,n[0],n[1],n[2],'sine',0.18,n[3]); note(a,n[0]/2,n[1],n[2],'triangle',0.07,n[3]?n[3]/2:0); });
+}
+function playTap(){ var a=audio(); if(a) note(a,660,0,0.06,'triangle',0.08); }
+function confetti(n){
+  var colors=['#ff5c8a','#0fb5a3','#ffc93c','#7b5cff','#4db8ff'];
+  for(var i=0;i<(n||16);i++){
+    var d=document.createElement('span'), ang=Math.random()*Math.PI*2, r=90+Math.random()*110;
+    d.className='bit'; d.style.background=colors[i%colors.length]; if(i%3===0) d.style.borderRadius='50%';
+    d.style.setProperty('--dx',(Math.cos(ang)*r).toFixed(0)+'px'); d.style.setProperty('--dy',(Math.sin(ang)*r-60).toFixed(0)+'px'); d.style.setProperty('--r',(Math.random()*540-270).toFixed(0)+'deg');
+    stage.appendChild(d); (function(el){ setTimeout(function(){ el.remove(); },1200); })(d);
+  }
+}
+function mood(m){ stage.setAttribute('data-mood','idle'); void stage.offsetWidth; stage.setAttribute('data-mood',m); }
+
+/* ---- answer text for feedback ---- */
+function ansHTML(q){
+  if(q.k==='ch') return fmt(typeof q.a==='string'?q.a:q.a);
+  if(q.k==='or') return q.a.map(fmt).join(', ');
+  var i=0;
+  return fmt(q.line.replace(/\[F\]|\[\]/g,function(m){ var v=q.a[i++]; return m==='[F]'?ftok(v):String(v); }));
+}
+
+/* ---- render a question ---- */
+function render(){
+  card.setAttribute('data-state','ask'); phase='ask'; tries=0; sel=null; seq=[];
+  $('qtext').innerHTML=fmt(q.t);
+  $('qvis').innerHTML=q.v||'';
+  lineEl.innerHTML=''; area.innerHTML=''; slots=[]; cur=0;
+  if(q.big) lineEl.innerHTML=fmt(q.big);
+  keypad.style.display=q.k==='in'?'':'none';
+  if(q.k==='in'){
+    var parts=q.line.split(/(\[F\]|\[\])/), html='';
+    parts.forEach(function(p){
+      if(p==='[]'){ html+='<span class="slot" data-i="'+slots.length+'">?</span>'; slots.push({v:''}); }
+      else if(p==='[F]'){
+        var i=slots.length;
+        html+='<span class="fin"><span class="slot" data-i="'+i+'" title="whole number">?</span><span class="stk"><span class="slot sm" data-i="'+(i+1)+'" title="top number">?</span><i></i><span class="slot sm" data-i="'+(i+2)+'" title="bottom number">?</span></span></span>';
+        slots.push({v:'',f:'w'},{v:'',f:'n'},{v:'',f:'d'});
+      } else html+='<span>'+fmt(p)+'</span>';
+    });
+    lineEl.innerHTML=html;
+    var hasF=/\[F\]/.test(q.line);
+    if(hasF) cur=slots.length===3&&q.form==='improper'?1:0;
+    $('nextBox').style.visibility=slots.length>1?'visible':'hidden';
+    fb.textContent=hasF?'Tap a box, then type. Leave the whole-number box empty if there is no whole number.':(slots.length>1?'Tap a box, then type. Use “Next box” to move.':'Tap the numbers, then press Check.');
+    showSlots();
+  } else if(q.k==='ch'){
+    var box=document.createElement('div'); box.className='choices'+(q.wide?' wide':'');
+    q.c.forEach(function(c){
+      var b=document.createElement('button'); b.type='button'; b.className='cbtn';
+      var val=typeof c==='object'?c.v:c; b.setAttribute('data-v',val); b.setAttribute('aria-pressed','false');
+      b.innerHTML=typeof c==='object'?'<b>'+esc(c.v)+'</b>'+c.h:fmt(c);
+      box.appendChild(b);
+    });
+    area.appendChild(box);
+    fb.textContent='Choose an answer, then press Check.';
+  } else {
+    var s=document.createElement('div'); s.className='seq'; s.id='seq'; s.setAttribute('data-ph','Tap the items below in order');
+    var pool=document.createElement('div'); pool.className='pool'; pool.id='pool';
+    q.items.forEach(function(it,i){ var b=document.createElement('button'); b.type='button'; b.className='chipb'; b.setAttribute('data-i',i); b.innerHTML=fmt(it); pool.appendChild(b); });
+    area.appendChild(s); area.appendChild(pool);
+    fb.textContent='Tap them in order. Tap one in the yellow box to take it back.';
+  }
+  go.textContent='Check'; go.classList.remove('next');
+  stage.setAttribute('data-mood','idle');
+  var plain=$('qtext').textContent;
+  bubble.textContent=plain.length<70?plain:pick(['Let’s read it carefully!','You can do this!','Take your time.','Think, then answer!']);
+  showHead();
+  clearTimeout(wTimer); wTimer=setTimeout(wander,700);
+}
+function showSlots(){
+  [].forEach.call(lineEl.querySelectorAll('.slot'),function(el){
+    var i=+el.getAttribute('data-i'); el.textContent=slots[i].v||(slots[i].f==='w'?' ':'?');
+    el.classList.toggle('on', i===cur && (phase==='ask'||phase==='retry'));
+  });
+}
+function showHead(){
+  var c=CHS.filter(function(x){return x.id===st.ch;})[0];
+  $('qLabel').textContent=c.short+' · '+c.name;
+  if(st.mode==='test'){
+    var L=testList(st.ch), p=st.pos[st.ch]||{i:0,ok:0};
+    $('qCount').textContent='Question '+Math.min(p.i+1,L.length)+' of '+L.length;
+    $('bar').style.display=''; $('barFill').style.width=(100*p.i/L.length).toFixed(1)+'%';
+  } else { $('qCount').textContent='Endless practice'; $('bar').style.display='none'; }
+}
+function showStats(){
+  $('sPoints').textContent=st.points; $('sStreak').textContent=st.streak;
+  $('sRight').textContent=st.right+' of '+st.total; $('sStars').textContent=Math.floor(st.points/100);
+}
+function setSeg(id,val){ [].forEach.call($(id).children,function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-v')===String(val)?'true':'false'); }); }
+function buildChapterSeg(){
+  $('segCh').innerHTML=CHS.map(function(c){
+    var b=st.best[c.id]||0;
+    return '<button type="button" data-v="'+c.id+'">'+c.short+'<small>'+c.name+(st.mode==='test'&&b?' <span class="bst">'+'★★★'.slice(0,b)+'</span>':'')+'</small></button>';
+  }).join('');
+  setSeg('segCh',st.ch);
+}
+
+function next(){
+  freeze();
+  if(st.mode==='test'){
+    var L=testList(st.ch), p=st.pos[st.ch]||(st.pos[st.ch]={i:0,ok:0});
+    if(p.i>=L.length){ summary(); return; }
+    q=L[p.i];
+  } else {
+    var t=0; do{ q=genQ(st.ch); }while((q.t+q.line+q.big)===lastText && t++<10);
+    lastText=q.t+q.line+q.big;
+  }
+  $('card').classList.remove('done');
+  ['qbody','qvis','line','answerArea','feedback','go'].forEach(function(id){ $(id).style.display=''; });
+  var old=$('summary'); if(old) old.remove();
+  render();
+}
+function summary(){
+  var L=testList(st.ch), p=st.pos[st.ch], ok=p.ok, r=ok/L.length, stars=r>=0.9?3:r>=0.7?2:1;
+  if((st.best[st.ch]||0)<stars){ st.best[st.ch]=stars; save(); buildChapterSeg(); }
+  ['qbody','qvis','line','answerArea','feedback','go'].forEach(function(id){ $(id).style.display='none'; });
+  keypad.style.display='none';
+  showHead(); var d=document.createElement('div'); d.className='summary'; d.id='summary';
+  d.innerHTML='<div class="big">Test finished! 🎉</div><div class="stars" aria-label="'+stars+' stars">'+'★★★'.slice(0,stars)+'<span style="color:#e3e3ec">'+'★★★'.slice(0,3-stars)+'</span></div><p><b>'+ok+' of '+L.length+'</b> right on the first try.</p><div class="row"><button type="button" id="again">Try the test again</button><button type="button" id="toEndless">Endless practice</button></div>';
+  card.insertBefore(d,$('feedback'));
+  $('qCount').textContent='Done!'; $('barFill').style.width='100%';
+  mood('happy'); confetti(26); playHappy(); bubble.textContent='We did the whole test! Splash! 💦';
+  $('again').onclick=function(){ st.pos[st.ch]={i:0,ok:0}; save(); next(); };
+  $('toEndless').onclick=function(){ st.mode='endless'; setSeg('segMode','endless'); buildChapterSeg(); save(); next(); };
+}
+
+/* ---- checking ---- */
+function evaluate(){
+  if(q.k==='ch'){ if(sel===null) return {nudge:'Choose an answer first.'}; return {ok: sel===q.a}; }
+  if(q.k==='or'){ if(seq.length<q.items.length) return {nudge:'Put all the items in the yellow box first.'}; return {ok: seq.map(function(i){return q.items[i];}).join('|')===q.a.join('|')}; }
+  var ai=0, ok=true;
+  for(var i=0;i<slots.length;i++){
+    var s=slots[i];
+    if(s.f==='w'){
+      var w=slots[i].v, n=slots[i+1].v, d=slots[i+2].v, tgt=q.a[ai++];
+      if(w===''&&n===''&&d==='') return {nudge:'Type your answer in the boxes.'};
+      if((n==='')!==(d==='')) return {nudge:'Fill in both the top and the bottom number of the fraction.'};
+      if(d!==''&&+d===0) return {nudge:'The bottom number can’t be 0.'};
+      var W=+w||0, N=+n||0, D=+d||1, tw=tgt[0], tn=tgt[1], td=tgt[2]||1;
+      var same=(W*D+N)*td===(tw*td+tn)*D;
+      if(!same){ ok=false; }
+      else {
+        var exact=W===tw && N===tn && (tn===0 ? (d===''||N===0) : D===td);
+        if(tn===0 && N!==0) exact=false;
+        if(!exact){
+          if(q.form==='improper') return {nudge:'That’s the same amount! Now write it as an improper fraction, with no whole number.'};
+          if(N>=D && N>0) return {nudge:'That’s the same amount! Now change it into a mixed number.'};
+          return {nudge:'That’s the same amount! Now write it in its simplest form.'};
+        }
+      }
+      i+=2;
+    } else {
+      if(s.v==='') return {nudge:'Fill in every box first.'};
+      if(+s.v!==q.a[ai++]) ok=false;
+    }
+  }
+  return {ok:ok};
+}
+function markChoices(){
+  if(q.k!=='ch') return;
+  [].forEach.call(area.querySelectorAll('.cbtn'),function(b){ var v=b.getAttribute('data-v'); if(v===q.a) b.classList.add('good'); else if(v===sel) b.classList.add('badc'); });
+}
+function check(){
+  var r=evaluate();
+  if(r.nudge){ card.setAttribute('data-state','nudge'); fb.textContent=r.nudge; return; }
+  freeze();
+  if(r.ok){
+    playHappy();
+    st.total++; st.right++; st.streak++;
+    var gain=(tries===0?10:5)+(st.streak>=3&&tries===0?5:0), before=Math.floor(st.points/100);
+    st.points+=gain;
+    var star=Math.floor(st.points/100)>before;
+    if(st.mode==='test' && tries===0){ st.pos[st.ch].ok++; }
+    phase='right'; card.setAttribute('data-state','right'); mood('happy'); confetti();
+    var ex=q.xh||(q.x?fmt(q.x):'');
+    fb.innerHTML='<span>'+pick(['Correct!','Yes!','Well done!','Right!'])+' +'+gain+' points'+(st.streak>=3?' ('+st.streak+' in a row!)':'')+(star?' You earned a star! ⭐':'')+(ex?'<br><span style="font-weight:700">'+ex+'</span>':'')+'</span>';
+    bubble.textContent=star?'A new star! Splash! 💦':pick(CHEERS);
+    markChoices();
+    go.textContent='Next ▸'; go.classList.add('next');
+  } else if(tries===0){
+    playSad(); tries=1; st.streak=0;
+    phase='wrong'; card.setAttribute('data-state','wrong'); mood('sad');
+    fb.innerHTML='<span>Not quite. '+(q.h?'Hint: '+fmt(q.h):'Look again carefully.')+' Try once more!</span>';
+    bubble.textContent=pick(COMFORT);
+    go.textContent='Try again'; go.classList.remove('next');
+  } else {
+    playSad(); st.total++; st.streak=0;
+    phase='out'; card.setAttribute('data-state','out'); mood('sad');
+    var ex2=q.xh||(q.x?fmt(q.x):'');
+    fb.innerHTML='<span>The answer is: <b>'+ansHTML(q)+'</b>'+(ex2?'<br><span style="font-weight:700">'+ex2+'</span>':'')+'</span>';
+    bubble.textContent='That’s okay! Now we know. Let’s go on.';
+    markChoices();
+    go.textContent='Next ▸'; go.classList.add('next');
+  }
+  showStats(); save(); showSlots();
+}
+function retry(){
+  /* clear the wrong answer so the child can try again */
+  phase='retry'; card.setAttribute('data-state','ask'); stage.setAttribute('data-mood','idle');
+  if(q.k==='in'){ slots.forEach(function(s){ s.v=''; }); cur=(slots.length===3&&q.form==='improper')?1:0; showSlots(); }
+  if(q.k==='ch'){ sel=null; [].forEach.call(area.querySelectorAll('.cbtn'),function(b){ b.setAttribute('aria-pressed','false'); }); }
+  if(q.k==='or'){ seq=[]; showSeq(); }
+  go.textContent='Check';
+  fb.innerHTML='<span>Hint: '+(q.h?fmt(q.h):'Look again carefully.')+'</span>';
+  wTimer=setTimeout(wander,800);
+}
+function advance(){
+  if(st.mode==='test'){ st.pos[st.ch].i++; save(); }
+  next();
+}
+function goPress(){
+  if(phase==='ask'||phase==='retry') check();
+  else if(phase==='wrong') retry();
+  else advance();
+}
+function press(k){
+  if(q.k!=='in') return;
+  if(phase==='wrong'){ retry(); }
+  if(phase!=='ask'&&phase!=='retry') return;
+  var s=slots[cur];
+  if(k==='nb'){ cur=(cur+1)%slots.length; }
+  else if(k==='prev'){ cur=(cur-1+slots.length)%slots.length; }
+  else if(k==='del') s.v=s.v.slice(0,-1);
+  else if(s.v.length<6) s.v=(s.v==='0'?'':s.v)+k;
+  if(card.getAttribute('data-state')==='nudge') card.setAttribute('data-state','ask');
+  showSlots();
+}
+function showSeq(){
+  var s=$('seq'), pool=$('pool'); if(!s) return;
+  s.innerHTML=seq.map(function(i,k){ return '<button type="button" class="chipb" data-i="'+i+'"><b>'+(k+1)+'</b>'+fmt(q.items[i])+'</button>'; }).join('');
+  [].forEach.call(pool.children,function(b){ b.disabled=seq.indexOf(+b.getAttribute('data-i'))>=0; });
+}
+
+/* ---- events ---- */
+keypad.addEventListener('click',function(e){ var b=e.target.closest('.key'); if(b) press(b.getAttribute('data-k')); });
+lineEl.addEventListener('click',function(e){
+  var s=e.target.closest('.slot'); if(!s||q.k!=='in') return;
+  if(phase==='wrong') retry();
+  if(phase!=='ask'&&phase!=='retry') return;
+  cur=+s.getAttribute('data-i'); showSlots();
+});
+area.addEventListener('click',function(e){
+  if(phase==='wrong') retry();
+  if(phase!=='ask'&&phase!=='retry') return;
+  var b=e.target.closest('.cbtn');
+  if(b){ sel=b.getAttribute('data-v'); [].forEach.call(area.querySelectorAll('.cbtn'),function(x){ x.setAttribute('aria-pressed',x===b?'true':'false'); }); playTap(); card.setAttribute('data-state','ask'); return; }
+  var c=e.target.closest('.chipb'); if(!c) return;
+  var i=+c.getAttribute('data-i');
+  if(c.parentNode.id==='pool'){ if(seq.indexOf(i)<0) seq.push(i); } else { seq.splice(seq.indexOf(i),1); }
+  playTap(); card.setAttribute('data-state','ask'); showSeq();
+});
+go.addEventListener('click',goPress);
+document.addEventListener('keydown',function(e){
+  if(e.ctrlKey||e.metaKey||e.altKey||!q) return;
+  if(e.target.closest && e.target.closest('.seg, .reset, .sound, .summary')) { if(e.key==='Enter') return; }
+  if(e.key>='0'&&e.key<='9'&&e.key.length===1){ press(e.key); e.preventDefault(); }
+  else if(e.key==='Backspace'){ press('del'); e.preventDefault(); }
+  else if(e.key==='ArrowRight'||e.key==='Tab'&&q.k==='in'&&slots.length>1&&!e.shiftKey){ if(q.k==='in'){ press('nb'); e.preventDefault(); } }
+  else if(e.key==='ArrowLeft'){ if(q.k==='in'){ press('prev'); e.preventDefault(); } }
+  else if(e.key==='Enter'){ if($('summary')) return; if(e.target.closest&&e.target.closest('.cbtn, .chipb')) return; goPress(); e.preventDefault(); }
+});
+$('segCh').addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b) return; st.ch=b.getAttribute('data-v'); setSeg('segCh',st.ch); save(); next(); });
+$('segMode').addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b) return; st.mode=b.getAttribute('data-v'); setSeg('segMode',st.mode); buildChapterSeg(); save(); next(); });
+var soundBtn=$('sound');
+function showSound(){ soundBtn.setAttribute('aria-pressed',st.sound?'true':'false'); soundBtn.textContent=st.sound?'Sound on':'Sound off'; }
+soundBtn.addEventListener('click',function(){ st.sound=!st.sound; showSound(); save(); if(st.sound) playHappy(); });
+showSound();
+var resetBtn=$('reset'), resetTimer=null;
+resetBtn.addEventListener('click',function(){
+  if(resetBtn.dataset.sure){
+    clearTimeout(resetTimer); delete resetBtn.dataset.sure; resetBtn.textContent='Reset score';
+    st.points=0; st.streak=0; st.right=0; st.total=0; st.pos={}; st.best={}; showStats(); buildChapterSeg(); save(); next();
+  } else {
+    resetBtn.dataset.sure='1'; resetBtn.textContent='Tap again to reset';
+    resetTimer=setTimeout(function(){ delete resetBtn.dataset.sure; resetBtn.textContent='Reset score'; },3000);
+  }
+});
+window.__EM={testList:testList,G:G,simp:simp,genQ:genQ,CHS:CHS,vennAns:vennAns};
+setSeg('segMode',st.mode); buildChapterSeg(); showStats(); next();
+if(!$('summary')) bubble.textContent='Hi! I’m Elly the elephant. Let’s practise for the test!';
+})();
+</script>
+</body>
+</html>
