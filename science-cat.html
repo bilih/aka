@@ -141,6 +141,31 @@
   .review{text-align:left;margin-top:14px;font-size:16px}
   .review li{margin:4px 0}
 
+  /* round size + mind map */
+  .roundrow{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin:-4px 0 16px;font-weight:700}
+  .seg{display:flex;gap:4px;background:#fff;border:3px solid var(--ink);border-radius:14px;padding:3px}
+  .seg button{border:0;background:none;font-weight:800;font-size:16px;padding:4px 16px;border-radius:10px}
+  .seg button[aria-pressed="true"]{background:var(--purple);color:#fff}
+  .chapwrap{display:flex;flex-direction:column;gap:8px}
+  .chapwrap .chap{flex:1}
+  .mapbtn{border:3px solid var(--ink);border-radius:14px;background:#fff3bf;font-weight:800;font-size:16px;padding:5px 10px;box-shadow:0 3px 0 var(--ink)}
+  .mapbtn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+  .mapmodal{position:fixed;inset:0;z-index:80;background:rgba(45,35,64,.45);display:flex;align-items:flex-start;justify-content:center;padding:16px;overflow-y:auto}
+  .mapcard{background:var(--cream);border:4px solid var(--ink);border-radius:24px;box-shadow:0 8px 0 var(--ink);padding:16px;width:min(980px,100%);margin:auto 0}
+  .maphead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+  .maphead h2{margin:0;font-size:24px;color:var(--purple)}
+  .mm-root{margin:0 auto;width:fit-content;max-width:100%;background:linear-gradient(#63e6be,#20c997);color:#fff;font-weight:800;font-size:22px;padding:8px 24px;border-radius:999px;border:3px solid var(--ink);text-align:center;text-shadow:0 1px 0 rgba(0,0,0,.25)}
+  .mm-note{text-align:center;margin:6px 0 0;color:#5c5470;font-weight:600}
+  .mm-branches{position:relative;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:22px 14px;margin-top:26px;padding-top:18px;border-top:4px solid var(--purple)}
+  .mm-br{position:relative;background:#fff;border:3px solid var(--ink);border-radius:18px;padding:10px 12px}
+  .mm-br::before{content:'';position:absolute;left:50%;top:-25px;width:4px;height:22px;background:var(--purple);transform:translateX(-50%)}
+  .mm-link{position:absolute;top:-24px;left:calc(50% + 8px);font-size:13px;font-weight:700;color:#5c5470;background:var(--cream);padding:0 4px}
+  .mm-h{background:var(--bc);border:2px solid var(--ink);border-radius:999px;text-align:center;font-weight:800;font-size:18px;padding:2px 10px;margin:-2px 0 8px}
+  .mm-br ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+  .mm-br li{border-left:5px solid var(--bc);background:#fbf8ff;border-radius:8px;padding:4px 8px;line-height:1.25}
+  .mm-br li b{display:block;font-size:16px}
+  .mm-br li span{font-size:14px;color:#5c5470;font-weight:600}
+  .mm-eq{margin-top:16px;text-align:center;font-weight:700;font-size:17px;background:#fff9db;border:3px dashed #f08c00;border-radius:14px;padding:8px}
   .hidden{display:none!important}
   .shake{animation:shk .4s}
   @keyframes shk{20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
@@ -161,6 +186,7 @@
   <!-- chapter picker -->
   <section id="pickScreen">
     <div class="pick-title">📚 Choose a chapter</div>
+    <div class="roundrow"><span>Questions per round:</span><div class="seg" id="roundSel" role="group" aria-label="Questions per round"><button data-n="10">10</button><button data-n="20">20</button><button data-n="0">All</button></div></div>
     <div class="chapters" id="chapters"></div>
   </section>
 
@@ -179,6 +205,7 @@
         <div class="feedback" id="feedback"></div>
         <div class="actions">
           <button class="btn soft" id="quitBtn">📚 Chapters</button>
+          <button class="btn soft" id="mapBtn">🗺️ Mind map</button>
           <button class="btn primary hidden" id="checkMatch">Check matches ✔️</button>
           <button class="btn primary hidden" id="nextBtn">Next ➡️</button>
         </div>
@@ -241,6 +268,13 @@
   </section>
 </div>
 
+<div class="mapmodal hidden" id="mapModal" role="dialog" aria-modal="true" aria-labelledby="mapTitle">
+  <div class="mapcard">
+    <div class="maphead"><h2 id="mapTitle">Mind map</h2><button class="btn soft" id="mapClose">✖ Close</button></div>
+    <div id="mapBody"></div>
+  </div>
+</div>
+
 <script>
 (() => {
 // ================= QUESTION BANK =================
@@ -261,7 +295,53 @@ const CHAPTERS = [
      ['Light','Gives the energy to make food'],
      ['Water','Taken in by the roots'],
      ['Carbon dioxide','Taken in through the leaves'],
-     ['Chlorophyll','Green substance that traps light']], ex:'All four are needed for a plant to make food.'}
+     ['Chlorophyll','Green substance that traps light']], ex:'All four are needed for a plant to make food.'},
+  // --- Energy for life processes ---
+  {t:'tf', q:'Life processes are necessary for our health and survival.', a:true, ex:'We get energy from food to carry out life processes, which keep us healthy and alive.'},
+  {t:'tf', q:'Life processes help us tell living things apart from non-living things.', a:true, ex:'All living organisms undergo life processes. Non-living things do not.'},
+  {t:'tf', q:'Each life process works alone and has nothing to do with the others.', a:false, ex:'All life processes are related to one another and work together to keep us well.'},
+  {t:'mc', q:'We use energy to eat and break down food in our stomach so nutrients can go into the blood. This is…', o:['Digestion','Respiration','Excretion','Movement'], ex:'Digestion breaks down food so the nutrients can be absorbed into the blood.'},
+  {t:'mc', q:'The gaseous exchange between our body cells and the outside environment is called…', o:['Respiration','Digestion','Excretion','Reproduction'], ex:'Respiration is the exchange of gases (taking in oxygen, giving out carbon dioxide).'},
+  {t:'mc', q:'Which life process carries nutrients, oxygen and water to all parts of the body?', o:['Blood circulation','Excretion','Digestion','Movement'], ex:'Blood carries nutrients, oxygen and water to all body parts, and carries waste away from them.'},
+  {t:'tf', q:'Blood also carries waste materials away from the body parts.', a:true, ex:'Blood circulation brings in useful things and takes away waste at the same time.'},
+  {t:'mc', q:'Removing waste products through sweating, urination and defecation is called…', o:['Excretion','Digestion','Respiration','Circulation'], ex:'Excretion removes waste from the body.'},
+  {t:'tf', q:'Waste products are harmless even if they build up in the body.', a:false, ex:'Waste products are toxic and can cause illness if they accumulate in the body.'},
+  {t:'mc', q:'We need energy to grow, to repair old cells, for our organs to develop and to have babies. This is…', o:['Growth and reproduction','Excretion','Respiration','Digestion'], ex:'Growth and reproduction both need energy.'},
+  {t:'mc', q:'When do we need MORE energy for movement?', o:['When we do vigorous exercise','When we are sleeping','When we sit and read','When we watch TV'], ex:'Vigorous exercise and other physical activities need more energy.'},
+  // --- Food ---
+  {t:'mc', q:'Which food group gives the MOST energy?', o:['Fats','Fruits and vegetables','Water','Vitamins'], ex:'Fats give the most energy (Term Check no. 9).'},
+  {t:'mc', q:'Bread, rice, noodles and pasta belong to which food group?', o:['Carbohydrates','Fats','Fruits and vegetables','Proteins only'], ex:'These foods are carbohydrates.'},
+  {t:'mc', q:'Which food group is an important source of vitamins, minerals, antioxidants and fibre?', o:['Fruits and vegetables','Fats','Sugar','Starch'], ex:'Fruits and vegetables give us vitamins, minerals, antioxidants and fibre.'},
+  // --- Photosynthesis ---
+  {t:'mc', q:'Plants take in carbon dioxide through tiny openings in their leaves called…', o:['Stomata','Roots','Petals','Chloroplasts'], ex:'Stomata are openings on the surface of leaves used for gaseous exchange.'},
+  {t:'mc', q:'Chlorophyll is found in the … of plant cells.', o:['Chloroplasts','Roots','Stomata','Petals'], ex:'Chlorophyll is a green pigment found in the chloroplasts.'},
+  {t:'mc', q:'What does sunlight give to plants for photosynthesis?', o:['Light energy','Water','Carbon dioxide','Soil'], ex:'Sunlight provides plants with light energy.'},
+  {t:'tf', q:'The roots absorb water from the soil and carry it up to the leaves.', a:true, ex:'Water flows from the roots up the stem to the leaves.'},
+  {t:'mc', q:'Complete the word equation: carbon dioxide + water → (sunlight and chlorophyll) → …', o:['sugar + oxygen','starch + carbon dioxide','oxygen + water','sugar + carbon dioxide'], ex:'Carbon dioxide + water → sugar + oxygen, in the presence of sunlight and chlorophyll.'},
+  {t:'mc', q:'The oxygen made in photosynthesis is given out to the surroundings through the…', o:['Stomata','Roots','Fruits','Stem'], ex:'Oxygen leaves the plant through the stomata.'},
+  {t:'mc', q:'What happens to the sugar a plant makes?', o:['It is carried to all parts of the plant and used as food','It is given out through the stomata','It turns into carbon dioxide','It stays in the roots and is never used'], ex:'Sugar is transported to all parts of the plant to be used as food.'},
+  {t:'mc', q:'Simple sugars like fructose are stored in…', o:['Fruits such as bananas and apples','Stomata','Chlorophyll','Rocks'], ex:'Fructose is stored in fruits, which we eat as food.'},
+  {t:'mc', q:'Extra (excess) sugar in a plant is stored in the form of…', o:['Starch','Oxygen','Chlorophyll','Water'], ex:'Excess sugar is stored as starch.'},
+  {t:'mc', q:'Where do plants store starch? (Example from the book)', o:['Roots like potato and seeds like paddy','Only in the flowers','Only in the stomata','In the air around the leaves'], ex:'Starch is stored in parts such as roots (potato) and seeds (paddy).'},
+  {t:'tf', q:'Starch is the main source of carbohydrates for humans.', a:true, ex:'Rice, potatoes and bread are full of starch.'},
+  {t:'mc', q:'Which gives us QUICK energy when we eat it?', o:['Simple sugars','Starch','Fibre','Water'], ex:'Simple sugars are like tiny sugar pieces that give quick energy.'},
+  {t:'tf', q:'Starch gives energy that lasts longer than simple sugars.', a:true, ex:'Starch is a big chain of sugar pieces. The body breaks it down slowly, so the energy lasts longer.'},
+  // --- Term Check ---
+  {t:'match', q:'Term Check: match each term to its description.', pairs:[
+     ['Chlorophyll','Green pigment in chloroplasts that absorbs sunlight'],
+     ['Stomata','Openings on leaves used for gaseous exchange'],
+     ['Photosynthesis','Green plants use sunlight to make food'],
+     ['Sugar','Made by plants with sunlight, water and carbon dioxide']], ex:'Term Check, page 13.'},
+  {t:'match', q:'Term Check: match each term to its description.', pairs:[
+     ['Life processes','Necessary for good health and survival'],
+     ['Energy','Needed for activities, growth and repairing cells'],
+     ['Digestion','Breaking down food and absorbing nutrients'],
+     ['Excretion','Removing waste by urination, sweating and defecation']], ex:'Term Check, page 13.'},
+  {t:'match', q:'Term Check: match each food term to its description.', pairs:[
+     ['Fats','The food group that gives the most energy'],
+     ['Carbohydrates','Bread, rice, noodles and pasta'],
+     ['Fruits and vegetables','Vitamins, minerals, antioxidants and fibre'],
+     ['Starch','Stored as food in different parts of plants']], ex:'Term Check, page 13.'}
  ]},
  { id:2, icon:'🔥', name:'Heat', lessons:'Sources of Heat · Temperature · How Heat Travels · Effects of Heat', qs:[
   {t:'mc', q:'What is the main natural source of heat for the Earth?', o:['The Sun','The Moon','Clouds','The sea'], ex:'The Sun gives out light and heat energy.'},
@@ -277,7 +357,30 @@ const CHAPTERS = [
   {t:'match', q:'Match how heat travels to its description.', pairs:[
      ['Conduction','Through solids, by touching'],
      ['Convection','Carried by moving liquids or gases'],
-     ['Radiation','Travels without touching, like heat from the Sun']], ex:'These are the three ways heat travels.'}
+     ['Radiation','Travels without touching, like heat from the Sun']], ex:'These are the three ways heat travels.'},
+  {t:'mc', q:'The Sun is the primary source of heat. Which is ANOTHER source of heat in the concept path?', o:['Fossil fuels','Ice','Shade','Clouds'], ex:'Burning fossil fuels (coal, oil, gas) gives out heat.'},
+  {t:'mc', q:'Temperature is…', o:['The degree of hotness or coldness of something','The weight of an object','The length of an object','The amount of water in the air'], ex:'Temperature tells how hot or cold something is. We measure it with a thermometer.'},
+  {t:'mc', q:'Heat travels through SOLIDS mainly by…', o:['Conduction','Convection','Radiation','Evaporation'], ex:'In solids, heat travels by conduction, from particle to particle.'},
+  {t:'mc', q:'Heat travels through LIQUIDS and GASES mainly by…', o:['Convection','Conduction','Insulation','Contraction'], ex:'In liquids and gases, heat is carried by convection.'},
+  {t:'mc', q:'Which way of heat transfer does NOT need a medium (it can travel through empty space)?', o:['Radiation','Conduction','Convection','Contraction'], ex:'Radiation does not require a medium. That is how the Sun’s heat reaches the Earth.'},
+  {t:'mc', q:'Hot soup warms up the whole pot as the warm soup moves around. This is…', o:['Convection','Conduction','Radiation','Contraction'], ex:'Moving liquid carries heat: convection.'},
+  {t:'mc', q:'A material that ALLOWS heat to pass through it is a…', o:['Conductor','Insulator','Thermometer','Source'], ex:'Conductors (like metals) let heat pass through easily.'},
+  {t:'tf', q:'An insulator does not allow heat to pass through it easily.', a:true, ex:'Insulators such as wood, plastic and cloth slow down heat flow.'},
+  {t:'mc', q:'When an object GAINS heat, it usually…', o:['Expands','Contracts','Disappears','Gets heavier'], ex:'Gaining heat causes expansion.'},
+  {t:'mc', q:'When an object LOSES heat, it usually…', o:['Contracts','Expands','Melts','Boils'], ex:'Losing heat causes contraction.'},
+  {t:'mc', q:'Bread turns brown and crunchy when toasted. Heat has changed its…', o:['Colour and taste','Weight only','Name','Number of slices'], ex:'Heat can change size, shape, taste or colour.'},
+  {t:'mc', q:'Ice gains heat and changes from solid to liquid, then liquid to gas. This effect of heat is a…', o:['Change in the state of matter','Change in colour','Contraction','Radiation'], ex:'Heat can change the state of matter: solid → liquid → gas.'},
+  {t:'mc', q:'Which of these is NOT an effect of heat in the concept path?', o:['Making an object invisible','Change in temperature','Change in size or shape','Change in state of matter'], ex:'Heat can change temperature, size, shape, taste, colour and state, but it cannot make things invisible.'},
+  {t:'match', q:'Concept Path: match each word to its meaning.', pairs:[
+     ['Thermometer','Measures temperature'],
+     ['Expansion','Happens when things gain heat'],
+     ['Contraction','Happens when things lose heat'],
+     ['Fossil fuels','Another source of heat besides the Sun']], ex:'From the Heat concept path, page 41.'},
+  {t:'match', q:'Concept Path: match each term.', pairs:[
+     ['Conductor','Allows heat to pass through it'],
+     ['Insulator','Does not allow heat to pass through it'],
+     ['Temperature','Degree of hotness or coldness'],
+     ['The Sun','Primary source of heat']], ex:'From the Heat concept path, page 41.'}
  ]},
  { id:3, icon:'💡', name:'Electricity', lessons:'Electric Circuits · Open and Closed Circuits · Series and Parallel Circuits', qs:[
   {t:'mc', q:'What gives electrical energy to a simple circuit?', o:['A battery (cell)','A bulb','A wire','A switch'], ex:'The battery is the source of electrical energy.'},
@@ -293,9 +396,47 @@ const CHAPTERS = [
      ['Battery','Provides electrical energy'],
      ['Switch','Opens or closes the circuit'],
      ['Bulb','Changes electrical energy into light'],
-     ['Wire','Connects the parts so electricity can flow']], ex:'Every part has a job in a circuit.'}
+     ['Wire','Connects the parts so electricity can flow']], ex:'Every part has a job in a circuit.'},
+  {t:'mc', q:'The path along which electricity flows is called an…', o:['Electric circuit','Electric current','Insulator','Terminal'], ex:'An electric circuit is the path electricity flows along.'},
+  {t:'mc', q:'The flow of electricity is called…', o:['Electric current','Electric circuit','Circuit diagram','Filament'], ex:'Electric current is the flow of electricity.'},
+  {t:'mc', q:'Which is NOT a component of a simple electric circuit?', o:['Thermometer','Battery','Switch','Bulb'], ex:'A simple circuit has a battery, connecting wire, switch and bulb.'},
+  {t:'tf', q:'A torch is made up of a battery, a bulb, a switch and wires.', a:true, ex:'A torch is a simple electric circuit.'},
+  {t:'mc', q:'The thin wire inside a bulb that gives out light is the…', o:['Tungsten filament','Copper terminal','Plastic cover','Glass switch'], ex:'When electricity passes through the tungsten filament, it gives out light.'},
+  {t:'tf', q:'A battery has two terminals: positive (+) and negative (−).', a:true, ex:'The positive terminal has a “+” symbol and the negative terminal has a “−” symbol.'},
+  {t:'mc', q:'Connecting wires are made of … covered with plastic or rubber.', o:['Copper','Wood','Glass','Paper'], ex:'Copper is a good conductor, so it is used inside wires.'},
+  {t:'tf', q:'When the switch is turned off, the electric current stops flowing.', a:true, ex:'Turning the switch off breaks the circuit.'},
+  {t:'mc', q:'A CLOSED circuit is a circuit where…', o:['The switch is closed and electricity can flow','There is a gap and electricity cannot flow','There is no battery','The bulb is broken'], ex:'A closed circuit is a complete circuit, so the bulb lights up.'},
+  {t:'mc', q:'A drawing that represents an actual electric circuit is a…', o:['Circuit diagram','Circuit map','Light plan','Battery drawing'], ex:'Circuit diagrams use symbols to show a real circuit.'},
+  {t:'mc', q:'In a series circuit, the electric current flows in…', o:['One path only','Two paths','Three or more paths','No path'], ex:'Series circuit: all parts are in a row, one after another, in one loop.'},
+  {t:'mc', q:'In a parallel circuit, the electric current flows in…', o:['Two or more paths','One path only','No path','Backwards only'], ex:'Parallel circuit: the current divides into separate paths.'},
+  {t:'mc', q:'Circuit B has two bulbs, a closed switch and one battery, all in one loop. It is a…', o:['Series circuit','Parallel circuit','Open circuit','Circuit with no current'], ex:'All parts are connected one after another in one path.'},
+  {t:'mc', q:'Circuit F has three bulbs on separate branches and two batteries. In how many paths does the current flow?', o:['Three','One','Two','Six'], ex:'Each bulb has its own path, so the current flows in three paths.'},
+  {t:'mc', q:'Which uses a SERIES circuit (according to the book)?', o:['Decorative lights','Home lighting system','Street lights in a city','A school’s classroom lights'], ex:'Series circuits are found in decorative lights and refrigerators. Home lighting uses parallel circuits.'},
+  {t:'mc', q:'Home lighting systems use … circuits, so one broken lamp does not turn off the others.', o:['Parallel','Series','Open','Broken'], ex:'In a parallel circuit, if one bulb fails, the others keep working.'},
+  {t:'mc', q:'The brightness of a bulb depends on the amount of … flowing through it.', o:['Electric current','Water','Air','Heat'], ex:'More current = brighter bulb.'},
+  {t:'mc', q:'Which does NOT affect the brightness of bulbs?', o:['The colour of the wire’s plastic cover','The number of batteries','The number of bulbs','The arrangement of bulbs'], ex:'The three factors are: number of batteries, number of bulbs, and arrangement of bulbs.'},
+  {t:'mc', q:'You add one more battery to a circuit with one bulb. The bulb becomes…', o:['Brighter','Dimmer','Off','The same'], ex:'More batteries give more current, so the bulb is brighter.'},
+  {t:'mc', q:'Two bulbs in a series circuit are dim. One bulb is removed and the circuit is joined again. The remaining bulb becomes…', o:['Brighter','Dimmer','Off forever','Blue'], ex:'Fewer bulbs in series → more current for each → brighter.'},
+  {t:'mc', q:'In a SERIES circuit, if more bulbs are added, the bulbs become…', o:['Dimmer','Brighter','Hotter and brighter','Exactly the same'], ex:'In series, adding bulbs decreases the brightness.'},
+  {t:'mc', q:'In a PARALLEL circuit, if more bulbs are added on separate paths, their brightness…', o:['Stays the same','Becomes dimmer','Becomes zero','Goes up and down'], ex:'In a parallel circuit the brightness of the bulbs remains the same.'},
+  {t:'tf', q:'In a series circuit, if one bulb is removed, the other bulbs do not light up.', a:true, ex:'The circuit is incomplete, so no current flows.'},
+  {t:'tf', q:'In a parallel circuit, the current divides and flows through each bulb separately.', a:true, ex:'Each bulb has its own path.'},
+  {t:'match', q:'Term Check: match each term to its description.', pairs:[
+     ['Open circuit','Electricity cannot flow through it'],
+     ['Closed circuit','A complete circuit'],
+     ['Circuit diagram','Drawing that represents a real circuit'],
+     ['Electric current','Flow of electricity']], ex:'Term Check, Chapter 3.'},
+  {t:'match', q:'Term Check: match each term to its description.', pairs:[
+     ['Electrical conductor','Allows electric current to pass through'],
+     ['Electrical insulator','Does not allow electric current to pass through'],
+     ['Battery','A source of electricity with two terminals'],
+     ['Switch','Completes or breaks the electric flow']], ex:'Term Check, Chapter 3.'},
+  {t:'match', q:'Term Check: match each term to its description.', pairs:[
+     ['Electric circuit','The path along which electricity flows'],
+     ['Series circuit','Current flows in one path'],
+     ['Parallel circuit','Current divides into two or more paths']], ex:'Term Check, Chapter 3.'}
  ]},
- { id:4, icon:'💧', name:'Water', lessons:'Changes of State in Water · Water Cycle · Importance of Water Cycle', qs:[
+ { id:4, icon:'💧', name:'Water', lessons:'Changes of State · Evaporation · Water Cycle · Importance · Water Pollution', qs:[
   {t:'mc', q:'Water can be a solid, a liquid or a gas. Which is the GAS form?', o:['Water vapour','Ice','Rain','Snow'], ex:'Water vapour is water in the gas state.'},
   {t:'mc', q:'Ice changing into water is called…', o:['Melting','Freezing','Condensation','Evaporation'], ex:'Melting is a solid changing into a liquid.'},
   {t:'mc', q:'Water changing into water vapour is called…', o:['Evaporation','Melting','Freezing','Condensation'], ex:'Evaporation is a liquid changing into a gas.'},
@@ -310,7 +451,57 @@ const CHAPTERS = [
      ['Melting','Solid → liquid'],
      ['Freezing','Liquid → solid'],
      ['Evaporation','Liquid → gas'],
-     ['Condensation','Gas → liquid']], ex:'These changes happen when water gains or loses heat.'}
+     ['Condensation','Gas → liquid']], ex:'These changes happen when water gains or loses heat.'},
+  // --- evaporation ---
+  {t:'tf', q:'Water evaporates only when it boils at 100 °C.', a:false, ex:'Water evaporates all the time, at any temperature below its boiling point.'},
+  {t:'mc', q:'Evaporation happens only at the … of the water.', o:['Surface','Bottom','Middle','Inside of the glass'], ex:'Water vapour escapes only from the water surface.'},
+  {t:'mc', q:'Wet clothes dry faster when they are spread out instead of folded. This is because of a larger…', o:['Exposed surface area','Humidity','Boiling point','Freezing point'], ex:'A larger exposed surface area lets more water vapour escape into the air.'},
+  {t:'mc', q:'Humidity is…', o:['The amount of water vapour in the air','The temperature of the water','The speed of the wind','The amount of rain in a year'], ex:'Humidity = the amount of water vapour in the air.'},
+  {t:'mc', q:'Clothes dry fastest when the humidity is…', o:['Low','High','Exactly 100%','Changing every minute'], ex:'The rate of evaporation increases when humidity is low.'},
+  {t:'tf', q:'Warm air can hold more water vapour than cold air.', a:true, ex:'The higher the temperature, the more water vapour the air can contain.'},
+  {t:'mc', q:'Water evaporates faster when the surrounding temperature is…', o:['High','Low','Below 0 °C','The same as ice'], ex:'Water absorbs heat from the surroundings to get energy to escape as vapour.'},
+  {t:'mc', q:'Why does wind help wet clothes dry faster?', o:['It removes the water vapour around the wet clothes','It adds more water to the clothes','It makes the air colder and wetter','It blocks the sunlight'], ex:'Wind carries away the water vapour, so more water can evaporate.'},
+  {t:'mc', q:'Which towel will dry FASTEST?', o:['Spread out on a hot, dry, windy day','Folded on a cool, humid day','Rolled up in a bag','Folded inside a closed cupboard'], ex:'Large surface area + high temperature + low humidity + wind = fastest evaporation.'},
+  {t:'match', q:'Match each factor to its effect on evaporation.', pairs:[
+     ['Exposed surface area','Larger area → faster evaporation'],
+     ['Humidity','Lower humidity → faster evaporation'],
+     ['Surrounding temperature','Higher temperature → faster evaporation'],
+     ['Wind','Wind removes water vapour → faster evaporation']], ex:'These are the four factors that affect the rate of evaporation.'},
+  // --- term check ---
+  {t:'mc', q:'Liquid and solid water particles that fall from clouds and reach the ground are called…', o:['Precipitation','Condensation','Humidity','Evaporation'], ex:'Rain, snow and hail are precipitation.'},
+  {t:'mc', q:'The movement of water from land to sky and back to land is the…', o:['Water cycle','Water pollution','Humidity','Boiling point'], ex:'The water cycle repeats again and again.'},
+  {t:'mc', q:'What is the correct order of the water cycle?', o:['Evaporation → Condensation → Precipitation → Collection','Condensation → Evaporation → Collection → Precipitation','Precipitation → Evaporation → Collection → Condensation','Collection → Condensation → Evaporation → Precipitation'], ex:'Water evaporates, condenses into clouds, falls as precipitation and is collected in seas, rivers and lakes.'},
+  {t:'mc', q:'The temperature at which ice cubes melt into water is the…', o:['Melting point','Boiling point','Humidity','Freezing'], ex:'The melting point of ice is 0 °C.'},
+  {t:'mc', q:'The process where water GAINS heat and changes to steam at 100 °C is…', o:['Boiling','Freezing','Condensation','Melting'], ex:'Boiling happens at 100 °C. Evaporation can happen at any temperature.'},
+  {t:'mc', q:'Water vapour LOSES heat and changes to liquid water. This is…', o:['Condensation','Evaporation','Boiling','Melting'], ex:'Condensation: gas → liquid when heat is lost.'},
+  {t:'match', q:'Term Check: match each term to its description.', pairs:[
+     ['Melting point','Temperature where ice melts into water'],
+     ['Freezing point','Temperature where liquid water turns solid'],
+     ['Boiling point','Temperature where liquid water turns into gas'],
+     ['Boiling','Water gains heat and changes to steam at 100 °C']], ex:'Term Check, page 75.'},
+  {t:'match', q:'Term Check: match each term to its description.', pairs:[
+     ['Humidity','Total amount of water vapour in the air'],
+     ['Precipitation','Water particles falling from clouds to the ground'],
+     ['Water cycle','Movement of water from land to sky and back'],
+     ['Water pollution','Contamination of rivers, lakes and oceans by humans']], ex:'Term Check, page 75.'},
+  // --- importance & pollution ---
+  {t:'mc', q:'Which of these is an importance of water in the concept path?', o:['Keeping a balanced climate','Making the Moon shine','Making rocks heavier','Stopping the wind'], ex:'Water is a source of freshwater and energy, is needed for human activities, keeps a balanced climate and helps ecosystems work.'},
+  {t:'tf', q:'Water can be a source of energy.', a:true, ex:'Flowing water can be used to make electricity.'},
+  {t:'tf', q:'Tap water has been treated to remove bacteria and other impurities.', a:true, ex:'Tap water is treated before it comes into our homes.'},
+  {t:'tf', q:'Water taken straight from rivers, ponds or wells may contain tiny microorganisms we cannot see.', a:true, ex:'That is why we must treat water and use it carefully.'},
+  {t:'mc', q:'We can save water by…', o:['Reducing, reusing and recycling water','Leaving the tap running','Washing the car every day','Throwing rubbish into rivers'], ex:'Reduce, reuse and recycle water.'},
+  {t:'mc', q:'Water pollution is the contamination of rivers, lakes and oceans by…', o:['Human activities','Fish','Rain only','Sunlight'], ex:'Harmful pollutants are released into the water by people.'},
+  {t:'mc', q:'Garbage, faeces and food leftovers from homes are … waste.', o:['Domestic','Industrial','Agricultural','Commercial'], ex:'Domestic waste comes from homes.'},
+  {t:'mc', q:'Too many detergents and rubbish from shops are … waste.', o:['Commercial','Domestic','Agricultural','Industrial'], ex:'Commercial waste comes from shops.'},
+  {t:'mc', q:'Chemicals and heavy metals from factories are … waste.', o:['Industrial','Domestic','Commercial','Agricultural'], ex:'Industrial waste comes from factories.'},
+  {t:'mc', q:'Fertilisers and pesticides from farms are … waste.', o:['Agricultural','Industrial','Domestic','Commercial'], ex:'Agricultural waste comes from farms.'},
+  {t:'mc', q:'Oil that leaks from oil tankers or oil platforms into the sea is called…', o:['An oil spill','Precipitation','Condensation','Domestic waste'], ex:'Oil spills are a cause of water pollution.'},
+  {t:'match', q:'Match each type of water pollution to an example.', pairs:[
+     ['Domestic waste','Garbage and food leftovers from homes'],
+     ['Commercial waste','Excessive detergents from shops'],
+     ['Industrial waste','Chemicals and heavy metals from factories'],
+     ['Agricultural waste','Fertilisers and pesticides from farms'],
+     ['Oil spills','Oil from tankers or oil platforms']], ex:'These five sources pollute our water.'}
  ]},
  { id:5, icon:'🌍', name:'Environment and Natural Resources', lessons:'Resources · Technology · Man’s Impact · Caring · Conservation', qs:[
   {t:'mc', q:'Which of these is a natural resource?', o:['Water','Plastic bag','Television','Car'], ex:'Natural resources come from nature, like water, air, soil and trees.'},
@@ -361,7 +552,76 @@ const CHAPTERS = [
  ]}
 ];
 
-const ROUND = 10, PTS = 10;
+// ================= MIND MAPS =================
+// Chapters 1–4 follow the textbook's Concept Path / lesson pages. Chapters 5–7 are summaries of this quiz's own questions.
+const MAPS = {
+ 1:{root:'Energy and Photosynthesis', note:'We get energy from food to carry out life processes.', branches:[
+   {h:'Life processes', link:'need energy for', items:[['Digestion','break down food, nutrients go into the blood'],['Respiration','gaseous exchange between cells and the environment'],['Blood circulation','carries nutrients, oxygen and water; takes waste away'],['Growth and reproduction','grow, repair old cells, organs develop, reproduce'],['Excretion','remove toxic waste: sweating, urination, defecation'],['Movement','more energy for vigorous exercise']]},
+   {h:'Food groups', link:'energy comes from', items:[['Carbohydrates','bread, rice, noodles, pasta'],['Fats','the food group that gives the most energy'],['Fruits and vegetables','vitamins, minerals, antioxidants, fibre']]},
+   {h:'Photosynthesis needs', link:'plants make food with', items:[['Sunlight','gives light energy'],['Carbon dioxide','taken in through the stomata'],['Water','absorbed by roots, carried to the leaves'],['Chlorophyll','green pigment in the chloroplasts; absorbs sunlight']]},
+   {h:'Photosynthesis makes', link:'produces', items:[['Oxygen','given out through the stomata'],['Sugar','carried to all parts of the plant as food'],['Simple sugars','e.g. fructose in bananas and apples: quick energy'],['Starch','extra sugar stored in roots (potato) and seeds (paddy): energy that lasts longer; main carbohydrate for humans']]}
+ ], eq:'carbon dioxide + water —(sunlight + chlorophyll)→ sugar + oxygen'},
+ 2:{root:'Heat', branches:[
+   {h:'Sources', items:[['The Sun','primary source'],['Fossil fuels','other source']]},
+   {h:'Temperature', link:'is', items:[['Degree of hotness or coldness',''],['Thermometer','measures temperature (°C)']]},
+   {h:'Ways of transfer', items:[['Conduction','in solids'],['Convection','in liquids and gases'],['Radiation','does not require a medium'],['Conductor','allows heat to pass through it'],['Insulator','does not allow heat to pass through it']]},
+   {h:'Effects', items:[['Expansion','when things gain heat'],['Contraction','when things lose heat'],['Change in size, shape, taste or colour',''],['Change in temperature',''],['Change in state of matter','solid → liquid → gas']]}
+ ]},
+ 3:{root:'Electricity', branches:[
+   {h:'Electric circuit', link:'electricity flows through', items:[['Battery','source of electricity; + and − terminals'],['Connecting wire','copper covered with plastic or rubber'],['Switch','completes or breaks the circuit'],['Bulb','tungsten filament gives out light'],['Circuit diagram','a drawing that represents a circuit'],['Open circuit','switch open: electricity cannot flow'],['Closed circuit','switch closed: electricity can flow']]},
+   {h:'Conductors & insulators', items:[['Electrical conductor','electricity can flow through (copper, metals)'],['Electrical insulator','electricity cannot flow through (plastic, rubber)']]},
+   {h:'Series & parallel', items:[['Series circuit','current flows in one path; one bulb out → all out; e.g. decorative lights'],['Parallel circuit','current flows in two or more paths; one bulb out → others stay lit; e.g. home lighting']]},
+   {h:'Brightness of bulbs', link:'factors affecting', items:[['Number of batteries','more batteries → brighter'],['Number of bulbs','more bulbs in series → dimmer'],['Arrangement of bulbs','in parallel the brightness stays the same']]}
+ ]},
+ 4:{root:'Water', branches:[
+   {h:'Changes of state', link:'involves', items:[['Solid → liquid','gains heat (melting, 0 °C)'],['Liquid → solid','loses heat (freezing, 0 °C)'],['Liquid → gas','gains heat (evaporation at any temperature, boiling at 100 °C)'],['Gas → liquid','loses heat (condensation)']]},
+   {h:'Evaporation is faster with', items:[['Larger exposed surface area',''],['Low humidity','less water vapour in the air'],['High surrounding temperature',''],['Wind','removes the water vapour around wet things']]},
+   {h:'Water cycle', link:'processes repeated', items:[['1. Evaporation',''],['2. Condensation','clouds form'],['3. Precipitation','rain, snow, hail'],['4. Collection','seas, rivers, lakes']]},
+   {h:'Importance', items:[['Source of freshwater',''],['Source of energy',''],['Human activities',''],['Balanced climate',''],['Functioning of ecosystems','']]},
+   {h:'Water pollution', link:'caused by', items:[['Domestic waste','garbage, faeces, food leftovers from homes'],['Commercial waste','detergents, rubbish from shops'],['Industrial waste','chemicals, heavy metals from factories'],['Agricultural waste','fertilisers, pesticides from farms'],['Oil spills','from oil tankers and platforms']]}
+ ]},
+ 5:{root:'Environment and Natural Resources', note:'Summary from this quiz (no textbook photo yet).', branches:[
+   {h:'Natural resources', items:[['Renewable','sunlight, wind, water: will not run out'],['Non-renewable','coal, petroleum, natural gas: take millions of years to form']]},
+   {h:'Technology', items:[['Solar panels','change sunlight into electricity']]},
+   {h:'Man’s impact', items:[['Deforestation','destroys homes of plants and animals'],['Air pollution','smoke from factories and vehicles'],['Rubbish in rivers','harms water animals']]},
+   {h:'Caring & conservation', items:[['Reduce','use less'],['Reuse','use again'],['Recycle','turn used things into new things'],['Composting','food scraps → fertiliser'],['Save electricity','switch off lights']]}
+ ]},
+ 6:{root:'Life Cycles', note:'Summary from this quiz (no textbook photo yet).', branches:[
+   {h:'Butterfly (4 stages)', items:[['Egg',''],['Larva','caterpillar'],['Pupa',''],['Adult','']]},
+   {h:'Grasshopper & chicken (3 stages)', items:[['Grasshopper','egg → nymph → adult'],['Chicken','egg → chick → adult']]},
+   {h:'Frog', items:[['Egg','in water, jelly mass'],['Tadpole','tail, gills'],['Froglet','legs, short tail'],['Adult frog','lungs, land and water']]},
+   {h:'Flowering plant', items:[['Seed → seedling → adult plant → flower → fruit',''],['Germination needs','water, air, warmth'],['Why reproduce?','so their kind continues']]}
+ ]},
+ 7:{root:'Adaptations for Survival', note:'Summary from this quiz (no textbook photo yet).', branches:[
+   {h:'Animal adaptations', items:[['Camel','fat in its hump'],['Polar bear','thick fur and fat'],['Duck','webbed feet'],['Eagle','sharp claws'],['Chameleon','changes colour (camouflage)']]},
+   {h:'Plant adaptations', items:[['Cactus','thick stem stores water; spines instead of leaves']]},
+   {h:'Extinct & endangered', items:[['Extinct','gone forever, e.g. dodo'],['Endangered','very few left, at risk']]},
+   {h:'Conservation', items:[['Nature reserves & national parks',''],['No hunting or buying rare-animal products','']]}
+ ]}
+};
+const MAP_COLORS=['#ffc9de','#c5f6fa','#d3f9d8','#ffe8cc','#e5dbff'];
+function openMap(id){
+  const m=MAPS[id]; if(!m) return;
+  const c=CHAPTERS.find(c=>String(c.id)===String(id));
+  $('mapBody').innerHTML=`
+    <div class="mm-root">${c.icon} ${esc(m.root)}</div>
+    ${m.note?`<p class="mm-note">${esc(m.note)}</p>`:''}
+    <div class="mm-branches">${m.branches.map((b,i)=>`
+      <div class="mm-br" style="--bc:${MAP_COLORS[i%MAP_COLORS.length]}">
+        ${b.link?`<span class="mm-link">${esc(b.link)}</span>`:''}
+        <div class="mm-h">${esc(b.h)}</div>
+        <ul>${b.items.map(it=>`<li><b>${esc(it[0])}</b>${it[1]?`<span>${esc(it[1])}</span>`:''}</li>`).join('')}</ul>
+      </div>`).join('')}</div>
+    ${m.eq?`<div class="mm-eq">📝 ${esc(m.eq)}</div>`:''}`;
+  $('mapTitle').textContent=`Chapter ${c.id} mind map`;
+  $('mapModal').classList.remove('hidden'); document.body.style.overflow='hidden';
+  $('mapClose').focus();
+}
+function closeMap(){ $('mapModal').classList.add('hidden'); document.body.style.overflow=''; }
+
+let ROUND = store_get('sciencecat_round',10);
+const PTS = 10;
+function store_get(k,d){ try{ const v=localStorage.getItem(k); return v==null?d:JSON.parse(v);}catch(e){return d;} }
 
 // ================= HELPERS =================
 const $ = id => document.getElementById(id);
@@ -378,23 +638,37 @@ const S = { chap:null, list:[], i:0, score:0, right:0, fish:store.get('scienceca
 // ================= CHAPTER PICKER =================
 function renderChapters(){
   const best = store.get('sciencecat_best',{});
+  const bestTxt = v => v==null ? '' : `<span class="best">Best: ${typeof v==='number'?v+'/10':esc(v)} ⭐</span>`;
   const cards = CHAPTERS.map(c=>`
-    <button class="chap" data-id="${c.id}">
-      <span class="ic">${c.icon}</span>
-      <span><small>Chapter ${c.id}</small><b>${esc(c.name)}</b><small>${esc(c.lessons)}</small>
-      ${best[c.id]!=null?`<span class="best">Best: ${best[c.id]}/${Math.min(ROUND,c.qs.length)} ⭐</span>`:''}</span>
-    </button>`).join('');
+    <div class="chapwrap">
+      <button class="chap" data-id="${c.id}">
+        <span class="ic">${c.icon}</span>
+        <span><small>Chapter ${c.id} · ${c.qs.length} questions</small><b>${esc(c.name)}</b><small>${esc(c.lessons)}</small>
+        ${bestTxt(best[c.id])}</span>
+      </button>
+      <button class="mapbtn" data-map="${c.id}">🗺️ Mind map</button>
+    </div>`).join('');
   $('chapters').innerHTML = cards + `
-    <button class="chap all" data-id="all">
+    <div class="chapwrap"><button class="chap all" data-id="all">
       <span class="ic">🎲</span>
-      <span><small>All chapters</small><b>Mixed Challenge</b><small>10 questions from every chapter</small>
-      ${best.all!=null?`<span class="best">Best: ${best.all}/${ROUND} ⭐</span>`:''}</span>
-    </button>`;
+      <span><small>All chapters</small><b>Mixed Challenge</b><small>Questions from every chapter</small>
+      ${bestTxt(best.all)}</span>
+    </button></div>`;
+  document.querySelectorAll('#roundSel button').forEach(b=>b.setAttribute('aria-pressed', +b.dataset.n===ROUND?'true':'false'));
 }
 $('chapters').addEventListener('click',e=>{
+  const mb=e.target.closest('.mapbtn'); if(mb){ openMap(mb.dataset.map); return; }
   const b=e.target.closest('.chap'); if(!b) return;
   startRound(b.dataset.id);
 });
+$('roundSel').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  ROUND=+b.dataset.n; store.set('sciencecat_round',ROUND); renderChapters();
+});
+$('mapBtn').onclick=()=>{ const id=S.list[S.i]&&S.list[S.i].ch.id; openMap(id); };
+$('mapClose').onclick=closeMap;
+$('mapModal').addEventListener('click',e=>{ if(e.target.id==='mapModal') closeMap(); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape' && !$('mapModal').classList.contains('hidden')) closeMap(); });
 
 function show(screen){
   ['pickScreen','gameScreen','resultScreen'].forEach(s=>$(s).classList.toggle('hidden', s!==screen));
@@ -409,11 +683,12 @@ function startRound(id){
     pool = CHAPTERS.flatMap(c=>c.qs.map(q=>({...q, ch:c})));
     // make sure each chapter appears at least once
     const firsts = CHAPTERS.map(c=>({...pick(c.qs), ch:c}));
-    const rest = shuffle(pool.filter(q=>!firsts.some(f=>f.q===q.q)));
-    pool = shuffle([...firsts, ...rest.slice(0, ROUND-firsts.length)]);
+    const rest = shuffle(pool.filter(q=>!firsts.some(f=>f.q===q.q&&f.ch===q.ch)));
+    pool = ROUND ? shuffle([...firsts, ...rest.slice(0, Math.max(0,ROUND-firsts.length))]) : shuffle(pool);
   } else {
     const c = CHAPTERS.find(c=>String(c.id)===String(id));
-    pool = shuffle(c.qs.map(q=>({...q, ch:c}))).slice(0,ROUND);
+    pool = shuffle(c.qs.map(q=>({...q, ch:c})));
+    if(ROUND) pool = pool.slice(0,ROUND);
   }
   S.list = pool; S.i=0; S.score=0; S.right=0; S.log=[];
   show('gameScreen');
@@ -547,7 +822,8 @@ function showResults(){
   const n=S.list.length, r=S.right;
   const stars = r>=n ? 3 : r>=Math.ceil(n*.7) ? 2 : r>=Math.ceil(n*.4) ? 1 : 0;
   const best = store.get('sciencecat_best',{});
-  if(best[S.chap]==null || r>best[S.chap]){ best[S.chap]=r; store.set('sciencecat_best',best); }
+  const prev=best[S.chap], pr=prev==null?-1:typeof prev==='number'?prev/10:(+prev.split('/')[0]/+prev.split('/')[1]);
+  if(r/n>pr){ best[S.chap]=r+'/'+n; store.set('sciencecat_best',best); }
   const title = stars===3?'Purr-fect score!':stars===2?'Great job!':stars===1?'Good try!':'Keep practising!';
   const chName = S.chap==='all' ? 'Mixed Challenge' : CHAPTERS.find(c=>String(c.id)===String(S.chap)).name;
   $('resultCard').innerHTML = `

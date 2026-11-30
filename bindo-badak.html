@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fdf3df">
+<title>Bima si Badak · Kuis Bahasa Indonesia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a sunny savanna. Score pills on top, Bima (the rhino) on his savanna on the left, the question card on the right. Catatan button always floats bottom-right. */
+:root{
+  color-scheme:light;
+  --bg:#fdf3df; --surface:#ffffff; --ink:#2b2157; --muted:#6a628f;
+  --coral:#ff5c8a; --teal:#0fb5a3; --sun:#ffc93c; --grape:#7b5cff; --orange:#ff9d2e;
+  --grass:#c7df7a; --grass-dark:#93bf4a; --ok:#0b8f6a; --ok-soft:#d6f8ea; --bad:#d6336c; --bad-soft:#ffe3ec;
+  --warn:#8a5a00; --warn-soft:#fff3c4; --line:#efdcb8;
+  --skin:#9aa3b5; --skin-dark:#7d869a; --snout:#b6bdcd;
+  --font-display:"Fredoka","Trebuchet MS",system-ui,sans-serif;
+  --font-body:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-weight:500;font-size:17px;line-height:1.45;
+  padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(84px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+h1,h2,h3{font-family:var(--font-display);margin:0;line-height:1.1;text-wrap:balance}
+h1{font-size:32px;font-weight:700}
+h3{font-size:18px;margin:6px 0}
+p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer;border:none;background:none}
+button,label{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible{outline:4px solid var(--grape);outline-offset:2px}
+[hidden]{display:none !important}
+.page{max-width:1080px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px}
+.sub{color:var(--muted);font-weight:800;font-size:15px;margin-top:4px}
+.sub a{color:var(--grape)}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill{background:var(--surface);border-radius:999px;padding:6px 16px 6px 8px;display:flex;align-items:center;gap:8px;font-weight:800;font-variant-numeric:tabular-nums;border:3px solid var(--line)}
+.pill i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-family:var(--font-display);color:#fff;font-size:16px;flex:none}
+.pill small{font-size:13px;color:var(--muted);font-weight:700;display:block;line-height:1}
+.pill b{font-family:var(--font-display);font-size:20px;line-height:1.1;display:block;white-space:nowrap}
+.p-points i{background:var(--coral)} .p-streak i{background:var(--grape)} .p-right i{background:var(--teal)} .p-stars i{background:var(--sun);color:var(--ink)}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.sound{background:var(--surface);border:3px solid var(--line);border-radius:14px;padding:8px 14px;font-weight:800;font-size:15px}
+.sound[aria-pressed="true"]{border-color:var(--teal);color:var(--ok)}
+
+.game{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:14px;align-items:start}
+
+/* ---------- savanna stage ---------- */
+.stage{position:sticky;top:12px;background:#cdeeff;border-radius:24px;overflow:hidden;height:360px;border:3px solid var(--line)}
+.stage::before{content:"";position:absolute;left:24px;top:22px;width:58px;height:58px;border-radius:50%;background:var(--sun)}
+.stage::after{content:"";position:absolute;left:-10%;right:-10%;bottom:-70px;height:170px;border-radius:50%;background:var(--grass)}
+.stage[data-mood="sad"]{background:#cfd9e8}
+.stage[data-mood="sad"]::before{background:#eef2f8}
+.tree{position:absolute;right:-10px;bottom:70px;width:170px;height:200px;z-index:0}
+.tree::before{content:"";position:absolute;left:78px;bottom:0;width:18px;height:160px;background:#8c5a35;border-radius:8px;transform:rotate(-4deg)}
+.tree::after{content:"";position:absolute;left:0;top:10px;width:170px;height:52px;border-radius:50%;background:var(--grass-dark);box-shadow:20px -20px 0 -10px var(--grass-dark)}
+.bubble{position:absolute;z-index:4;left:14px;right:14px;top:96px;background:var(--surface);border-radius:18px 18px 18px 4px;padding:10px 14px;font-weight:800;border:3px solid var(--line);width:fit-content;max-width:calc(100% - 28px)}
+.stage[data-mood="happy"] .bubble{border-color:var(--ok);color:var(--ok)}
+.stage[data-mood="sad"] .bubble{border-color:var(--bad);color:var(--bad)}
+.walker{position:absolute;left:0;bottom:12px;z-index:2;width:min(60%,230px);will-change:transform}
+.rhino{width:100%;height:auto;display:block;overflow:visible}
+.skin{fill:var(--skin)} .skin-d{fill:var(--skin-dark)} .snout{fill:var(--snout)}
+.horn{fill:#f5ecd6;stroke:#cdbb8e;stroke-width:2.5;stroke-linejoin:round}
+.fold{fill:none;stroke:var(--skin-dark);stroke-width:4;stroke-linecap:round}
+.tailline{fill:none;stroke:var(--skin-dark);stroke-width:5;stroke-linecap:round}
+.nose{fill:#4b5265} .eye{fill:#232838} .shine{fill:#fff} .blush{fill:var(--coral);opacity:.5}
+.stroke{fill:none;stroke:#2f3446;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.mouth{fill:#7a2038;stroke:#2f3446;stroke-width:3;stroke-linejoin:round}
+.tear{fill:#4db8ff}
+.shadow{fill:#6b7f2a;opacity:.25}
+.face{display:none}
+.stage[data-mood="idle"] .f-idle,.stage[data-mood="happy"] .f-happy,.stage[data-mood="sad"] .f-sad{display:block}
+.whole,.tail,.head,.ear,.tear,.eye,.body,.book,.legs rect{transform-box:fill-box}
+.whole{transform-origin:50% 100%}
+.body{transform-origin:50% 100%;animation:breathe 3.2s ease-in-out infinite}
+.tail{transform-origin:100% 0;animation:sway 2.6s ease-in-out infinite}
+.head{transform-origin:15% 85%}
+.ear{transform-origin:50% 100%}
+.book{transform-origin:50% 100%}
+.legs rect{transform-origin:50% 0}
+@keyframes breathe{50%{transform:scaleY(1.03)}}
+@keyframes sway{50%{transform:rotate(14deg)}}
+.walking .legs rect:nth-child(odd){animation:step .4s ease-in-out infinite alternate}
+.walking .legs rect:nth-child(even){animation:step .4s ease-in-out infinite alternate-reverse}
+.walking .whole{animation:bob .4s ease-in-out infinite alternate}
+@keyframes step{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+@keyframes bob{from{transform:translateY(0)}to{transform:translateY(-3px)}}
+.stage[data-mood="happy"] .whole{animation:hop .55s cubic-bezier(.3,.7,.4,1) 3}
+.stage[data-mood="happy"] .tail{animation:wag .2s ease-in-out 8}
+.stage[data-mood="happy"] .ear{animation:wiggle .28s ease-in-out 6}
+.stage[data-mood="happy"] .book{animation:lift .55s ease-in-out 3}
+.stage[data-mood="sad"] .head{animation:droop 2.4s ease-in-out infinite}
+.stage[data-mood="sad"] .tail{animation:none}
+.stage[data-mood="sad"] .tear{animation:tear 1.4s ease-in infinite}
+.stage[data-mood="idle"] .eye{animation:blink 4s infinite;transform-origin:center}
+@keyframes hop{0%,100%{transform:translateY(0) scale(1,1)}15%{transform:translateY(0) scale(1.06,.9)}50%{transform:translateY(-40px) scale(.97,1.04) rotate(-4deg)}85%{transform:translateY(0) scale(1.05,.93)}}
+@keyframes wag{50%{transform:rotate(30deg)}}
+@keyframes wiggle{50%{transform:rotate(-18deg)}}
+@keyframes lift{50%{transform:translateY(-10px) rotate(-8deg)}}
+@keyframes droop{0%,100%{transform:rotate(8deg) translateY(5px)}50%{transform:rotate(11deg) translateY(8px)}}
+@keyframes tear{0%{transform:translateY(0) scale(.4);opacity:0}20%{opacity:1;transform:translateY(2px) scale(1)}100%{transform:translateY(40px) scale(1);opacity:0}}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+.bit{position:absolute;z-index:5;width:13px;height:13px;border-radius:4px;animation:burst 1.1s ease-out forwards;pointer-events:none}
+.bit.fx{position:fixed;z-index:60}
+@keyframes burst{0%{transform:translate(0,0) rotate(0) scale(.4);opacity:1}100%{transform:translate(var(--dx),var(--dy)) rotate(var(--r)) scale(1);opacity:0}}
+.pop{position:fixed;z-index:70;background:var(--surface);border:3px solid var(--ok);color:var(--ok);border-radius:999px;padding:4px 14px;font-family:var(--font-display);font-weight:700;font-size:22px;pointer-events:none;box-shadow:0 6px 16px rgba(43,33,87,.18);animation:rise 1.3s ease-out forwards}
+.pop.bad{border-color:var(--bad);color:var(--bad)}
+@keyframes rise{0%{opacity:0;transform:translateY(10px) scale(.5)}18%{opacity:1;transform:translateY(-6px) scale(1.1)}30%{transform:translateY(-10px) scale(1)}80%{opacity:1}100%{opacity:0;transform:translateY(-40px)}}
+
+/* ---------- card ---------- */
+.card{background:var(--surface);border-radius:24px;padding:18px;display:flex;flex-direction:column;gap:12px;border:3px solid var(--line)}
+.card h2{font-size:24px}
+.muted{color:var(--muted);font-weight:700}
+.topics{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px}
+.tbtn{background:#fffaf0;border:3px solid var(--line);border-radius:16px;padding:10px 12px;text-align:left;font-weight:800}
+.tbtn small{display:block;color:var(--muted);font-size:13px}
+.tbtn.star{background:#fff0f6;border-color:#ffc2d6}
+.lenrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.lens{display:flex;background:#fffaf0;border-radius:14px;padding:4px;gap:4px;border:3px solid var(--line)}
+.lens button{border-radius:10px;padding:7px 16px;font-weight:800}
+.lens button[aria-pressed="true"]{background:var(--grape);color:#fff}
+.tbtn[aria-pressed="true"]{border-color:var(--grape);background:#efeaff}
+.big{background:var(--teal);color:#fff;border-radius:16px;padding:14px 18px;font-family:var(--font-display);font-weight:600;font-size:21px;border-bottom:4px solid #0a8d80}
+.big:active{transform:translateY(2px);border-bottom-width:2px}
+.big.alt{background:#eef6ff;color:var(--ink);border-bottom-color:#cfe0f5}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.row .big{flex:1 1 200px}
+.progress{display:flex;align-items:center;gap:10px;font-weight:800;color:var(--muted);font-size:14px}
+.ptrack{flex:1;height:12px;border-radius:999px;background:#f3ead6;overflow:hidden}
+.pfill{height:100%;background:var(--grass-dark);border-radius:999px;transition:width .4s}
+.tag{display:inline-block;font-size:13px;font-weight:800;border-radius:999px;padding:2px 10px;background:#efeaff;color:var(--grape);white-space:nowrap}
+.pic{display:block;width:100%;max-width:340px;height:auto;margin:0 auto;border-radius:16px}
+.bacaan{font-size:17px;line-height:1.6;background:#fff9e6;border-radius:16px;padding:12px 16px;border:3px dashed var(--sun)}
+.bacaan b.t{font-family:var(--font-display);font-weight:600;font-size:19px;display:block;margin-bottom:4px;text-align:center}
+.bacaan p{margin:0 0 8px;text-indent:1.4em}
+.bacaan p:last-child{margin-bottom:0}
+.bacaan p.ni{text-indent:0}
+.bacaan .lbl{display:inline-block;font-family:var(--font-display);font-weight:600;background:var(--grape);color:#fff;border-radius:8px;padding:0 8px;margin-right:6px;text-indent:0}
+.qtext{font-size:20px;font-weight:800;line-height:1.5}
+.qtext q{quotes:"“" "”";font-style:italic;color:#4a3f86}
+.multi-note{font-weight:800;color:var(--grape);background:#efeaff;border-radius:12px;padding:6px 12px;font-size:15px;width:fit-content}
+.w{display:inline;padding:0 1px;font:inherit;font-weight:inherit;color:inherit;border-bottom:3px dotted var(--grape);border-radius:2px;cursor:pointer;line-height:inherit}
+.w.on{background:#efeaff;color:var(--grape)}
+.tip{display:flex;gap:10px;align-items:center;background:#efeaff;border-radius:14px;padding:9px 12px;font-weight:700}
+.tip b{font-family:var(--font-display);font-weight:600;color:var(--grape)}
+.tip .x{margin-left:auto;font-weight:800;color:var(--muted);padding:4px 8px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.opts.one{grid-template-columns:minmax(0,1fr)}
+.opt{background:#f4faff;border:3px solid #d8e8f6;border-radius:16px;padding:12px 14px;text-align:left;font-weight:800;font-size:17px;display:flex;gap:10px;align-items:flex-start;min-height:56px}
+.opt .k{flex:none;width:28px;height:28px;border-radius:50%;background:#fff;border:2px solid #c6dcef;display:grid;place-items:center;font-family:var(--font-display);font-size:15px;color:var(--muted)}
+.opt.multi .k{border-radius:8px}
+.opt.sel{background:#efeaff;border-color:var(--grape);color:var(--grape)}
+.opt.sel .k{background:var(--grape);border-color:var(--grape);color:#fff}
+.opt.ok{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+.opt.ok .k{background:#fff;border-color:var(--ok);color:var(--ok)}
+.opt.no{background:var(--bad-soft);border-color:var(--bad);color:var(--bad);text-decoration:line-through}
+.opt.no .k{background:#fff;border-color:var(--bad);color:var(--bad)}
+.opt.gone{opacity:.35;text-decoration:line-through}
+.opt:active{transform:scale(.98)}
+.check{background:var(--grape);color:#fff;border-radius:16px;padding:12px 18px;font-family:var(--font-display);font-weight:600;font-size:20px;border-bottom:4px solid #5a3ed6}
+.hintbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.hbtn{background:var(--warn-soft);color:var(--warn);border:3px solid #f3d48f;border-radius:14px;padding:8px 14px;font-weight:800;font-size:15px}
+.worth{font-size:14px;font-weight:800;color:var(--muted)}
+.hint{background:var(--warn-soft);color:var(--warn);border-radius:14px;padding:10px 12px;font-weight:700}
+.fb{border-radius:16px;padding:12px 14px;font-weight:700}
+.fb b{font-family:var(--font-display);font-weight:600;font-size:20px;display:block}
+.fb.ok{background:var(--ok-soft);color:var(--ok)}
+.fb.no{background:var(--bad-soft);color:var(--bad)}
+.next{background:var(--coral);color:#fff;border-radius:16px;padding:13px 18px;font-family:var(--font-display);font-weight:600;font-size:20px;border-bottom:4px solid #d93e6c}
+.result-num{font-family:var(--font-display);font-weight:700;font-size:44px;color:var(--grape);line-height:1}
+.list{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.list li{background:#f6f9fc;border-radius:12px;padding:8px 12px;font-weight:700}
+.list li span{color:var(--muted);font-weight:700}
+.reset{background:var(--surface);border:3px solid var(--line);border-radius:12px;padding:6px 12px;font-weight:800;font-size:14px}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;color:var(--muted);font-size:14px}
+
+/* ---------- catatan (notes drawer) ---------- */
+.kfab{position:fixed;z-index:40;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));background:var(--grape);color:#fff;border-radius:999px;padding:12px 20px;font-family:var(--font-display);font-weight:600;font-size:19px;border-bottom:4px solid #5a3ed6;box-shadow:0 6px 18px rgba(43,33,87,.25);display:flex;align-items:center;gap:8px}
+.kback{position:fixed;inset:0;z-index:45;background:rgba(43,33,87,.35)}
+.kamus{position:fixed;z-index:50;top:0;right:0;bottom:0;width:min(430px,92vw);background:var(--surface);display:flex;flex-direction:column;border-left:3px solid var(--line);box-shadow:-10px 0 30px rgba(43,33,87,.2)}
+.khead{padding:16px 16px 10px;display:flex;flex-direction:column;gap:10px;border-bottom:3px solid #eef2f8}
+.khead .t{display:flex;align-items:center;gap:8px}
+.khead h2{font-size:24px}
+.kclose{margin-left:auto;background:#f1f3f8;border-radius:12px;padding:8px 14px;font-weight:800}
+.ktabs{display:flex;background:#f6f1e6;border-radius:14px;padding:4px;gap:4px}
+.ktabs button{flex:1;border-radius:10px;padding:7px 10px;font-weight:800}
+.ktabs button[aria-pressed="true"]{background:var(--grape);color:#fff}
+.ksearch{width:100%;font:inherit;font-weight:700;font-size:17px;padding:10px 14px;border-radius:14px;border:3px solid var(--line);background:#fffdf8;color:var(--ink)}
+.knote{font-size:14px;font-weight:700;color:var(--muted)}
+.kbody{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:6px 16px 24px;flex:1;overscroll-behavior:contain}
+.kgrp{font-family:var(--font-display);font-weight:600;font-size:16px;color:var(--grape);margin:16px 0 6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.kgrp .tag{background:var(--grape);color:#fff}
+.krow{display:flex;justify-content:space-between;gap:12px;width:100%;text-align:left;padding:9px 10px;border-radius:12px;font-weight:800}
+.krow span{color:var(--muted);font-weight:700;text-align:right}
+.krow:nth-child(even){background:#fbf7ee}
+.krow.seen{background:#efeaff}
+.note{margin:0;padding:0 0 0 2px;list-style:none;display:flex;flex-direction:column;gap:6px}
+.note li{background:#fbf7ee;border-radius:12px;padding:8px 12px;font-weight:700;line-height:1.45}
+.note li b{color:var(--grape)}
+.khid{margin-top:12px;background:var(--warn-soft);color:var(--warn);border-radius:12px;padding:9px 12px;font-weight:700;font-size:14px}
+
+@media (hover:hover){.opt:hover{background:#e8f2ff}.opt.sel:hover{background:#e4dcff}.tbtn:hover{border-color:#dcc28f}.krow:hover{background:#efeaff}}
+@media (max-width:820px){
+  body{padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) calc(82px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));font-size:16px}
+  .page{gap:10px}
+  h1{font-size:24px}
+  .sub{font-size:13px;margin-top:2px}
+  .pills{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;width:100%}
+  .pill{padding:5px 8px;gap:6px;border-width:2px;min-width:0}
+  .pill i{display:none}
+  .pill small{font-size:11px}
+  .pill b{font-size:16px}
+  .game{grid-template-columns:minmax(0,1fr)}
+  .stage{position:relative;top:0;height:160px;border-width:2px;border-radius:20px}
+  .stage::before{width:40px;height:40px;left:auto;right:16px;top:12px}
+  .stage::after{bottom:-90px}
+  .tree{display:none}
+  .bubble{top:10px;left:10px;font-size:14px;padding:7px 11px;max-width:62%;border-width:2px}
+  .walker{width:132px;bottom:4px;left:0}
+  .card{padding:14px;border-radius:20px;border-width:2px}
+  .qtext{font-size:18px}
+  .bacaan{font-size:16px;padding:10px 12px}
+  .opts{grid-template-columns:minmax(0,1fr)}
+  .opt{font-size:16px;padding:10px 12px;min-height:50px}
+  .kamus{top:auto;left:0;width:auto;max-height:80vh;border-left:none;border-top:3px solid var(--line);border-radius:22px 22px 0 0;box-shadow:0 -10px 30px rgba(43,33,87,.2);padding-bottom:env(safe-area-inset-bottom)}
+  .kfab{padding:11px 18px;font-size:18px}
+}
+@media (prefers-reduced-motion: reduce){
+  *{animation:none !important;transition:none !important}
+  .stage[data-mood="sad"] .head{transform:rotate(8deg) translateY(5px)}
+  .bit{display:none}
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="top">
+    <div><h1>Bima si Badak · Bahasa Indonesia</h1><p class="sub">Latihan STS Kelas 4 · Bab 1–4 · <a href="index.html">← semua game</a></p></div>
+    <div class="pills" aria-label="Skor">
+      <div class="pill p-points"><i aria-hidden="true">P</i><span><small>Poin</small><b id="sPoints">0</b></span></div>
+      <div class="pill p-streak"><i aria-hidden="true">S</i><span><small>Beruntun</small><b id="sStreak">0</b></span></div>
+      <div class="pill p-right"><i aria-hidden="true">&#10003;</i><span><small>Benar</small><b id="sRight">0/0</b></span></div>
+      <div class="pill p-stars"><i aria-hidden="true">&#9733;</i><span><small>Bintang</small><b id="sStars">0</b></span></div>
+    </div>
+  </header>
+
+  <main class="game">
+    <section class="stage" id="stage" data-mood="idle" aria-label="Bima si Badak">
+      <div class="tree" aria-hidden="true"></div>
+      <p class="bubble" id="bubble" aria-live="polite">Halo! Aku Bima si Badak.</p>
+      <div class="walker" id="walker"><div id="flip">
+      <svg class="rhino" viewBox="0 0 280 200" role="img" aria-labelledby="rhTitle">
+        <title id="rhTitle">Bima, seekor badak yang membawa buku</title>
+        <ellipse class="shadow" cx="135" cy="191" rx="102" ry="8"/>
+        <g class="whole">
+          <g class="tail"><path class="tailline" d="M40 104 q-14 8 -12 26"/><ellipse class="skin-d" cx="28" cy="134" rx="5" ry="8"/></g>
+          <g class="legs">
+            <rect class="skin-d" x="58" y="138" width="26" height="50" rx="10"/><rect class="skin-d" x="92" y="146" width="26" height="42" rx="10"/>
+            <rect class="skin-d" x="148" y="146" width="26" height="42" rx="10"/><rect class="skin-d" x="182" y="138" width="26" height="50" rx="10"/>
+          </g>
+          <g class="body">
+            <ellipse class="skin" cx="125" cy="118" rx="90" ry="54"/>
+            <path class="fold" d="M152 70 q-10 48 0 96"/>
+            <path class="fold" d="M78 74 q8 44 -2 88"/>
+          </g>
+          <g class="head">
+            <ellipse class="ear skin-d" cx="194" cy="66" rx="9" ry="16"/>
+            <ellipse class="ear skin-d" cx="214" cy="62" rx="9" ry="16"/>
+            <ellipse class="skin" cx="212" cy="106" rx="48" ry="40"/>
+            <ellipse class="snout" cx="246" cy="122" rx="28" ry="24"/>
+            <path class="horn" d="M244 102 Q252 70 268 54 Q268 86 260 106 Z"/>
+            <path class="horn" d="M224 92 Q226 78 234 72 Q238 86 236 96 Z"/>
+            <ellipse class="nose" cx="264" cy="120" rx="3.5" ry="5"/>
+            <g class="face f-idle">
+              <circle class="eye" cx="212" cy="100" r="6"/><circle class="shine" cx="214" cy="98" r="2"/>
+              <circle class="blush" cx="222" cy="122" r="7"/>
+              <path class="stroke" d="M240 138 q9 6 18 0"/>
+            </g>
+            <g class="face f-happy">
+              <path class="stroke" d="M204 102 q8 -11 16 0"/>
+              <circle class="blush" cx="222" cy="120" r="8"/>
+              <path class="mouth" d="M236 134 q12 18 24 0z"/>
+            </g>
+            <g class="face f-sad">
+              <path class="stroke" d="M202 86 l18 7"/>
+              <circle class="eye" cx="212" cy="102" r="6"/><circle class="shine" cx="213" cy="104" r="2"/>
+              <path class="tear" d="M210 111 q-6 10 0 13 q6 -3 0 -13z"/>
+              <path class="stroke" d="M240 144 q9 -8 18 0"/>
+            </g>
+          </g>
+          <g class="book">
+            <rect x="170" y="140" width="44" height="30" rx="4" fill="#ff5c8a"/>
+            <rect x="173" y="143" width="38" height="24" rx="2" fill="#fff"/>
+            <path d="M192 143v24" stroke="#ff5c8a" stroke-width="2.5"/>
+            <path d="M177 149h11M177 155h11M196 149h11M196 155h11M177 161h9M196 161h9" stroke="#c6c0e8" stroke-width="2"/>
+          </g>
+        </g>
+      </svg></div></div>
+    </section>
+
+    <section class="card" id="card" aria-live="polite">
+      <!-- start -->
+      <div id="vStart">
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <h2>Pilih topik</h2>
+          <p class="muted">Kata bergaris titik bisa diketuk untuk melihat artinya. Tombol <b>Catatan</b> (ringkasan materi dan istilah) selalu ada di pojok kanan bawah.</p>
+          <div class="topics" id="topics" role="group" aria-label="Topik"></div>
+          <div class="lenrow"><span class="muted">Jumlah soal:</span><div class="lens" id="lens" role="group" aria-label="Jumlah soal"><button type="button" data-n="10">10</button><button type="button" data-n="20">20</button><button type="button" data-n="0">Semua</button></div></div>
+          <p class="muted" style="font-size:14px">Soal yang belum pernah dijawab benar akan muncul lebih dulu.</p>
+          <div class="row">
+            <button type="button" class="big" id="startBtn">Mulai!</button>
+            <button type="button" class="big alt" id="readKamus">Baca catatan dulu</button>
+          </div>
+          <div class="foot"><span>10 poin per jawaban benar. Petunjuk mengurangi poin. 3 benar beruntun = bonus 5.</span>
+            <div class="tools"><button type="button" class="sound" id="sound" aria-pressed="true">Suara: nyala</button><button type="button" class="reset" id="reset">Reset semua</button></div></div>
+        </div>
+      </div>
+      <!-- quiz -->
+      <div id="vQuiz" hidden style="display:flex;flex-direction:column;gap:12px">
+        <div class="progress"><span id="pText">Soal 1 / 10</span><div class="ptrack"><div class="pfill" id="pFill"></div></div><span class="tag" id="qTopic"></span></div>
+        <div id="qPic"></div>
+        <div id="qText0"></div>
+        <p class="qtext" id="qText"></p>
+        <p class="multi-note" id="qMulti" hidden></p>
+        <div id="qTip" aria-live="polite"></div>
+        <div class="opts" id="opts" role="group" aria-label="Pilihan jawaban"></div>
+        <button type="button" class="check" id="checkBtn" hidden>Periksa jawaban</button>
+        <div class="hintbar"><button type="button" class="hbtn" id="hintBtn">Petunjuk</button><span class="worth" id="worth"></span></div>
+        <div id="hints" style="display:flex;flex-direction:column;gap:6px"></div>
+        <div id="fb" aria-live="assertive"></div>
+        <button type="button" class="next" id="nextBtn" hidden>Lanjut</button>
+        <div class="foot"><button type="button" class="reset" id="quit">Berhenti / pilih topik</button><span>Keyboard: A–E, Enter</span></div>
+      </div>
+      <!-- done -->
+      <div id="vDone" hidden style="display:flex;flex-direction:column;gap:12px">
+        <h2 id="dTitle">Selesai!</h2>
+        <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap"><span class="result-num" id="dScore">0/0</span><span class="muted" id="dPoints"></span></div>
+        <div id="dWrong"></div>
+        <div id="dHint"></div>
+        <div id="dLook"></div>
+        <div class="row"><button type="button" class="big" id="again">Ulangi</button><button type="button" class="big alt" id="other">Pilih topik lain</button></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<button type="button" class="kfab" id="kfab" aria-expanded="false" aria-controls="kamus"><span aria-hidden="true">&#128221;</span> Catatan</button>
+<div class="kback" id="kback" hidden></div>
+<aside class="kamus" id="kamus" hidden role="dialog" aria-modal="true" aria-labelledby="kTitle">
+  <div class="khead">
+    <div class="t"><h2 id="kTitle">Catatan</h2><button type="button" class="kclose" id="kclose">Tutup</button></div>
+    <div class="ktabs" id="ktabs" role="group" aria-label="Isi catatan"><button type="button" data-v="r" aria-pressed="true">Ringkasan</button><button type="button" data-v="i" aria-pressed="false">Istilah</button></div>
+    <input class="ksearch" id="ksearch" type="search" placeholder="Cari: latar, opini, argumentasi" aria-label="Cari istilah" autocomplete="off" hidden>
+  </div>
+  <div class="kbody" id="kbody"></div>
+</aside>
+
+<script>
+(function(){
+var $=function(id){return document.getElementById(id);};
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function fold(s){return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');}
+
+var TOPICS={c:'Unsur intrinsik',k:'Kata tanya & kalimat',l:'Langkah membuat cerita',g:'Gagasan pokok & pendukung',f:'Fakta & opini',e:'Teks eksposisi',a:'Teks argumentasi',p:'Teks petunjuk',u:'Umum'};
+
+/* ---------- ringkasan materi (from the textbook) ---------- */
+var NOTES={
+c:['<b>Unsur intrinsik</b> = unsur pembangun yang ada <b>di dalam</b> cerita.','<b>Tema</b>: ide pokok yang mendasari cerita.','<b>Tokoh</b>: pelaku cerita. <b>Penokohan</b>: watak tokoh (jujur, sombong, rajin, pantang menyerah).','<b>Latar</b>: tempat (di mana?), waktu (kapan?), suasana (sedih, senang, tegang).','<b>Alur</b>: urutan peristiwa (awal – tengah – akhir).','<b>Amanat</b>: pesan penulis untuk pembaca. Biasanya berupa nasihat baik.','<b>Sudut pandang</b>: orang pertama memakai “aku/saya”; orang ketiga memakai nama tokoh atau “dia, ia, mereka”.'],
+k:['<b>ADIKSIMBA</b> = <b>A</b>pa, <b>DI</b> mana, <b>K</b>apan, <b>SI</b>apa, <b>M</b>engapa, <b>BA</b>gaimana.','<b>apa</b> → benda/peristiwa · <b>di mana</b> → tempat · <b>kapan</b> → waktu','<b>siapa</b> → orang/tokoh · <b>mengapa</b> → alasan/sebab · <b>bagaimana</b> → cara/keadaan · <b>berapa</b> → jumlah','Kalimat tanya memakai kata tanya dan diakhiri <b>tanda tanya (?)</b>.'],
+l:['1. Membuat cerita diawali dengan <b>ide</b>. Ide adalah dasar cerita yang nanti dikembangkan.','2. Menentukan <b>tokoh, latar, dan pesan</b> dalam cerita.','3. Membuat <b>kerangka</b> untuk awal, tengah, dan akhir cerita.','4. <b>Mengembangkan kerangka</b> menjadi cerita utuh. Jangan lupa beri <b>judul yang menarik</b>!'],
+g:['<b>Gagasan pokok</b> = ide utama paragraf. Kalimatnya disebut <b>kalimat utama</b>.','Letaknya biasanya di <b>awal</b> atau di <b>akhir</b> paragraf (sering sesudah kata “Jadi,” atau “Oleh karena itu,”).','<b>Gagasan pendukung</b> = menjelaskan atau mendukung gagasan pokok (kalimat penjelas).','Tips: gagasan pokok itu yang paling <b>umum</b>. Kalimat lain adalah contoh atau rinciannya.'],
+f:['<b>Fakta</b>: sesuatu yang benar-benar ada, terjadi, atau dapat dibuktikan kebenarannya melalui data.','<b>Opini</b>: pendapat atau perasaan seseorang. Belum tentu sama bagi semua orang.','Tanda opini: <b>menurut</b> saya/dia, <b>sebaiknya</b>, <b>paling</b>, <b>sangat</b>, indah, enak, menyenangkan, terbaik.'],
+e:['<b>Struktur</b>: 1) <b>Pendahuluan/Pembuka</b> – penjelasan penulis tentang topik. 2) <b>Argumentasi</b> – alasan atau dukungan pernyataan pada paragraf pendahuluan. 3) <b>Penegasan ulang</b> – penutup; dapat berisi rekomendasi atau saran.','<b>Kata teknis</b>: istilah khusus (elemen pemanas, polusi, oksigen).','<b>Kata kerja mental</b>: kata kerja berpikir/merasa (menganggap, menilai, mengetahui, merasa, berpendapat).','<b>Konjungsi penyebab</b>: karena, sebab, sehingga, akibatnya, oleh karena itu. <b>Konjungsi kronologis</b>: pertama, kemudian, setelah itu, akhirnya.','<b>Kalimat persuasif</b> (mengajak/membujuk): ayo, mari, marilah, sebaiknya, hendaknya.','<b>Kalimat perujukan</b>: memakai kata rujukan <b>ini, itu, tersebut</b> untuk menunjuk hal yang sudah disebut sebelumnya.','<b>Menyusun</b>: tentukan topik → kumpulkan informasi/fakta → buat kerangka → kembangkan menjadi teks.','<b>Infografik</b>: tentukan topik; kalimat singkat dan memengaruhi; gambar dan warna menarik; media yang tepat.','<b>Presentasi</b>: suara lantang dan jelas; berdiri tegak; informasi lengkap; kata mudah dimengerti; gerakan tangan secukupnya.'],
+a:['<b>Teks argumentasi</b>: berisi pendapat penulis + alasan dan bukti (fakta).','<b>Tujuan</b>: mengungkapkan pendapat penulis, menarik perhatian pembaca, memengaruhi perilaku pembaca, membuktikan kebenaran.','<b>Ciri</b>: ada fakta untuk pembuktian; ada penjelasan pendapat yang dapat memengaruhi pembaca; ada gagasan atau ide penulis; paragraf logis dan kritis; ada kalimat penutup berupa kesimpulan dan penyelesaian masalah.','<b>Struktur</b>: pendahuluan (pendapat/masalah) → isi (argumen: alasan dan fakta) → penutup (kesimpulan).'],
+p:['<b>Teks petunjuk</b>: serangkaian langkah atau informasi tertulis untuk membantu seseorang melakukan tugas atau aktivitas tertentu.','<b>Manfaat</b>: tugas sehari-hari jadi lebih <b>efisien</b> dan <b>akurat</b> (memasak, merakit perabotan, memakai perangkat elektronik).','<b>Ciri</b>: isi jelas dan mudah dipahami; urutan langkah logis; informatif dan tidak membingungkan.','<b>Struktur</b>: judul/tujuan → alat dan bahan → langkah-langkah.','<b>Kebahasaan</b>: kalimat perintah (Ambillah…, Masukkan…), kata keterangan urutan (pertama, kemudian, setelah itu, terakhir), keterangan jumlah/ukuran (2 sendok, 5 menit).']
+};
+
+/* ---------- istilah: kata|arti|topik ---------- */
+var ISTILAH_RAW=[
+'unsur intrinsik|unsur pembangun di dalam cerita: tema, tokoh, latar, alur, amanat, sudut pandang|c','unsur ekstrinsik|unsur dari luar cerita, misalnya riwayat penulis|c','tema|ide pokok yang mendasari cerita|c','tokoh|pelaku dalam cerita|c','penokohan|watak atau sifat tokoh|c','watak|sifat seseorang (baik, sombong, jujur)|c','latar|keterangan tempat, waktu, dan suasana cerita|c','latar tempat|di mana cerita terjadi|c','latar waktu|kapan cerita terjadi|c','latar suasana|keadaan perasaan dalam cerita (sedih, senang, tegang)|c','alur|urutan jalannya peristiwa (awal, tengah, akhir)|c','amanat|pesan penulis untuk pembaca|c','pesan|amanat; nasihat dari cerita|c','sudut pandang|cara penulis bercerita (orang pertama atau orang ketiga)|c','sudut pandang orang pertama|penulis memakai kata “aku” atau “saya”|c','sudut pandang orang ketiga|penulis memakai nama tokoh atau “dia, ia, mereka”|c','permasalahan|masalah yang dialami tokoh|c','pustakawan|petugas perpustakaan|c','tingkat nasional|tingkat seluruh Indonesia|c','putus asa|berhenti berusaha karena merasa tidak bisa|c','cita-cita|keinginan yang ingin dicapai|c',
+'kata tanya|kata untuk bertanya|k','adiksimba|Apa, DI mana, Kapan, SIapa, Mengapa, BAgaimana|k','kalimat tanya|kalimat untuk bertanya; diakhiri tanda tanya (?)|k','mengapa|kata tanya untuk alasan atau sebab|k','bagaimana|kata tanya untuk cara atau keadaan|k','kapan|kata tanya untuk waktu|k','di mana|kata tanya untuk tempat|k','siapa|kata tanya untuk orang|k','berapa|kata tanya untuk jumlah|k','piket|tugas bergiliran membersihkan kelas|k','layu|lemas dan kering (tanaman)|k',
+'ide|dasar cerita yang nanti akan dikembangkan|l','kerangka|rancangan isi: awal, tengah, akhir|l','kerangka cerita|rancangan cerita: awal, tengah, akhir|l','judul|nama sebuah cerita atau teks|l','cerita utuh|cerita yang lengkap dari awal sampai akhir|l',
+'paragraf|kumpulan kalimat yang membahas satu gagasan pokok|g','gagasan pokok|ide utama paragraf|g','gagasan pendukung|gagasan yang menjelaskan gagasan pokok|g','ide pokok|sama dengan gagasan pokok|g','kalimat utama|kalimat yang berisi gagasan pokok|g','kalimat penjelas|kalimat yang berisi gagasan pendukung|g','nyaman|enak dan tenang|g',
+'fakta|hal yang benar-benar ada atau terjadi dan dapat dibuktikan|f','opini|pendapat atau perasaan seseorang|f','kalimat fakta|kalimat yang berisi fakta|f','kalimat opini|kalimat yang berisi pendapat|f','dibuktikan|ditunjukkan benar dengan data atau bukti|f',
+'teks eksposisi|teks yang menjelaskan suatu topik dengan alasan dan fakta|e','struktur|susunan bagian-bagian teks|e','kebahasaan|ciri bahasa yang dipakai dalam teks|e','pendahuluan|bagian pembuka; penjelasan penulis tentang topik|e','argumentasi|bagian berisi alasan atau dukungan pernyataan pendahuluan|e','penegasan ulang|bagian penutup; berisi saran atau rekomendasi|e','rekomendasi|saran untuk dilakukan|e','kata teknis|istilah khusus pada bidang tertentu|e','kata kerja mental|kata kerja tentang berpikir atau merasa|e','konjungsi|kata hubung|e','konjungsi penyebab|kata hubung sebab-akibat: karena, sehingga|e','konjungsi kronologis|kata hubung urutan waktu: kemudian, setelah itu|e','kalimat persuasif|kalimat ajakan atau bujukan|e','kalimat ajakan|kalimat untuk mengajak (ayo, mari)|e','kalimat perujukan|kalimat yang memakai kata rujukan (ini, itu, tersebut)|e','merujuk|menunjuk kepada|e','sebab-akibat|hal yang menyebabkan dan hasil yang terjadi|e','infografik|gambar berisi informasi singkat yang menarik|e','presentasi|menyampaikan informasi di depan orang lain|e','mobilitas|perpindahan atau kegiatan bepergian|e','transportasi umum|kendaraan untuk banyak orang (bus, kereta)|e','elemen pemanas|bagian kompor listrik yang menjadi panas|e',
+'teks argumentasi|teks berisi pendapat penulis beserta alasan dan bukti|a','argumen|alasan atau bukti untuk mendukung pendapat|a','pendapat|pikiran atau sikap seseorang tentang sesuatu|a','kesimpulan|ringkasan akhir isi teks|a','logis|masuk akal|a','kritis|teliti, tidak mudah percaya tanpa bukti|a','memengaruhi|membuat orang lain berubah pikiran atau perilaku|a','pembuktian|cara menunjukkan bahwa sesuatu benar|a',
+'teks petunjuk|langkah atau informasi tertulis untuk membantu melakukan tugas|p','kalimat perintah|kalimat yang menyuruh melakukan sesuatu|p','kata keterangan urutan|kata penunjuk urutan: pertama, lalu, terakhir|p','alat dan bahan|benda yang diperlukan|p','langkah-langkah|urutan cara mengerjakan|p','efisien|cepat dan tidak membuang waktu atau tenaga|p','akurat|tepat dan benar|p','informatif|berisi keterangan yang jelas dan berguna|p','lembap|agak basah|p'
+];
+var ISTILAH=ISTILAH_RAW.map(function(r){var p=r.split('|');return {w:p[0],m:p[1],t:p[2]};});
+var KIDX={}; ISTILAH.forEach(function(e){KIDX[e.w.toLowerCase()]=e;});
+
+/* ---------- pictures ---------- */
+var KID=function(hair,shirt){return '<circle cx="20" cy="14" r="13" fill="#e8b48a"/><path d="M7 12c0-12 26-14 26 0-8-5-18-4-26 0z" fill="'+hair+'"/><circle cx="16" cy="14" r="1.8" fill="#2a180d"/><circle cx="25" cy="14" r="1.8" fill="#2a180d"/><path d="M16 19q4 4 8 0" stroke="#2a180d" stroke-width="1.6" fill="none"/><rect x="6" y="27" width="28" height="26" rx="9" fill="'+shirt+'"/>';};
+var PICS={
+piknik:'<svg class="pic" viewBox="0 0 340 190" role="img" aria-label="Keluarga duduk di atas tikar di taman dengan keranjang makanan"><rect width="340" height="190" fill="#dff4ff"/><circle cx="300" cy="34" r="18" fill="#ffc93c"/><rect y="110" width="340" height="80" fill="#8fdc7a"/><rect x="40" y="40" width="14" height="80" rx="5" fill="#8c5a35"/><circle cx="47" cy="40" r="34" fill="#5fbf5a"/><path d="M90 168 L130 124 L290 124 L250 168 Z" fill="#ff5c8a"/><path d="M110 146 L270 146 M122 132 L282 132 M130 158 L262 158 M150 124 L110 168 M190 124 L150 168 M230 124 L190 168 M270 124 L230 168" stroke="#fff" stroke-width="3" opacity=".7"/><g transform="translate(176 112)"><rect x="0" y="10" width="38" height="24" rx="5" fill="#c9a14a"/><path d="M4 12 q15 -22 30 0" fill="none" stroke="#a07c30" stroke-width="4"/><circle cx="10" cy="10" r="5" fill="#ff9d2e"/><circle cx="20" cy="8" r="5" fill="#ff5c8a"/></g><g transform="translate(110 82)">'+KID('#3a2314','#0fb5a3')+'</g><g transform="translate(220 76)">'+KID('#2a180d','#7b5cff')+'</g><g transform="translate(160 58)">'+KID('#3a2314','#ff9d2e')+'<rect x="10" y="52" width="8" height="26" rx="4" fill="#2b2157"/><rect x="22" y="52" width="8" height="26" rx="4" fill="#2b2157"/></g></svg>',
+perpus:'<svg class="pic" viewBox="0 0 340 180" role="img" aria-label="Rak buku di perpustakaan dan anak memegang kertas peta"><rect width="340" height="180" fill="#fff7d6"/><rect y="150" width="340" height="30" fill="#e8d5b0"/><rect x="170" y="20" width="150" height="132" rx="6" fill="#a0683c"/><rect x="178" y="28" width="134" height="36" fill="#7a4a24"/><rect x="178" y="72" width="134" height="36" fill="#7a4a24"/><rect x="178" y="116" width="134" height="30" fill="#7a4a24"/><g><rect x="182" y="32" width="12" height="32" fill="#ff5c8a"/><rect x="196" y="36" width="10" height="28" fill="#0fb5a3"/><rect x="208" y="30" width="14" height="34" fill="#ffc93c"/><rect x="224" y="34" width="11" height="30" fill="#7b5cff"/><rect x="250" y="32" width="12" height="32" fill="#ff9d2e"/><rect x="264" y="36" width="10" height="28" fill="#5fbf5a"/><rect x="290" y="34" width="14" height="30" fill="#ff5c8a"/><rect x="184" y="76" width="12" height="32" fill="#7b5cff"/><rect x="198" y="80" width="12" height="28" fill="#ff9d2e"/><rect x="230" y="78" width="14" height="30" fill="#0fb5a3"/><rect x="246" y="76" width="10" height="32" fill="#ffc93c"/><rect x="272" y="80" width="12" height="28" fill="#ff5c8a"/><rect x="186" y="120" width="12" height="26" fill="#5fbf5a"/><rect x="214" y="122" width="14" height="24" fill="#ffc93c"/><rect x="250" y="120" width="12" height="26" fill="#7b5cff"/><rect x="280" y="122" width="12" height="24" fill="#0fb5a3"/></g><rect x="264" y="112" width="22" height="16" rx="3" fill="#c9a14a" stroke="#8c5a35" stroke-width="2"/><g transform="translate(60 40)">'+KID('#2a180d','#ff5c8a')+'<rect x="10" y="52" width="8" height="56" rx="4" fill="#2b2157"/><rect x="22" y="52" width="8" height="56" rx="4" fill="#2b2157"/><rect x="34" y="22" width="46" height="34" rx="3" fill="#fff" stroke="#7b5cff" stroke-width="2"/><path d="M42 30h14v10h12M60 48l8-8" stroke="#ff5c8a" stroke-width="2.5" fill="none" stroke-linecap="round"/><rect x="30" y="32" width="8" height="18" rx="4" fill="#e8b48a"/></g></svg>'
+};
+
+/* ---------- reading texts ---------- */
+/* first line = title; "|" starts a new paragraph; "{A}" makes a paragraph label */
+var TEXTS={
+rak:'Rahasia di Balik Rak Buku|Hari Sabtu, sekolah mengadakan kegiatan membaca di perpustakaan. Lala memilih sebuah buku petualangan. Ketika membuka halaman pertama, sebuah kertas kecil tiba-tiba jatuh dari dalam buku.|Di kertas itu ada gambar rak buku dan beberapa tanda panah. “Sepertinya ini seperti peta,” kata Lala kepada Arga yang duduk di sampingnya.|Mereka merasa penasaran. Lala dan Arga mengikuti petunjuk itu sampai ke rak buku sejarah, lalu ke rak buku tentang hewan. Setelah mencari cukup lama, mereka menemukan sebuah kotak kayu kecil yang tersembunyi di balik buku-buku.|Arga ingin segera membuka kotak itu, tetapi Lala mengingatkan bahwa kotak tersebut bukan milik mereka. Mereka akhirnya membawa kotak itu kepada pustakawan.|Pustakawan tersenyum. Ia menjelaskan bahwa kotak itu bagian dari permainan membaca yang dibuat siswa beberapa tahun lalu. Lala dan Arga merasa senang karena berhasil menemukan benda yang memiliki cerita dari masa lalu.',
+syifa:'Syifa Sang Perenang|Syifa sangat suka berenang. Ia ingin memenangkan perlombaan renang. Setiap hari ia berlatih ditemani ayahnya. Syifa pun berhasil mengikuti lomba Tingkat Nasional. Namun, ia masih belum bisa memenangkan perlombaan itu.|Syifa sedih. Sesampainya di rumah, ia tidak keluar kamar. Setelah memberi Syifa waktu sendiri, ayahnya menyusul ke kamar Syifa.|“Sudah, tidak apa-apa. Lomba berikutnya Syifa masih punya kesempatan untuk menjadi juara,” kata Ayah. “Baik, Ayah. Syifa akan lebih giat lagi berlatih dan berusaha,” jawab Syifa.',
+layang:'Layang-Layang Dimas|Minggu sore, Dimas dan Kak Raka bermain layang-layang di lapangan dekat rumah. Angin bertiup kencang. Tiba-tiba benang layang-layang Dimas putus! Layang-layang itu tersangkut di pohon jambu milik Pak Harun.|Dimas hampir menangis. “Jangan sedih. Ayo kita minta izin dulu kepada Pak Harun,” kata Kak Raka.|Pak Harun dengan senang hati membantu mengambil layang-layang itu memakai galah. “Terima kasih, Pak!” kata Dimas sambil tersenyum. Sejak hari itu, Dimas selalu memeriksa benangnya sebelum bermain.',
+aku:'Nilai Ulanganku|Aku pulang sekolah dengan langkah lesu. Nilai ulangan matematikaku kurang bagus. Sampai di rumah, Ibu memelukku dan berkata, “Tidak apa-apa, Nak. Nanti malam kita belajar bersama, ya.” Aku pun tersenyum lagi.',
+sampah:'Lingkungan Sekolah|Lingkungan sekolah yang bersih membuat kegiatan belajar menjadi lebih nyaman. Sampah yang berserakan dapat mengganggu pemandangan dan menimbulkan bau tidak sedap. Oleh karena itu, setiap siswa perlu membuang sampah pada tempatnya. Selain itu, siswa dapat ikut menjaga kebersihan kelas dengan melaksanakan piket secara bertanggung jawab.',
+pohon:'Manfaat Pohon|Menanam pohon memiliki banyak manfaat bagi lingkungan. Pohon menghasilkan oksigen yang dibutuhkan manusia dan hewan untuk bernapas. Pepohonan juga dapat membuat udara terasa lebih sejuk. Selain itu, akar pohon membantu menyerap air ke dalam tanah sehingga dapat mengurangi risiko banjir. Oleh sebab itu, menanam dan merawat pohon merupakan salah satu cara menjaga lingkungan.',
+kompor:'Kompor Listrik|Kompor listrik kini mulai diminati oleh sebagian masyarakat karena dinilai lebih modern. Kompor ini bekerja menggunakan energi listrik untuk menghasilkan panas pada elemen pemanasnya. Dibandingkan dengan kompor gas, kompor listrik dianggap lebih aman dari risiko kebocoran gas. Meskipun demikian, penggunaan kompor listrik memerlukan daya listrik yang cukup besar di rumah.',
+transport:'Transportasi Umum|{A}Berdasarkan berbagai manfaat tersebut, transportasi umum menjadi pilihan yang baik untuk mendukung mobilitas masyarakat. Oleh sebab itu, masyarakat sebaiknya membiasakan diri menggunakan transportasi umum ketika sarana tersebut tersedia dan sesuai dengan kebutuhan.|{B}Penggunaan transportasi umum memiliki berbagai manfaat. Salah satunya adalah mengurangi kemacetan karena dapat mengangkut banyak orang dalam satu perjalanan. Dengan menggunakan transportasi umum, masyarakat turut membantu menciptakan lingkungan yang lebih baik.|{C}Transportasi umum merupakan salah satu sarana yang penting bagi masyarakat dalam melakukan perjalanan. Penggunaan transportasi umum dapat membantu masyarakat bepergian dengan lebih mudah dan mengurangi jumlah kendaraan pribadi di jalan raya.',
+teknologi:'Teknologi dan Belajar|Teknologi memberikan banyak manfaat dalam kegiatan pembelajaran. Dengan adanya teknologi, siswa dapat memperoleh informasi dan sumber belajar dengan lebih mudah melalui internet. Guru juga dapat menggunakan berbagai media digital untuk membuat pembelajaran menjadi lebih menarik dan interaktif.',
+hewan:'Makanan Hewan|Kelinci suka makan wortel dan sayuran hijau. Kucing suka makan ikan. Sapi dan kambing memakan rumput. Monyet senang makan pisang. Jadi, setiap hewan memiliki makanan kesukaan yang berbeda-beda.',
+air:'Hemat Air|Air bersih sangat penting bagi kehidupan. Kita memakai air untuk minum, memasak, mandi, dan mencuci. Namun, jumlah air bersih di bumi terbatas.|Banyak orang membiarkan keran tetap terbuka saat menggosok gigi. Akibatnya, berliter-liter air terbuang sia-sia. Selain itu, sampah yang dibuang ke sungai membuat air menjadi kotor sehingga tidak dapat dipakai.|Oleh karena itu, marilah kita menghemat air. Tutuplah keran setelah dipakai dan jangan membuang sampah ke sungai.',
+bekal:'Membawa Bekal Lebih Baik|Menurut saya, membawa bekal dari rumah lebih baik daripada jajan sembarangan di luar sekolah.|Bekal dari rumah dimasak sendiri sehingga kebersihannya terjaga. Petugas kesehatan pernah memeriksa jajanan di pinggir jalan dan menemukan beberapa jajanan yang mengandung pewarna tidak aman. Selain itu, membawa bekal membuat kita lebih hemat uang jajan.|Jadi, membawa bekal lebih sehat dan hemat. Mulai sekarang, sebaiknya kita membawa bekal dari rumah.',
+kacang:'Cara Menanam Kacang Hijau|Alat dan bahan: 1 gelas plastik bekas, kapas secukupnya, air, dan 5 biji kacang hijau.|Langkah-langkah:|1. Pertama, basahi kapas dengan sedikit air.|2. Kedua, letakkan kapas basah di dalam gelas plastik.|3. Setelah itu, taruh biji kacang hijau di atas kapas.|4. Kemudian, simpan gelas di tempat yang terkena sinar matahari.|5. Terakhir, siram kapas setiap pagi agar tetap lembap.',
+tangan:'Cara Mencuci Tangan (langkahnya diacak!)|(P) Gosok sela-sela jari dan punggung tangan selama 20 detik.|(Q) Basahi kedua tangan dengan air mengalir.|(R) Keringkan tangan dengan handuk bersih.|(S) Tuangkan sabun ke telapak tangan.|(T) Bilas tangan dengan air mengalir sampai bersih.'
+};
+
+/* ---------- questions ---------- */
+/* t topic · q text ([kata] = tappable istilah) · o options (first one correct; with m:n the first n are correct)
+   h hint · e explanation · txt reading text · pic picture · v = hide option words in Istilah · u = like the daily test (ulangan harian) */
+var Q=[
+/* === Unsur intrinsik === */
+{t:'c',v:1,q:'[Unsur intrinsik] cerita adalah ...',o:['unsur pembangun yang ada di dalam cerita','unsur dari luar cerita, seperti riwayat penulis','gambar sampul buku cerita','nama penerbit dan harga buku'],h:'Intrinsik = dari dalam.',e:'Unsur intrinsik adalah unsur pembangun di dalam cerita: tema, tokoh, latar, alur, amanat, dan sudut pandang.'},
+{t:'c',u:1,q:'Di bawah ini yang termasuk unsur intrinsik cerita adalah ...',o:['tema, tokoh, latar, dan amanat','nama penulis, penerbit, dan harga buku','sampul, judul, dan nomor halaman','penerbit, tokoh, dan harga buku'],h:'Cari yang semuanya ada di DALAM cerita.',e:'Tema, tokoh, latar, dan amanat adalah unsur intrinsik. Penerbit dan harga buku tidak membangun cerita.'},
+{t:'c',m:3,q:'Pilih TIGA unsur intrinsik cerita!',o:['tokoh','latar','amanat','harga buku','nama penerbit'],h:'Harga dan penerbit tidak ada di dalam isi cerita.',e:'Tokoh, latar, dan amanat termasuk unsur intrinsik.'},
+{t:'c',v:1,q:'Pelaku dalam cerita disebut ...',o:['tokoh','latar','alur','amanat'],h:'Bisa orang, hewan, atau benda yang berperan.',e:'Pelaku dalam cerita disebut tokoh.'},
+{t:'c',v:1,q:'Keterangan tempat, waktu, dan suasana terjadinya cerita disebut ...',o:['latar','tokoh','tema','amanat'],h:'Jawaban pertanyaan "di mana" dan "kapan".',e:'Latar = tempat, waktu, dan suasana cerita.'},
+{t:'c',v:1,q:'Pesan yang ingin disampaikan penulis kepada pembaca disebut ...',o:['amanat','alur','latar','tokoh'],h:'Biasanya berupa nasihat yang baik.',e:'Amanat adalah pesan penulis kepada pembaca.'},
+{t:'c',v:1,q:'Urutan jalannya peristiwa dalam cerita (awal, tengah, akhir) disebut ...',o:['alur','latar','tema','penokohan'],h:'Seperti jalan cerita dari awal sampai akhir.',e:'Alur adalah urutan peristiwa dalam cerita.'},
+{t:'c',v:1,q:'Ide pokok atau gagasan utama yang mendasari cerita disebut ...',o:['tema','amanat','latar','tokoh'],h:'Cerita ini tentang apa, secara umum?',e:'Tema adalah ide pokok yang mendasari cerita, misalnya persahabatan atau kejujuran.'},
+{t:'c',v:1,q:'Watak atau sifat tokoh, misalnya jujur atau sombong, disebut ...',o:['penokohan','latar','alur','tema'],h:'Berasal dari kata "tokoh".',e:'Penokohan adalah watak atau sifat tokoh.'},
+{t:'c',txt:'layang',q:'Siapa saja tokoh dalam cerita "Layang-Layang Dimas"?',o:['Dimas, Kak Raka, dan Pak Harun','Dimas dan Ibu','Kak Raka dan Pak Guru','Dimas, Ayah, dan Bu Harun'],h:'Cari semua orang yang ikut berperan.',e:'Tokohnya Dimas, Kak Raka, dan Pak Harun.'},
+{t:'c',txt:'layang',q:'[Latar tempat] cerita "Layang-Layang Dimas" adalah ...',o:['lapangan dekat rumah','ruang kelas','pantai','perpustakaan'],h:'Di mana mereka bermain layang-layang?',e:'Dimas dan Kak Raka bermain di lapangan dekat rumah.'},
+{t:'c',txt:'layang',q:'[Latar waktu] cerita "Layang-Layang Dimas" adalah ...',o:['Minggu sore','Senin pagi','Sabtu malam','tengah hari saat hujan'],h:'Lihat kalimat pertama.',e:'Cerita terjadi pada Minggu sore.'},
+{t:'c',txt:'layang',q:'[Permasalahan] yang dialami Dimas adalah ...',o:['benang putus dan layang-layangnya tersangkut di pohon','Dimas bertengkar dengan Pak Harun','Dimas tidak punya layang-layang','angin tidak bertiup sama sekali'],h:'Apa yang membuat Dimas hampir menangis?',e:'Benang layang-layang Dimas putus, lalu layang-layangnya tersangkut di pohon jambu Pak Harun.'},
+{t:'c',txt:'layang',q:'[Amanat] cerita "Layang-Layang Dimas" adalah ...',o:['mintalah izin dan berterima kasihlah saat dibantu orang lain','ambillah barang di rumah orang tanpa izin','jangan pernah bermain layang-layang','bermainlah sampai malam hari'],h:'Apa yang dilakukan Dimas dan Kak Raka yang patut ditiru?',e:'Mereka meminta izin kepada Pak Harun dan Dimas berterima kasih. Itu contoh yang baik.'},
+{t:'c',txt:'layang',q:'Saat layang-layangnya tersangkut, [latar suasana] hati Dimas adalah ...',o:['sedih','gembira','marah sekali','takut gelap'],h:'Dimas hampir ...',e:'Dimas hampir menangis, jadi suasananya sedih.'},
+{t:'c',txt:'layang',q:'Cerita "Layang-Layang Dimas" memakai [sudut pandang] ...',o:['orang ketiga, karena memakai nama tokoh','orang pertama, karena memakai kata "aku"','orang kedua, karena memakai kata "kamu"','tidak memakai sudut pandang'],h:'Penulis menyebut "Dimas", bukan "aku".',e:'Penulis bercerita memakai nama tokoh (Dimas), jadi sudut pandangnya orang ketiga.'},
+{t:'c',txt:'aku',q:'Cerita "Nilai Ulanganku" memakai [sudut pandang] ...',o:['orang pertama','orang ketiga','orang kedua','tidak ada'],h:'Perhatikan kata "Aku".',e:'Penulis memakai kata "aku", jadi sudut pandangnya orang pertama.'},
+{t:'c',u:1,v:1,q:'Cara penulis bercerita dengan menggunakan nama atau kata ganti orang ketiga (dia, ia, mereka) disebut ...',o:['sudut pandang orang ketiga','sudut pandang orang pertama','latar suasana','alur mundur'],h:'Bukan "aku", tetapi "dia" atau nama.',e:'Memakai nama tokoh atau "dia, ia, mereka" = sudut pandang orang ketiga.'},
+{t:'c',txt:'aku',q:'Bagaimana perasaan tokoh "aku" di akhir cerita?',o:['senang lagi karena dihibur Ibu','tetap sedih dan menangis','marah kepada Ibu','takut pergi ke sekolah'],h:'Lihat kalimat terakhir.',e:'Di akhir cerita "aku" tersenyum lagi setelah Ibu menghiburnya.'},
+{t:'c',pic:'piknik',q:'Latar tempat yang paling sesuai untuk gambar di atas adalah ...',o:['taman, saat piknik bersama keluarga','ruang kelas saat ulangan','kolam renang','pasar yang ramai'],h:'Ada pohon, rumput, tikar, dan keranjang makanan.',e:'Gambar menunjukkan keluarga piknik di atas tikar di taman.'},
+{t:'c',u:1,q:'"Pagi itu, Dimas berjalan menuju sekolah. Sesampainya di kelas, ia melihat kursi berserakan." Latar waktu dan tempatnya adalah ...',o:['pagi hari dan di kelas','malam hari dan di rumah','siang hari dan di lapangan','sore hari dan di kantin'],h:'Cari kata yang menunjuk waktu dan tempat.',e:'Waktu: "pagi itu". Tempat: "di kelas". Ingat: latar waktu = kapan, latar tempat = di mana.'},
+{t:'c',q:'"Malam itu sangat sunyi. Angin bertiup kencang dan Rina gemetar ketakutan." [Latar suasana] kalimat tersebut adalah ...',o:['menegangkan dan menakutkan','gembira dan ramai','lucu','damai dan bahagia'],h:'Rina gemetar ...',e:'Kata "sunyi" dan "gemetar ketakutan" menunjukkan suasana tegang dan menakutkan.'},
+{t:'c',u:1,txt:'rak',pic:'perpus',q:'Latar tempat utama dalam cerita "Rahasia di Balik Rak Buku" adalah ...',o:['perpustakaan','taman sekolah','lapangan sekolah','ruang kelas'],h:'Ada rak buku dan pustakawan.',e:'Lala dan Arga mencari petunjuk di antara rak buku di perpustakaan.'},
+{t:'c',u:1,txt:'rak',q:'Kapan cerita "Rahasia di Balik Rak Buku" terjadi?',o:['hari Sabtu','hari Senin','hari Minggu','malam hari'],h:'Lihat kalimat pertama.',e:'"Hari Sabtu, sekolah mengadakan kegiatan membaca di perpustakaan."'},
+{t:'c',u:1,txt:'rak',m:2,q:'Pilih DUA pernyataan yang BENAR sesuai cerita!',o:['Lala menemukan sebuah kertas di dalam buku.','Kotak tersebut merupakan bagian dari permainan membaca.','Lala dan Arga langsung membawa kotak itu pulang ke rumah.','Mereka sedih karena tidak bisa membawa kotak itu pulang.'],h:'Kotaknya dibawa ke pustakawan, dan di akhir mereka senang.',e:'Lala menemukan kertas di dalam buku, dan kotak itu bagian dari permainan membaca. Mereka tidak membawa kotak pulang, dan mereka merasa senang.'},
+{t:'c',txt:'rak',q:'Sifat Lala yang tampak dalam cerita adalah ...',o:['jujur, karena mengingatkan bahwa kotak itu bukan milik mereka','sombong, karena tidak mau berbagi','malas, karena tidak mau mencari','pemarah, karena membentak Arga'],h:'Apa yang Lala katakan saat Arga ingin membuka kotak?',e:'Lala jujur. Ia mengingatkan bahwa kotak itu bukan milik mereka, lalu mereka membawanya ke pustakawan.'},
+{t:'c',txt:'rak',q:'Amanat cerita "Rahasia di Balik Rak Buku" adalah ...',o:['barang yang bukan milik kita harus diserahkan kepada yang berhak','barang temuan boleh langsung dibawa pulang','kita tidak perlu membaca buku','kita boleh membuka barang milik orang lain'],h:'Lala dan Arga membawa kotak kepada pustakawan.',e:'Pesannya: jujur, jangan mengambil barang yang bukan milik kita.'},
+{t:'c',u:1,txt:'syifa',q:'Pesan dalam cerita "Syifa Sang Perenang" adalah ...',o:['jangan putus asa untuk mencapai cita-cita','tunjukkan bahwa diri kita sebagai pemenang','kita harus bekerja keras untuk mengalahkan orang lain','jangan mau kalah dengan orang lain'],h:'Syifa kalah, lalu ia berjanji lebih giat berlatih.',e:'Syifa tidak menyerah dan akan berlatih lebih giat. Pesannya: jangan putus asa untuk mencapai cita-cita.'},
+{t:'c',u:1,txt:'syifa',q:'Permasalahan yang dialami Syifa adalah ...',o:['Syifa sedih karena tidak menang dalam lomba renang Tingkat Nasional','Syifa marah kepada ayahnya karena tidak menang lomba','Syifa kurang berbakat dalam olahraga renang','Syifa gagal menjadi atlet renang'],h:'Apa yang membuat Syifa tidak keluar kamar?',e:'Syifa sedih karena belum bisa memenangkan lomba renang Tingkat Nasional.'},
+{t:'c',txt:'syifa',q:'Watak Syifa dalam cerita tersebut adalah ...',o:['pantang menyerah dan rajin berlatih','pemalas','sombong','suka marah'],h:'Ia berlatih setiap hari dan mau berusaha lagi.',e:'Syifa berlatih setiap hari dan berjanji lebih giat lagi: pantang menyerah.'},
+
+/* === Kata tanya & kalimat === */
+{t:'k',u:1,v:1,q:'Kumpulan kata tanya yang biasa digunakan saat membuat kalimat tanya disebut ...',o:['ADIKSIMBA','ADIWIYATA','AKSARA','ABJAD'],h:'A-DI-K-SI-M-BA',e:'ADIKSIMBA = Apa, DI mana, Kapan, SIapa, Mengapa, BAgaimana.'},
+{t:'k',q:'ADIKSIMBA adalah singkatan dari ...',o:['Apa, Di mana, Kapan, Siapa, Mengapa, Bagaimana','Ada, Dia, Kami, Saya, Mereka, Bapak','Ayo, Diam, Kerja, Sabar, Maju, Baca','Apa, Dari, Ke, Sampai, Mau, Bisa'],h:'Semuanya kata tanya.',e:'A = apa, DI = di mana, K = kapan, SI = siapa, M = mengapa, BA = bagaimana.'},
+{t:'k',u:1,q:'Kata tanya yang digunakan untuk menanyakan seseorang atau tokoh dalam cerita adalah ...',o:['siapa','mengapa','bagaimana','apakah'],h:'Menanyakan orang.',e:'Siapa dipakai untuk menanyakan orang atau tokoh.'},
+{t:'k',u:1,q:'"Mengapa Bilal tidak mengikuti kegiatan [piket] hari ini?" Kata tanya mengapa digunakan untuk menanyakan ...',o:['alasan atau sebab','tempat','waktu','jumlah'],h:'Jawabannya biasanya memakai kata "karena".',e:'Mengapa menanyakan alasan atau sebab. Jawabannya: "Karena ..."'},
+{t:'k',u:1,q:'Kata tanya "kapan" digunakan untuk menanyakan ...',o:['waktu','tempat','cara','orang'],h:'Jawabannya misalnya: besok pagi.',e:'Kapan menanyakan waktu.'},
+{t:'k',u:1,q:'Kata tanya "di mana" digunakan untuk menanyakan ...',o:['tempat','waktu','alasan','jumlah'],h:'Jawabannya misalnya: di sekolah.',e:'Di mana menanyakan tempat.'},
+{t:'k',u:1,q:'Kata tanya "bagaimana" digunakan untuk menanyakan ...',o:['cara atau keadaan','waktu','tempat','nama orang'],h:'Jawabannya misalnya: dengan hati-hati.',e:'Bagaimana menanyakan cara atau keadaan.'},
+{t:'k',q:'"... Aisyah melewati taman perpustakaan?" Jawabannya: "Hari Senin pagi." Kata tanya yang tepat adalah ...',o:['Kapan','Di mana','Siapa','Mengapa'],h:'Jawabannya menunjukkan waktu.',e:'"Hari Senin pagi" adalah waktu, jadi kata tanyanya kapan.'},
+{t:'k',q:'"... tanaman mawar itu [layu]?" Jawabannya: "Karena tanahnya sangat kering." Kata tanya yang tepat adalah ...',o:['Mengapa','Kapan','Di mana','Berapa'],h:'Jawabannya diawali "karena".',e:'Jawaban berupa alasan (karena ...), jadi kata tanyanya mengapa.'},
+{t:'k',q:'"... jumlah siswa di kelasmu?" Kata tanya yang tepat adalah ...',o:['Berapa','Siapa','Kapan','Di mana'],h:'Menanyakan jumlah.',e:'Berapa menanyakan jumlah.'},
+{t:'k',u:1,q:'Aisyah melihat tanaman di depan perpustakaan layu. Kalimat tanya yang sesuai adalah ...',o:['Mengapa tanaman di depan perpustakaan layu?','Tanaman di depan perpustakaan layu.','Tanaman mawar dan melati daunnya menguning.','Tanah di sekitarnya sangat kering.'],h:'Kalimat tanya memakai kata tanya dan tanda tanya (?).',e:'Kalimat tanya harus memakai kata tanya dan diakhiri tanda tanya. Pilihan lain adalah kalimat berita.'},
+{t:'k',u:1,q:'Siapa yang bertugas menyiram tanaman di perpustakaan? Kalimat ini termasuk ...',o:['kalimat tanya','kalimat perintah','kalimat ajakan','kalimat berita'],h:'Ada kata "siapa" dan tanda "?".',e:'Kalimat itu memakai kata tanya "siapa" dan tanda tanya, jadi termasuk kalimat tanya.'},
+{t:'k',q:'Kalimat tanya diakhiri dengan tanda ...',o:['tanya (?)','titik (.)','seru (!)','koma (,)'],h:'Bentuknya seperti kait.',e:'Kalimat tanya diakhiri tanda tanya (?).'},
+{t:'k',u:1,q:'Susunlah kata-kata ini menjadi kalimat yang tepat: lingkungan – menjaga – merupakan – tanggung jawab – kita – bersama',o:['Menjaga lingkungan merupakan tanggung jawab kita bersama.','Lingkungan menjaga merupakan kita tanggung jawab bersama.','Merupakan lingkungan menjaga bersama kita tanggung jawab.','Kita bersama lingkungan menjaga tanggung jawab merupakan.'],h:'Mulai dengan "Menjaga lingkungan ...".',e:'Kalimat yang tepat: "Menjaga lingkungan merupakan tanggung jawab kita bersama."'},
+
+/* === Langkah membuat cerita === */
+{t:'l',u:1,q:'Langkah pertama dalam membuat cerita adalah ...',o:['menentukan ide','memberi judul','membuat kerangka','menentukan tokoh'],h:'Lihat gambar lampu bohlam di buku.',e:'Membuat cerita diawali dengan ide. Ide adalah dasar cerita yang nanti akan dikembangkan.'},
+{t:'l',q:'Langkah kedua dalam membuat cerita adalah ...',o:['menentukan tokoh, latar, dan pesan','mengembangkan kerangka menjadi cerita','menentukan ide','membacakan cerita di depan kelas'],h:'Siapa, di mana, dan apa pesannya.',e:'Langkah kedua: menentukan tokoh, latar, dan pesan dalam cerita.'},
+{t:'l',q:'Langkah ketiga dalam membuat cerita adalah ...',o:['membuat kerangka untuk awal, tengah, dan akhir cerita','menentukan ide cerita','menentukan tokoh','mencetak buku cerita'],h:'Seperti rangka sebuah rumah.',e:'Langkah ketiga: membuat kerangka awal, tengah, dan akhir cerita.'},
+{t:'l',q:'Langkah terakhir dalam membuat cerita adalah ...',o:['mengembangkan kerangka menjadi cerita utuh dan memberi judul yang menarik','menentukan ide','menentukan latar','membuat daftar penulis'],h:'Kerangkanya dikembangkan.',e:'Langkah terakhir: mengembangkan kerangka menjadi cerita utuh. Jangan lupa beri judul yang menarik!'},
+{t:'l',u:1,q:'Di bawah ini yang TIDAK termasuk langkah dalam membuat cerita adalah ...',o:['membuat daftar penulis cerita','menentukan ide','menentukan tokoh','membuat kerangka cerita'],h:'Tiga pilihan ada di buku, satu tidak.',e:'Daftar penulis cerita tidak termasuk langkah membuat cerita.'},
+{t:'l',u:1,q:'Urutan langkah membuat cerita yang benar adalah ...',o:['ide → tokoh, latar, pesan → kerangka → cerita utuh','kerangka → ide → cerita utuh → tokoh','tokoh → cerita utuh → ide → kerangka','cerita utuh → kerangka → tokoh → ide'],h:'Mulai dari ide, selesai dengan cerita utuh.',e:'1) ide, 2) tokoh, latar, pesan, 3) kerangka, 4) kembangkan menjadi cerita utuh.'},
+{t:'l',v:1,q:'Dasar cerita yang nanti akan dikembangkan disebut ...',o:['ide','judul','amanat','alur'],h:'Langkah pertama.',e:'Ide adalah dasar cerita yang nanti akan dikembangkan.'},
+{t:'l',q:'Kerangka cerita terdiri atas bagian ...',o:['awal, tengah, dan akhir','judul dan nama penulis','tokoh dan harga buku','sampul depan dan sampul belakang'],h:'Seperti alur cerita.',e:'Kerangka dibuat untuk awal, tengah, dan akhir cerita.'},
+{t:'l',m:3,q:'Pada langkah kedua, apa saja yang ditentukan? Pilih TIGA!',o:['tokoh','latar','pesan','harga buku','nama penerbit'],h:'Siapa, di mana/kapan, dan nasihatnya.',e:'Langkah kedua: menentukan tokoh, latar, dan pesan.'},
+{t:'l',q:'Rina ingin menulis cerita tentang kucingnya yang hilang. Ia sudah punya ide. Apa yang sebaiknya Rina lakukan selanjutnya?',o:['menentukan tokoh, latar, dan pesan cerita','langsung memberi judul lalu selesai','mencari nama penerbit','menggambar sampul buku'],h:'Setelah ide, langkah kedua ...',e:'Setelah ide, Rina menentukan tokoh, latar, dan pesan, lalu membuat kerangka.'},
+{t:'l',q:'Judul cerita sebaiknya ...',o:['menarik dan sesuai isi cerita','sangat panjang','tidak berhubungan dengan isi','ditulis setelah dibacakan'],h:'Buku bilang: "Jangan lupa, beri judul ...!"',e:'Beri judul yang menarik dan sesuai isi cerita.'},
+{t:'l',u:1,pic:'piknik',q:'Kalimat pembuka cerita yang paling sesuai dengan gambar adalah ...',o:['Hari Minggu, Budi dan keluarganya piknik di taman.','Budi sedang belajar di dalam kelas.','Hujan deras membuat atap kelas bocor.','Ibu sedang menawar sayur di pasar.'],h:'Ada tikar, keranjang, dan pohon.',e:'Gambar menunjukkan keluarga piknik di taman. Cerita harus sesuai gambar.'},
+
+/* === Gagasan pokok & pendukung === */
+{t:'g',v:1,q:'Ide utama dalam sebuah paragraf disebut ...',o:['gagasan pokok','gagasan pendukung','kalimat tanya','amanat'],h:'Pokok = utama.',e:'Gagasan pokok adalah ide utama paragraf.'},
+{t:'g',u:1,v:1,q:'Gagasan yang menjelaskan atau mendukung gagasan pokok disebut gagasan ...',o:['pendukung','pokok','utama','tema'],h:'Men-DUKUNG.',e:'Gagasan pendukung menjelaskan atau mendukung gagasan pokok.'},
+{t:'g',q:'Gagasan pokok biasanya terletak di ...',o:['awal atau akhir paragraf','tengah kalimat terakhir saja','judul buku','daftar isi'],h:'Kalimat pertama atau kalimat terakhir.',e:'Gagasan pokok biasanya di awal atau di akhir paragraf.'},
+{t:'g',v:1,q:'Kalimat yang berisi gagasan pokok disebut ...',o:['kalimat utama','kalimat penjelas','kalimat tanya','kalimat perintah'],h:'Utama = pokok.',e:'Kalimat utama berisi gagasan pokok. Kalimat penjelas berisi gagasan pendukung.'},
+{t:'g',q:'Satu paragraf biasanya memiliki ... gagasan pokok.',o:['satu','dua','tiga','lima'],h:'Paragraf membahas satu hal utama.',e:'Satu paragraf memiliki satu gagasan pokok dan beberapa gagasan pendukung.'},
+{t:'g',u:1,txt:'sampah',q:'Gagasan pokok paragraf tersebut adalah ...',o:['lingkungan sekolah yang bersih membuat belajar lebih nyaman','sampah menimbulkan bau tidak sedap','siswa harus melaksanakan piket','sampah yang berserakan mengganggu pemandangan'],h:'Lihat kalimat pertama. Kalimat lain menjelaskannya.',e:'Kalimat pertama adalah kalimat utama: lingkungan sekolah yang bersih membuat belajar lebih nyaman. Kalimat lain adalah penjelasnya.'},
+{t:'g',u:1,txt:'sampah',m:3,q:'Manakah gagasan pendukung dalam paragraf tersebut? Pilih TIGA!',o:['Sampah yang berserakan dapat menimbulkan bau.','Siswa perlu membuang sampah pada tempatnya.','Siswa dapat menjaga kebersihan melalui kegiatan piket.','Lingkungan sekolah yang bersih membuat belajar nyaman.'],h:'Gagasan pokok (kalimat pertama) tidak dipilih.',e:'Tiga kalimat menjelaskan gagasan pokok. "Lingkungan sekolah yang bersih membuat belajar nyaman" adalah gagasan pokoknya.'},
+{t:'g',txt:'pohon',q:'Gagasan pokok paragraf "Manfaat Pohon" adalah ...',o:['menanam pohon memiliki banyak manfaat bagi lingkungan','pohon menghasilkan oksigen','udara terasa lebih sejuk','akar pohon menyerap air'],h:'Kalimat pertama yang paling umum.',e:'Kalimat pertama adalah gagasan pokok. Oksigen, udara sejuk, dan akar adalah contoh manfaatnya (gagasan pendukung).'},
+{t:'g',txt:'pohon',q:'Yang merupakan gagasan pendukung paragraf "Manfaat Pohon" adalah ...',o:['pohon menghasilkan oksigen yang dibutuhkan manusia','menanam pohon memiliki banyak manfaat','pohon tidak berguna bagi manusia','banjir terjadi setiap hari'],h:'Pilih salah satu contoh manfaat pohon.',e:'"Pohon menghasilkan oksigen" menjelaskan manfaat pohon, jadi termasuk gagasan pendukung.'},
+{t:'g',u:1,txt:'teknologi',q:'Gagasan pokok teks "Teknologi dan Belajar" adalah ...',o:['teknologi memberikan banyak manfaat dalam kegiatan pembelajaran','siswa memakai internet','guru memakai media digital','pembelajaran menjadi interaktif'],h:'Bukan hanya satu kata "teknologi", tetapi kalimat utamanya.',e:'Gagasan pokoknya kalimat pertama: teknologi memberikan banyak manfaat dalam pembelajaran. Tuliskan dalam kalimat lengkap, bukan satu kata.'},
+{t:'g',u:1,txt:'teknologi',m:2,q:'Pilih DUA gagasan pendukung teks "Teknologi dan Belajar"!',o:['Siswa dapat memperoleh informasi lebih mudah melalui internet.','Guru dapat menggunakan media digital agar belajar lebih menarik.','Teknologi memberikan banyak manfaat dalam pembelajaran.','Teknologi membuat siswa malas belajar.'],h:'Kalimat yang menjelaskan manfaat teknologi.',e:'Kalimat tentang internet dan media digital menjelaskan manfaat teknologi. Kalimat "Teknologi memberikan banyak manfaat" adalah gagasan pokok.'},
+{t:'g',txt:'hewan',q:'Gagasan pokok paragraf "Makanan Hewan" adalah ...',o:['setiap hewan memiliki makanan kesukaan yang berbeda-beda','kelinci suka makan wortel','kucing suka makan ikan','monyet senang makan pisang'],h:'Perhatikan kalimat setelah kata "Jadi,".',e:'Gagasan pokoknya ada di akhir paragraf, setelah kata "Jadi". Kalimat lain adalah contohnya.'},
+{t:'g',txt:'hewan',q:'Pada paragraf "Makanan Hewan", gagasan pokok terletak di ...',o:['akhir paragraf','awal paragraf','tengah paragraf','judul'],h:'Kalimat yang diawali "Jadi, ..."',e:'Kalimat utama ada di akhir paragraf.'},
+
+/* === Fakta & opini === */
+{t:'f',u:1,v:1,q:'Segala sesuatu yang benar-benar ada, terjadi, atau dapat dibuktikan kebenarannya melalui data disebut ...',o:['fakta','opini','amanat','gagasan'],h:'Bisa dibuktikan.',e:'Fakta adalah sesuatu yang benar-benar ada atau terjadi dan dapat dibuktikan.'},
+{t:'f',v:1,q:'Pendapat atau perasaan seseorang tentang sesuatu disebut ...',o:['opini','fakta','data','tema'],h:'Belum tentu sama bagi semua orang.',e:'Opini adalah pendapat seseorang.'},
+{t:'f',u:1,q:'"Pohon menghasilkan oksigen yang dibutuhkan manusia." Kalimat ini termasuk ...',o:['fakta','opini'],h:'Bisa dibuktikan oleh ilmu pengetahuan?',e:'Fakta. Pohon memang menghasilkan oksigen, dan hal ini dapat dibuktikan.'},
+{t:'f',u:1,q:'"Menanam pohon merupakan kegiatan yang paling menyenangkan." Kalimat ini termasuk ...',o:['opini','fakta'],h:'Ada kata "paling menyenangkan".',e:'Opini. "Paling menyenangkan" adalah perasaan; orang lain bisa berbeda.'},
+{t:'f',u:1,q:'"Akar pohon membantu menyerap air ke dalam tanah." Kalimat ini termasuk ...',o:['fakta','opini'],h:'Bisa diamati dan dibuktikan.',e:'Fakta. Hal ini dapat dibuktikan.'},
+{t:'f',u:1,q:'"Pepohonan membuat lingkungan menjadi sangat indah." Kalimat ini termasuk ...',o:['opini','fakta'],h:'Ada kata "sangat indah". Indah menurut siapa?',e:'Opini. "Sangat indah" adalah perasaan seseorang, tidak bisa dibuktikan dengan data.'},
+{t:'f',u:1,q:'"Gunung Everest adalah gunung tertinggi di dunia." Kalimat ini termasuk ...',o:['fakta','opini'],h:'Tingginya bisa diukur.',e:'Fakta. Ketinggian gunung dapat diukur dan dibuktikan.'},
+{t:'f',u:1,q:'"Bunga mawar adalah bunga yang paling indah." Kalimat ini termasuk ...',o:['opini','fakta'],h:'Ada kata "paling indah".',e:'Opini. Orang lain mungkin lebih suka bunga lain.'},
+{t:'f',u:1,q:'"Matahari merupakan sumber energi utama bagi kehidupan di bumi." Kalimat ini termasuk ...',o:['fakta','opini'],h:'Ini pengetahuan IPAS.',e:'Fakta. Hal ini dapat dibuktikan.'},
+{t:'f',u:1,q:'"Menurut Alysa, membawa botol minum adalah kebiasaan yang paling baik." Pernyataan ini merupakan contoh kalimat ...',o:['opini','fakta','tanya','perintah'],h:'Ada kata "menurut" dan "paling baik".',e:'Kalimat opini, karena berisi pendapat Alysa ("menurut Alysa", "paling baik").'},
+{t:'f',q:'"Satu minggu terdiri atas tujuh hari." Kalimat ini termasuk ...',o:['fakta','opini'],h:'Semua orang bisa menghitungnya.',e:'Fakta. Bisa dibuktikan dengan kalender.'},
+{t:'f',q:'"Nasi goreng buatan Ibu adalah makanan paling enak sedunia." Kalimat ini termasuk ...',o:['opini','fakta'],h:'Enak menurut siapa?',e:'Opini. Rasa enak adalah pendapat seseorang.'},
+{t:'f',q:'"Indonesia merdeka pada tanggal 17 Agustus 1945." Kalimat ini termasuk ...',o:['fakta','opini'],h:'Peristiwa sejarah yang benar-benar terjadi.',e:'Fakta. Peristiwa ini benar-benar terjadi dan tercatat dalam sejarah.'},
+{t:'f',q:'Kata-kata berikut sering menandai kalimat opini, KECUALI ...',o:['terdiri atas','menurut saya','paling','sangat'],h:'Mana yang biasa dipakai untuk menyebut fakta?',e:'"Menurut saya", "paling", dan "sangat" sering menandai opini. "Terdiri atas" biasa dipakai untuk fakta.'},
+{t:'f',m:2,q:'Pilih DUA kalimat FAKTA!',o:['Air mendidih jika dipanaskan.','Kucing memiliki empat kaki.','Pelajaran Bahasa Indonesia paling seru.','Warna biru adalah warna terbaik.'],h:'Fakta bisa dibuktikan, opini tergantung perasaan.',e:'Air mendidih dan kucing berkaki empat bisa dibuktikan. "Paling seru" dan "terbaik" adalah opini.'},
+{t:'f',txt:'kompor',q:'Kalimat FAKTA tentang kompor listrik adalah ...',o:['Kompor listrik bekerja menggunakan energi listrik.','Kompor listrik adalah kompor paling bagus.','Memasak dengan kompor listrik paling menyenangkan.','Kompor gas sangat jelek.'],h:'Pilih yang bisa dibuktikan.',e:'Cara kerja kompor listrik bisa dibuktikan. Pilihan lain memakai kata "paling" dan "sangat" (opini).'},
+{t:'f',q:'Ciri kalimat fakta adalah ...',o:['dapat dibuktikan kebenarannya','berisi perasaan penulis','memakai kata "menurut saya"','berbeda-beda bagi setiap orang'],h:'Kebalikan dari opini.',e:'Kalimat fakta dapat dibuktikan kebenarannya.'},
+
+/* === Teks eksposisi === */
+{t:'e',v:1,q:'Teks yang menjelaskan suatu topik disertai alasan dan fakta disebut ...',o:['teks eksposisi','teks petunjuk','cerita fantasi','puisi'],h:'Ada pendahuluan, argumentasi, dan penegasan ulang.',e:'Teks eksposisi menjelaskan suatu topik dengan alasan dan fakta.'},
+{t:'e',u:1,q:'Struktur teks eksposisi yang benar adalah ...',o:['pendahuluan, argumentasi, penegasan ulang','awal, tengah, akhir','judul, alat, bahan','tokoh, latar, amanat'],h:'Seperti gambar tumpukan di buku: kuning, hijau, biru.',e:'Struktur teks eksposisi: pendahuluan (pembuka), argumentasi, dan penegasan ulang. Awal–tengah–akhir adalah kerangka cerita.'},
+{t:'e',u:1,m:3,q:'Pilih TIGA bagian struktur teks eksposisi!',o:['pendahuluan','argumentasi','penegasan ulang','tokoh','alat dan bahan'],h:'Tokoh milik cerita, alat dan bahan milik teks petunjuk.',e:'Struktur teks eksposisi: pendahuluan, argumentasi, penegasan ulang.'},
+{t:'e',u:1,v:1,q:'Bagian struktur teks eksposisi yang berisi alasan atau dukungan pernyataan pada paragraf pendahuluan disebut ...',o:['argumentasi','pendahuluan','penegasan ulang','gagasan pokok'],h:'Berisi alasan.',e:'Argumentasi berisi alasan atau dukungan pernyataan pada paragraf pendahuluan.'},
+{t:'e',v:1,q:'Paragraf pembuka yang berisi penjelasan penulis mengenai topik yang dibahas disebut ...',o:['pendahuluan','argumentasi','penegasan ulang','kesimpulan cerita'],h:'Bagian paling awal.',e:'Pendahuluan/pembuka berisi penjelasan penulis tentang topik.'},
+{t:'e',v:1,q:'Bagian penutup teks eksposisi yang dapat berisi rekomendasi atau saran disebut ...',o:['penegasan ulang','pendahuluan','argumentasi','alur'],h:'Menegaskan sekali lagi.',e:'Penegasan ulang adalah penutup yang berisi saran atau rekomendasi.'},
+{t:'e',u:1,txt:'kompor',q:'Teks "Kompor Listrik" merupakan bagian struktur teks eksposisi, yaitu ...',o:['pendahuluan','argumentasi','penutup','penegasan ulang'],h:'Teks ini memperkenalkan topik kompor listrik. Belum ada saran.',e:'Teks ini menjelaskan topik kompor listrik untuk pertama kali, jadi termasuk pendahuluan. Penegasan ulang biasanya berisi saran.'},
+{t:'e',u:1,txt:'kompor',q:'Kata "ini" dalam kalimat "Kompor ini bekerja menggunakan energi listrik ..." merujuk pada ...',o:['kompor listrik','kompor gas','elemen pemanas','energi listrik'],h:'Kompor apa yang dibicarakan di kalimat sebelumnya?',e:'Kalimat sebelumnya membicarakan kompor listrik, jadi "kompor ini" = kompor listrik.'},
+{t:'e',u:1,txt:'kompor',q:'Kalimat ajakan yang tepat berdasarkan teks "Kompor Listrik" adalah ...',o:['Marilah kita beralih menggunakan kompor listrik yang lebih modern dan aman.','Jangan pernah menggunakan energi listrik.','Segera buang semua kompor gas yang ada di rumah!','Kompor gas adalah satu-satunya alat memasak terbaik.'],h:'Kalimat ajakan memakai kata "marilah" dan sesuai isi teks.',e:'"Marilah ..." adalah kalimat ajakan yang sesuai isi teks (modern dan aman).'},
+{t:'e',u:1,txt:'pohon',q:'Kalimat yang menunjukkan sebab-akibat berdasarkan teks "Manfaat Pohon" adalah ...',o:['akar pohon menyerap air ke dalam tanah sehingga dapat mengurangi risiko banjir','pohon menghasilkan oksigen yang dibutuhkan manusia','pepohonan membuat udara terasa lebih sejuk','menanam pohon merupakan salah satu cara menjaga lingkungan'],h:'Cari kata hubung "sehingga".',e:'"Sehingga" menghubungkan sebab (akar menyerap air) dan akibat (risiko banjir berkurang).'},
+{t:'e',u:1,txt:'transport',q:'Paragraf C termasuk bagian ...',o:['pendahuluan','argumentasi','penegasan ulang','alat dan bahan'],h:'Paragraf ini mengenalkan topik transportasi umum.',e:'Paragraf C menjelaskan topik transportasi umum sebagai sarana penting: pendahuluan.'},
+{t:'e',u:1,txt:'transport',q:'Paragraf B termasuk bagian ...',o:['argumentasi','pendahuluan','penegasan ulang','judul'],h:'Berisi manfaat dan alasan.',e:'Paragraf B berisi alasan dan manfaat (mengurangi kemacetan): argumentasi.'},
+{t:'e',u:1,txt:'transport',q:'Paragraf A termasuk bagian ...',o:['penegasan ulang','pendahuluan','argumentasi','gagasan pendukung'],h:'Ada kata "Oleh sebab itu, ... sebaiknya".',e:'Paragraf A berisi kesimpulan dan saran ("sebaiknya"): penegasan ulang.'},
+{t:'e',u:1,txt:'transport',q:'Urutan paragraf yang benar agar menjadi teks eksposisi utuh adalah ...',o:['C – B – A','A – B – C','B – A – C','A – C – B'],h:'Pendahuluan → argumentasi → penegasan ulang.',e:'C (pendahuluan) → B (argumentasi) → A (penegasan ulang).'},
+{t:'e',txt:'air',q:'Paragraf ketiga teks "Hemat Air" termasuk bagian ...',o:['penegasan ulang','pendahuluan','argumentasi','kerangka'],h:'Berisi ajakan dan saran.',e:'Paragraf ketiga berisi ajakan dan saran ("marilah", "tutuplah keran"): penegasan ulang.'},
+{t:'e',txt:'air',q:'Paragraf kedua teks "Hemat Air" termasuk bagian ...',o:['argumentasi','pendahuluan','penegasan ulang','judul'],h:'Berisi alasan mengapa kita perlu hemat air.',e:'Paragraf kedua berisi alasan dan fakta (air terbuang, sungai kotor): argumentasi.'},
+{t:'e',txt:'air',q:'[Kalimat persuasif] dalam teks "Hemat Air" adalah ...',o:['Marilah kita menghemat air.','Air bersih sangat penting bagi kehidupan.','Jumlah air bersih di bumi terbatas.','Kita memakai air untuk memasak.'],h:'Kalimat yang mengajak.',e:'"Marilah kita menghemat air" mengajak pembaca, jadi termasuk kalimat persuasif.'},
+{t:'e',txt:'air',q:'Kata hubung sebab-akibat ([konjungsi penyebab]) dalam teks "Hemat Air" adalah ...',o:['sehingga','dan','namun','untuk'],h:'Sampah membuat air kotor ... tidak dapat dipakai.',e:'"Sehingga" menunjukkan akibat. Kata "akibatnya" dan "oleh karena itu" juga konjungsi penyebab.'},
+{t:'e',u:1,q:'[Kalimat persuasif] adalah kalimat yang dimaksudkan untuk mengajak atau membujuk seseorang. Kalimat persuasif biasanya ditandai dengan kata ...',o:['ayo, mari, marilah, sebaiknya','apa, siapa, kapan','pertama, kedua, ketiga','karena, sebab, sehingga'],h:'Kata untuk mengajak.',e:'Kalimat persuasif ditandai kata ajakan: ayo, mari, marilah, sebaiknya, hendaknya. "Apa, siapa" adalah kata tanya.'},
+{t:'e',q:'Contoh [kata teknis] dalam teks "Kompor Listrik" adalah ...',o:['elemen pemanas','sebagian','lebih','meskipun'],h:'Istilah khusus tentang kompor.',e:'"Elemen pemanas" adalah istilah khusus (kata teknis) di bidang alat listrik.'},
+{t:'e',q:'"Kompor listrik dianggap lebih aman." Kata yang termasuk [kata kerja mental] adalah ...',o:['dianggap','kompor','listrik','aman'],h:'Kata kerja tentang berpikir atau menilai.',e:'"Dianggap" (dari anggap) adalah kata kerja mental, berhubungan dengan pikiran.'},
+{t:'e',m:2,q:'Pilih DUA [kata kerja mental]!',o:['menganggap','mengetahui','berlari','memasak'],h:'Terjadi di dalam pikiran atau perasaan.',e:'Menganggap dan mengetahui terjadi di dalam pikiran. Berlari dan memasak adalah kegiatan tubuh.'},
+{t:'e',q:'Kata yang termasuk [konjungsi kronologis] (urutan waktu) adalah ...',o:['setelah itu','karena','tetapi','atau'],h:'Menunjukkan urutan kejadian.',e:'"Setelah itu" menunjukkan urutan waktu. "Karena" adalah konjungsi penyebab.'},
+{t:'e',q:'"Pohon menghasilkan oksigen. Oksigen tersebut dibutuhkan manusia." Kata "tersebut" merujuk pada ...',o:['oksigen','pohon','manusia','tanah'],h:'Lihat kata tepat di depan "tersebut".',e:'"Oksigen tersebut" menunjuk oksigen yang sudah disebut sebelumnya. Ini contoh kalimat perujukan.'},
+{t:'e',u:1,q:'Langkah pertama dalam menyusun teks eksposisi adalah ...',o:['menentukan topik','menulis penegasan ulang','membacakan teks di depan kelas','membuat infografik'],h:'Mau menulis tentang apa?',e:'Langkah menyusun teks eksposisi dimulai dengan menentukan topik.'},
+{t:'e',u:1,m:3,q:'Pilih TIGA langkah dalam menyusun teks eksposisi!',o:['menentukan topik','mengumpulkan informasi atau fakta','membuat kerangka teks','menentukan harga buku','menggambar tokoh kartun'],h:'Topik → informasi → kerangka → kembangkan.',e:'Langkahnya: tentukan topik, kumpulkan informasi/fakta, buat kerangka, lalu kembangkan menjadi teks.'},
+{t:'e',q:'Langkah pertama membuat infografik adalah ...',o:['tentukan topik','gunakan media yang tepat','pilih warna yang menarik','buat kalimat panjang'],h:'Sama seperti menulis: mulai dari topik.',e:'Langkah membuat infografik: 1) tentukan topik, 2) kalimat singkat dan memengaruhi, 3) gambar dan warna menarik, 4) media yang tepat.'},
+{t:'e',q:'Kalimat dalam [infografik] sebaiknya ...',o:['singkat dan memengaruhi','panjang dan rumit','tanpa gambar dan warna','ditulis sangat kecil'],h:'Infografik harus mudah dibaca sekilas.',e:'Infografik memakai kalimat singkat dan memengaruhi, dengan gambar dan warna menarik.'},
+{t:'e',q:'Saat [presentasi] di depan kelas, sikap yang benar adalah ...',o:['bersuara lantang dan jelas serta berdiri tegak','berbisik pelan dan menunduk','membelakangi teman-teman','banyak bergerak dan melompat'],h:'Supaya semua teman mendengar.',e:'Presentasi: suara lantang dan jelas, berdiri tegak, informasi lengkap, kata mudah dimengerti, gerakan tangan secukupnya.'},
+
+/* === Teks argumentasi === */
+{t:'a',v:1,q:'Teks yang berisi pendapat penulis disertai alasan dan bukti disebut ...',o:['teks argumentasi','teks petunjuk','dongeng','puisi'],h:'Berisi argumen.',e:'Teks argumentasi berisi pendapat penulis, alasan, dan bukti (fakta).'},
+{t:'a',q:'Salah satu tujuan teks argumentasi adalah ...',o:['mengungkapkan pendapat penulis','menceritakan dongeng lucu','menjelaskan cara memasak','mendaftar harga barang'],h:'Ada empat tujuan di buku.',e:'Tujuan teks argumentasi: mengungkapkan pendapat penulis, menarik perhatian pembaca, memengaruhi perilaku pembaca, membuktikan kebenaran.'},
+{t:'a',m:2,q:'Pilih DUA tujuan teks argumentasi!',o:['memengaruhi perilaku pembaca','membuktikan kebenaran','menceritakan kisah khayalan','memberi petunjuk cara merakit mainan'],h:'Lihat bagan empat kotak di buku.',e:'Memengaruhi perilaku pembaca dan membuktikan kebenaran adalah tujuan teks argumentasi.'},
+{t:'a',q:'Teks argumentasi memiliki fakta yang disajikan untuk ...',o:['pembuktian kepada pembaca','menghibur pembaca','membuat pembaca bingung','mengisi halaman kosong'],h:'Fakta = bukti.',e:'Ciri teks argumentasi: terdapat fakta yang disajikan untuk pembuktian kepada pembaca.'},
+{t:'a',q:'Paragraf dalam teks argumentasi disampaikan secara ...',o:['logis dan kritis','lucu dan khayal','acak dan tidak berurutan','singkat tanpa alasan'],h:'Masuk akal dan teliti.',e:'Ciri teks argumentasi: paragrafnya disampaikan secara logis dan kritis.'},
+{t:'a',q:'Kalimat penutup teks argumentasi berupa ...',o:['kesimpulan dan penyelesaian masalah','daftar alat dan bahan','perkenalan tokoh','pertanyaan tanpa jawaban'],h:'Bagian akhir merangkum.',e:'Teks argumentasi ditutup dengan kesimpulan dan penyelesaian masalah.'},
+{t:'a',q:'Berikut ini ciri teks argumentasi, KECUALI ...',o:['berisi langkah-langkah memakai alat','ada gagasan atau ide penulis','ada fakta untuk pembuktian','ada pendapat yang memengaruhi pembaca'],h:'Langkah-langkah adalah ciri teks lain.',e:'Langkah-langkah memakai alat adalah ciri teks petunjuk, bukan teks argumentasi.'},
+{t:'a',txt:'bekal',q:'Apa pendapat penulis dalam teks "Membawa Bekal Lebih Baik"?',o:['membawa bekal dari rumah lebih baik daripada jajan sembarangan','jajanan di pinggir jalan selalu sehat','uang jajan harus ditambah','petugas kesehatan suka jajan'],h:'Lihat kalimat yang diawali "Menurut saya".',e:'"Menurut saya, membawa bekal dari rumah lebih baik daripada jajan sembarangan."'},
+{t:'a',txt:'bekal',q:'Fakta yang dipakai penulis untuk membuktikan pendapatnya adalah ...',o:['petugas kesehatan menemukan beberapa jajanan mengandung pewarna tidak aman','menurut saya bekal lebih baik','sebaiknya kita membawa bekal','bekal buatan Ibu paling enak'],h:'Cari bukti dari pemeriksaan.',e:'Hasil pemeriksaan petugas kesehatan adalah fakta yang membuktikan pendapat penulis.'},
+{t:'a',txt:'bekal',q:'Kalimat kesimpulan dalam teks tersebut adalah ...',o:['Jadi, membawa bekal lebih sehat dan hemat.','Bekal dari rumah dimasak sendiri.','Petugas kesehatan pernah memeriksa jajanan.','Menurut saya, membawa bekal lebih baik.'],h:'Biasanya diawali kata "Jadi".',e:'"Jadi, membawa bekal lebih sehat dan hemat" adalah kesimpulan.'},
+{t:'a',txt:'bekal',q:'Paragraf kedua teks "Membawa Bekal Lebih Baik" berisi ...',o:['alasan dan fakta (argumen)','pendapat penulis saja','kesimpulan','langkah-langkah membuat bekal'],h:'Ada "dimasak sendiri", "petugas kesehatan", dan "lebih hemat".',e:'Paragraf kedua berisi argumen: alasan dan fakta yang mendukung pendapat.'},
+{t:'a',q:'Urutan struktur teks argumentasi yang tepat adalah ...',o:['pendahuluan (pendapat) → isi (alasan dan fakta) → penutup (kesimpulan)','kesimpulan → pendapat → alasan','alat dan bahan → langkah-langkah','awal → klimaks → tokoh'],h:'Pendapat dulu, buktinya, lalu kesimpulan.',e:'Teks argumentasi: pendahuluan berisi pendapat, isi berisi alasan dan fakta, penutup berisi kesimpulan.'},
+
+/* === Teks petunjuk === */
+{t:'p',v:1,q:'Serangkaian langkah atau informasi tertulis yang dirancang untuk membantu seseorang melakukan tugas tertentu disebut ...',o:['teks petunjuk','teks argumentasi','cerita','puisi'],h:'Memberi petunjuk.',e:'Teks petunjuk adalah serangkaian langkah atau informasi tertulis untuk membantu melakukan tugas tertentu.'},
+{t:'p',q:'Manfaat teks petunjuk adalah membantu kita menjalankan tugas sehari-hari dengan lebih ...',o:['efisien dan akurat','lambat dan bingung','sulit dan lama','mahal'],h:'Lebih cepat dan tepat.',e:'Teks petunjuk membantu kita menjalankan tugas sehari-hari dengan lebih efisien dan akurat.'},
+{t:'p',q:'Contoh penggunaan teks petunjuk dalam kehidupan sehari-hari adalah ...',o:['resep cara membuat nasi goreng','cerita Si Kancil','puisi tentang ibu','berita olahraga'],h:'Memasak, merakit perabot, memakai alat elektronik.',e:'Resep berisi langkah memasak, jadi termasuk teks petunjuk.'},
+{t:'p',m:3,q:'Pilih TIGA ciri teks petunjuk yang efektif!',o:['isinya jelas dan mudah dipahami','urutan langkah-langkahnya logis','informatif dan tidak membingungkan','langkahnya boleh diacak','memakai banyak kata yang sulit'],h:'Ada tiga ciri di buku.',e:'Ciri teks petunjuk: isi jelas dan mudah dipahami, urutan langkah logis, informatif dan tidak membingungkan.'},
+{t:'p',q:'Mengapa langkah-langkah dalam teks petunjuk harus berurutan?',o:['agar pekerjaan berhasil dan tidak keliru','agar teksnya terlihat panjang','agar pembaca bingung','agar bisa dibaca dari belakang'],h:'Bayangkan memasak dengan langkah acak.',e:'Urutan yang logis membuat pekerjaan berhasil dan tidak keliru.'},
+{t:'p',q:'Struktur teks petunjuk yang tepat adalah ...',o:['judul/tujuan, alat dan bahan, langkah-langkah','pendahuluan, argumentasi, penegasan ulang','tokoh, latar, amanat','pendapat, alasan, kesimpulan'],h:'Lihat teks "Cara Menanam Kacang Hijau".',e:'Teks petunjuk terdiri atas judul/tujuan, alat dan bahan, dan langkah-langkah.'},
+{t:'p',txt:'kacang',q:'Tujuan teks tersebut adalah ...',o:['menjelaskan cara menanam kacang hijau','menceritakan kebun kakek','mengajak membeli kacang','menjelaskan manfaat matahari'],h:'Lihat judulnya.',e:'Judulnya "Cara Menanam Kacang Hijau", jadi tujuannya menjelaskan cara menanam kacang hijau.'},
+{t:'p',txt:'kacang',m:3,q:'Pilih TIGA bahan yang dibutuhkan!',o:['kapas','air','biji kacang hijau','tanah liat','pupuk kimia'],h:'Lihat bagian "Alat dan bahan".',e:'Bahannya: gelas plastik bekas, kapas, air, dan biji kacang hijau.'},
+{t:'p',txt:'kacang',q:'Apa yang dilakukan setelah meletakkan kapas basah di dalam gelas?',o:['menaruh biji kacang hijau di atas kapas','menyiram kapas setiap pagi','membasahi kapas','membuang gelasnya'],h:'Lihat langkah ke-3.',e:'Langkah 3: "Setelah itu, taruh biji kacang hijau di atas kapas."'},
+{t:'p',txt:'kacang',q:'Kata "Pertama", "Setelah itu", dan "Terakhir" dalam teks tersebut disebut ...',o:['kata keterangan urutan','kata tanya','kata kerja mental','kata opini'],h:'Kata yang menunjukkan urutan.',e:'Kata keterangan urutan menunjukkan urutan langkah: pertama, kedua, setelah itu, kemudian, terakhir.'},
+{t:'p',txt:'kacang',q:'"Basahi kapas dengan sedikit air." Kalimat ini termasuk ...',o:['kalimat perintah','kalimat tanya','kalimat opini','kalimat ajakan "ayo"'],h:'Kalimat yang menyuruh melakukan sesuatu.',e:'Kalimat perintah menyuruh pembaca melakukan sesuatu. Teks petunjuk banyak memakai kalimat perintah.'},
+{t:'p',txt:'kacang',q:'Agar kapas tetap lembap, apa yang harus dilakukan?',o:['menyiram kapas setiap pagi','menyimpan gelas di dalam lemari','menambah biji kacang','menjemur kapas sampai kering'],h:'Lihat langkah terakhir.',e:'Langkah 5: "Terakhir, siram kapas setiap pagi agar tetap lembap."'},
+{t:'p',q:'Teks petunjuk banyak menggunakan kalimat ...',o:['perintah','tanya','opini','seru kesedihan'],h:'Ambillah..., Masukkan..., Gunakan...',e:'Teks petunjuk banyak memakai kalimat perintah, misalnya "Ambillah", "Masukkan", "Gunakan".'},
+{t:'p',txt:'tangan',q:'Urutan langkah mencuci tangan yang benar adalah ...',o:['Q – S – P – T – R','S – Q – R – P – T','R – T – P – S – Q','Q – P – S – R – T'],h:'Basahi → sabun → gosok → bilas → keringkan.',e:'Basahi tangan (Q), tuang sabun (S), gosok (P), bilas (T), keringkan (R).'},
+{t:'p',q:'Kalimat berikut yang termasuk teks petunjuk adalah ...',o:['Masukkan dua sendok gula ke dalam gelas, lalu aduk.','Gula itu rasanya manis sekali.','Ibu membeli gula di pasar.','Menurut saya, teh manis paling enak.'],h:'Ada perintah dan urutan.',e:'Kalimat itu memberi perintah dan urutan ("lalu aduk"), ciri teks petunjuk.'}
+];
+
+/* ---------- state ---------- */
+var STORE='badak-bindo-v1';
+var st={points:0,streak:0,right:0,total:0,sound:true,topic:'mix',len:10,mastered:{}};
+try{var sv=JSON.parse(localStorage.getItem(STORE)||'null'); if(sv) for(var k in st) if(sv[k]!==undefined) st[k]=sv[k];}catch(e){}
+function save(){try{localStorage.setItem(STORE,JSON.stringify(st));}catch(e){}}
+var run=null, cur=null;
+function pick(a){return a[Math.floor(Math.random()*a.length)];}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+var narrow=window.matchMedia?window.matchMedia('(max-width:820px)'):{matches:false};
+function say(long,short){return narrow.matches?short:long;}
+var still=window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- text with tappable words ---------- */
+function qid(q){return q.t+'|'+q.q+'|'+q.o[0];}
+function clean(s){return s.replace(/[\[\]]/g,'');}
+function rich(s,hid){
+  hid=hid||{};
+  return esc(s).replace(/\[([^\]]+)\]/g,function(_,w){
+    var e=KIDX[w.toLowerCase()];
+    if(!e||hid[e.w.toLowerCase()]) return w;
+    return '<button type="button" class="w" data-k="'+esc(e.w.toLowerCase())+'" aria-label="'+esc(w)+', ketuk untuk arti">'+w+'</button>';
+  }).replace(/&quot;([^&]+?)&quot;/g,'<q>$1</q>');
+}
+function textHTML(key){
+  var parts=TEXTS[key].split('|'), title=parts.shift();
+  return '<div class="bacaan"><b class="t">'+esc(title)+'</b>'+parts.map(function(p){
+    var m=p.match(/^\{(\w)\}/), lab='';
+    if(m){ lab='<span class="lbl">'+m[1]+'</span>'; p=p.slice(m[0].length); }
+    var ni=/^(\d\.|\(|Alat|Langkah)/.test(p)||key==='aku'?' class="ni"':'';
+    return '<p'+ni+'>'+lab+esc(p)+'</p>';
+  }).join('')+'</div>';
+}
+
+/* ---------- stats ---------- */
+function showStats(){
+  $('sPoints').textContent=st.points; $('sStreak').textContent=st.streak;
+  $('sRight').textContent=st.right+'/'+st.total; $('sStars').textContent=Math.floor(st.points/100);
+}
+
+/* ---------- start screen ---------- */
+var TOPIC_LIST=[['mix','Campuran','semua topik'],['ul','⭐ Mirip ulangan','soal ulangan harian'],['c','Unsur intrinsik cerita',''],['k','Kata tanya & kalimat','ADIKSIMBA'],['l','Langkah membuat cerita',''],['g','Gagasan pokok & pendukung',''],['f','Fakta & opini',''],['e','Teks eksposisi','struktur & kebahasaan'],['a','Teks argumentasi','tujuan, ciri, struktur'],['p','Teks petunjuk','struktur & kebahasaan']];
+function poolFor(t){ return t==='mix'?Q:t==='ul'?Q.filter(function(q){return q.u;}):Q.filter(function(q){return q.t===t;}); }
+function buildTopics(){
+  var box=$('topics'); box.innerHTML='';
+  TOPIC_LIST.forEach(function(t){
+    var pool=poolFor(t[0]), n=pool.length;
+    var m=pool.filter(function(q){return st.mastered[qid(q)];}).length;
+    var b=document.createElement('button'); b.type='button'; b.className='tbtn'+(t[0]==='ul'?' star':'');
+    b.innerHTML=esc(t[1])+'<small>'+(t[2]?esc(t[2])+' · ':'')+n+' soal · '+m+' dikuasai</small>';
+    b.setAttribute('aria-pressed',st.topic===t[0]?'true':'false');
+    b.addEventListener('click',function(){st.topic=t[0];save();buildTopics();});
+    box.appendChild(b);
+  });
+  [].forEach.call($('lens').children,function(b){ b.setAttribute('aria-pressed', +b.getAttribute('data-n')===st.len?'true':'false'); });
+}
+function show(view){ ['vStart','vQuiz','vDone'].forEach(function(v){$(v).hidden=(v!==view);}); }
+
+function beginRun(){
+  var pool=shuffle(poolFor(st.topic));
+  if(!pool.length){ st.topic='mix'; pool=shuffle(Q); }
+  var list=pool.filter(function(q){return !st.mastered[qid(q)];}).concat(pool.filter(function(q){return st.mastered[qid(q)];}));
+  if(st.len) list=list.slice(0,st.len);
+  run={list:list,i:0,right:0,earned:0,look:{},wrong:[],hinted:[]};
+  show('vQuiz'); showQ();
+  $('card').scrollIntoView({behavior:still?'auto':'smooth',block:'start'});
+}
+
+/* ---------- question ---------- */
+var LETTERS=['A','B','C','D','E','F'];
+function worthNow(){return cur.hint===0?10:cur.hint===1?5:3;}
+function elimCount(){ var wrongs=cur.opts.filter(function(o){return !o.ok&&!o.gone;}).length; return Math.max(0,Math.min(cur.multi?1:2,wrongs-1)); }
+function showQ(){
+  var q=run.list[run.i], m=q.m||1;
+  cur={q:q,hint:0,done:false,multi:!!q.m,opts:shuffle(q.o.map(function(t,i){return {t:clean(t),ok:i<m,sel:false};}))};
+  if(q.o.length===2) cur.opts.sort(function(a,b){return a.t<b.t?-1:1;}); /* fakta / opini always in the same order */
+  var hid=hiddenSet();
+  $('pText').textContent='Soal '+(run.i+1)+' / '+run.list.length;
+  $('pFill').style.width=(run.i/run.list.length*100)+'%';
+  $('qTopic').textContent=TOPICS[q.t];
+  $('qPic').innerHTML=q.pic?PICS[q.pic]:'';
+  $('qText0').innerHTML=q.txt?textHTML(q.txt):'';
+  $('qText').innerHTML=rich(q.q,hid);
+  $('qMulti').hidden=!cur.multi; if(cur.multi) $('qMulti').textContent='☑ Pilih '+m+' jawaban, lalu tekan "Periksa jawaban".';
+  $('qTip').innerHTML='';
+  var box=$('opts'); box.innerHTML='';
+  var longest=Math.max.apply(null,cur.opts.map(function(o){return o.t.length;}));
+  box.className='opts'+(longest>38?' one':'');
+  cur.opts.forEach(function(o,i){
+    var b=document.createElement('button'); b.type='button'; b.className='opt'+(cur.multi?' multi':'');
+    if(cur.multi) b.setAttribute('aria-pressed','false');
+    b.innerHTML='<span class="k" aria-hidden="true">'+LETTERS[i]+'</span><span></span>';
+    b.lastChild.textContent=o.t;
+    b.addEventListener('click',function(){answer(i);});
+    box.appendChild(b); o.el=b;
+  });
+  $('checkBtn').hidden=!cur.multi;
+  $('hints').innerHTML=''; $('fb').innerHTML=''; $('fb').className='';
+  $('nextBtn').hidden=true; $('hintBtn').hidden=false;
+  updateHintBtn();
+  stage.setAttribute('data-mood','idle');
+  bubble.textContent=pick(narrow.matches?['Ayo jawab!','Baca pelan-pelan, ya.','Kamu pasti bisa!']:[q.txt?'Baca teksnya dulu baik-baik, ya!':'Ayo kita jawab bersama!','Ketuk kata bergaris titik kalau bingung.','Lupa materinya? Buka Catatan di pojok kanan bawah.','Bima percaya kamu bisa!']);
+  clearTimeout(wTimer); wTimer=setTimeout(wander,700);
+}
+function updateHintBtn(){
+  var b=$('hintBtn'), elim=elimCount();
+  if(cur.done){ b.hidden=true; $('worth').textContent=''; return; }
+  if(cur.hint===0) b.textContent='Petunjuk (−5 poin)';
+  else if(cur.hint===1 && elim>0) b.textContent='Buang '+elim+' jawaban salah (−2 poin)';
+  else b.textContent='Petunjuk habis';
+  $('worth').textContent='Soal ini bernilai '+worthNow()+' poin';
+}
+function useHint(){
+  if(cur.done) return;
+  var elim=elimCount();
+  if(cur.hint===0){
+    cur.hint=1; var d=document.createElement('p'); d.className='hint'; d.textContent='Petunjuk: '+cur.q.h; $('hints').appendChild(d); playTip();
+  } else if(cur.hint===1 && elim>0){
+    cur.hint=2; var wrong=shuffle(cur.opts.filter(function(o){return !o.ok&&!o.gone;})).slice(0,elim);
+    wrong.forEach(function(o){o.gone=true;o.sel=false;o.el.classList.remove('sel');o.el.classList.add('gone');o.el.setAttribute('aria-disabled','true');});
+    playTip();
+  } else return;
+  updateHintBtn();
+}
+function answer(i){
+  if(cur.done) return;
+  var o=cur.opts[i]; if(o.gone) return;
+  if(cur.multi){
+    o.sel=!o.sel; o.el.classList.toggle('sel',o.sel); o.el.setAttribute('aria-pressed',o.sel?'true':'false');
+    $('fb').className=''; $('fb').innerHTML='';
+    playTip(); return;
+  }
+  grade(o.ok,[o]);
+}
+function checkMulti(){
+  if(!cur||cur.done||!cur.multi) return;
+  var chosen=cur.opts.filter(function(o){return o.sel;}), need=cur.q.m;
+  if(!chosen.length){ $('fb').className='fb no'; $('fb').innerHTML='<b>Pilih jawaban dulu.</b>Ketuk '+need+' pilihan yang benar.'; return; }
+  var right=cur.opts.every(function(o){return o.sel===o.ok;});
+  grade(right,chosen);
+}
+function grade(isRight,chosen){
+  cur.done=true; st.total++;
+  freeze();
+  var goods=cur.opts.filter(function(x){return x.ok;}), ansText=goods.map(function(g){return g.t;}).join(' · ');
+  if(isRight){
+    st.streak++; st.right++; run.right++; st.mastered[qid(cur.q)]=1;
+    var gain=worthNow()+(st.streak>=3?5:0), before=Math.floor(st.points/100);
+    st.points+=gain; run.earned+=gain;
+    var star=Math.floor(st.points/100)>before;
+    goods.forEach(function(g){g.el.classList.remove('sel');g.el.classList.add('ok');});
+    $('fb').className='fb ok';
+    $('fb').innerHTML='<b>'+esc(pick(['Benar! Pintar sekali!','Benar! Hebat!','Mantap, benar!','Benar! Bima senang sekali!']))+' +'+gain+' poin'+(st.streak>=3?' ('+st.streak+' beruntun!)':'')+'</b>'+esc(cur.q.e)+(star?'<br>Kamu dapat bintang baru!':'');
+    mood('happy'); playHappy(); celebrate(chosen[0].el,true);
+    bubble.textContent=star?'Bintang baru! Hore!':pick(narrow.matches?['Benar! Hore!','Hebat sekali!','Mantap!']:['Benar! Bima bangga padamu!','Hebat! Terus begitu!','Mantap! Satu buku lagi untuk Bima!']);
+  } else {
+    st.streak=0; run.wrong.push({q:cur.q,ans:ansText}); delete st.mastered[qid(cur.q)];
+    chosen.forEach(function(c){ c.el.classList.remove('sel'); if(!c.ok) c.el.classList.add('no'); });
+    goods.forEach(function(g){g.el.classList.remove('sel');g.el.classList.add('ok');});
+    $('fb').className='fb no';
+    $('fb').innerHTML='<b>Belum tepat. Jawabannya: '+esc(ansText)+'</b>'+esc(cur.q.e);
+    mood('sad'); playSad(); celebrate(chosen[0].el,false);
+    bubble.textContent=pick(narrow.matches?['Tidak apa-apa!','Coba lagi nanti, ya!','Tetap semangat!']:['Tidak apa-apa, kita belajar lagi!','Bima sedih, tapi kita lanjut!','Hampir! Baca penjelasannya, ya.']);
+  }
+  if(cur.hint>0) run.hinted.push(cur.q);
+  cur.opts.forEach(function(x){x.el.setAttribute('aria-disabled','true');});
+  $('checkBtn').hidden=true;
+  updateHintBtn();
+  var last=run.i===run.list.length-1;
+  $('nextBtn').textContent=last?'Lihat hasil':'Lanjut';
+  $('nextBtn').hidden=false;
+  showStats(); save();
+  setTimeout(function(){ var nb=$('nextBtn'); if(nb.getBoundingClientRect().bottom>window.innerHeight-90) nb.scrollIntoView({behavior:still?'auto':'smooth',block:'center'}); },350);
+}
+function next(){
+  if(!cur||!cur.done) return;
+  if(run.i<run.list.length-1){ run.i++; showQ(); var c=$('card').getBoundingClientRect(); if(c.top<0) $('card').scrollIntoView({behavior:still?'auto':'smooth',block:'start'}); }
+  else finish();
+}
+function finish(){
+  show('vDone'); freeze();
+  var n=run.list.length, r=run.right;
+  $('dTitle').textContent=r===n?'Sempurna! Benar semua!':r>=n*0.7?'Hebat! Selesai!':'Selesai! Ayo belajar lagi.';
+  $('dScore').textContent=r+'/'+n+' benar';
+  $('dPoints').textContent='+'+run.earned+' poin';
+  $('dWrong').innerHTML=run.wrong.length?'<h3>Soal yang masih salah ('+run.wrong.length+')</h3><ul class="list">'+run.wrong.map(function(w){return '<li>'+esc(clean(w.q.q))+'<br><span style="color:var(--ok)">Jawaban: '+esc(w.ans)+'</span></li>';}).join('')+'</ul>':'';
+  $('dHint').innerHTML=run.hinted.length?'<h3>Soal yang memakai petunjuk ('+run.hinted.length+')</h3><ul class="list">'+run.hinted.map(function(q){return '<li>'+esc(clean(q.q))+'</li>';}).join('')+'</ul>':'';
+  var looks=Object.keys(run.look);
+  $('dLook').innerHTML=looks.length?'<h3>Istilah yang dilihat ('+looks.length+')</h3><ul class="list">'+looks.map(function(k){var e=KIDX[k];return '<li>'+esc(e.w)+' <span>= '+esc(e.m)+'</span></li>';}).join('')+'</ul>':'';
+  stage.setAttribute('data-mood',r>=n*0.7?'happy':'idle');
+  if(r>=n*0.7){ playHappy(); confettiAt(stage.getBoundingClientRect().width/2,140,false,28); }
+  bubble.textContent=r===n?'Sempurna! Bima bangga sekali!':'Terima kasih sudah belajar bersama Bima!';
+  $('card').scrollIntoView({behavior:still?'auto':'smooth',block:'start'});
+}
+
+/* ---------- word tips ---------- */
+function showTip(btn){
+  var k=btn.getAttribute('data-k'), e=KIDX[k]; if(!e) return;
+  var wasOn=btn.classList.contains('on');
+  document.querySelectorAll('.w.on').forEach(function(x){x.classList.remove('on');});
+  if(wasOn){ $('qTip').innerHTML=''; return; }
+  btn.classList.add('on');
+  if(run) run.look[k]=1;
+  $('qTip').innerHTML='<div class="tip"><span aria-hidden="true">&#128221;</span><div><b>'+esc(e.w)+'</b> = '+esc(e.m)+'</div><button type="button" class="x" aria-label="Tutup">×</button></div>';
+  playTip();
+}
+$('vQuiz').addEventListener('click',function(ev){
+  var w=ev.target.closest('.w'); if(w){ showTip(w); return; }
+  if(ev.target.closest('.tip .x')){ $('qTip').innerHTML=''; document.querySelectorAll('.w.on').forEach(function(x){x.classList.remove('on');}); }
+});
+
+/* ---------- catatan (notes drawer) ---------- */
+var kamus=$('kamus'), kback=$('kback'), kfab=$('kfab'), ksearch=$('ksearch'), lastFocus=null, ktab='r';
+function quizOpen(){ return cur && !cur.done && !$('vQuiz').hidden; }
+function hiddenSet(){
+  var s={}; if(!quizOpen()) return s;
+  var q=cur.q;
+  if(q.v) q.o.forEach(function(o){ o=clean(o).toLowerCase(); if(KIDX[o]) s[o]=1; });
+  return s;
+}
+var ORDER=['c','k','l','g','f','e','a','p'];
+function drawKamus(){
+  var curT=quizOpen()?cur.q.t:null, order=curT?[curT].concat(ORDER.filter(function(t){return t!==curT;})):ORDER, html='';
+  ksearch.hidden=(ktab!=='i');
+  if(ktab==='r'){
+    order.forEach(function(t){
+      html+='<p class="kgrp">'+esc(TOPICS[t])+(t===curT?' <span class="tag">topik soal ini</span>':'')+'</p>';
+      if(t===curT && cur.q.v) html+='<p class="khid">Ringkasan topik ini disembunyikan sampai soalnya dijawab. Coba ingat-ingat dulu, ya!</p>';
+      else html+='<ul class="note">'+NOTES[t].map(function(n){return '<li>'+n+'</li>';}).join('')+'</ul>';
+    });
+  } else {
+    var f=fold(ksearch.value.trim()), hid=hiddenSet(), nHid=Object.keys(hid).length;
+    order.forEach(function(t){
+      var rows=ISTILAH.filter(function(e){return e.t===t && !hid[e.w.toLowerCase()] && (!f||fold(e.w).indexOf(f)>-1||fold(e.m).indexOf(f)>-1);});
+      if(!rows.length) return;
+      rows.sort(function(a,b){return a.w.localeCompare(b.w,'id');});
+      html+='<p class="kgrp">'+esc(TOPICS[t])+(t===curT?' <span class="tag">topik soal ini</span>':'')+'</p>';
+      rows.forEach(function(e){ var k=e.w.toLowerCase(); html+='<button type="button" class="krow'+(run&&run.look[k]?' seen':'')+'" data-k="'+esc(k)+'"><b>'+esc(e.w==='adiksimba'?'ADIKSIMBA':e.w)+'</b><span>'+esc(e.m)+'</span></button>'; });
+    });
+    if(!html) html='<p class="muted" style="margin-top:14px">Istilah tidak ditemukan.</p>';
+    if(nHid) html+='<p class="khid">'+nHid+' istilah disembunyikan untuk soal ini karena menjadi jawaban.</p>';
+  }
+  $('kbody').innerHTML=html;
+}
+function openKamus(){
+  lastFocus=document.activeElement; drawKamus();
+  kamus.hidden=false; kback.hidden=false; kfab.setAttribute('aria-expanded','true');
+  document.body.style.overflow='hidden';
+  $('kclose').focus();
+}
+function closeKamus(){
+  kamus.hidden=true; kback.hidden=true; kfab.setAttribute('aria-expanded','false');
+  document.body.style.overflow='';
+  if(lastFocus&&lastFocus.focus) lastFocus.focus();
+}
+kfab.addEventListener('click',function(){ kamus.hidden?openKamus():closeKamus(); });
+$('kclose').addEventListener('click',closeKamus);
+kback.addEventListener('click',closeKamus);
+ksearch.addEventListener('input',drawKamus);
+$('ktabs').addEventListener('click',function(e){
+  var b=e.target.closest('button'); if(!b) return; ktab=b.getAttribute('data-v');
+  [].forEach.call($('ktabs').children,function(x){x.setAttribute('aria-pressed',x===b?'true':'false');});
+  drawKamus(); if(ktab==='i'&&!narrow.matches) ksearch.focus();
+});
+$('kbody').addEventListener('click',function(ev){
+  var r=ev.target.closest('.krow'); if(!r) return;
+  r.classList.toggle('seen');
+  if(run && !$('vQuiz').hidden){ var k=r.getAttribute('data-k'); if(r.classList.contains('seen')) run.look[k]=1; else delete run.look[k]; }
+});
+$('readKamus').addEventListener('click',openKamus);
+
+/* ---------- rhino wandering ---------- */
+var stage=$('stage'), walker=$('walker'), flip=$('flip'), bubble=$('bubble'), pos=0, wTimer=null;
+function wander(){
+  if(still || (cur&&cur.done) || stage.getAttribute('data-mood')!=='idle') return;
+  var max=Math.max(0,stage.clientWidth-walker.offsetWidth-10);
+  var target=Math.random()*max, dist=Math.abs(target-pos);
+  if(dist<40){ wTimer=setTimeout(wander,500); return; }
+  var dur=dist/60;
+  flip.style.transform=target<pos?'scaleX(-1)':'scaleX(1)';
+  walker.style.transition='transform '+dur.toFixed(2)+'s linear';
+  walker.style.transform='translateX('+target.toFixed(0)+'px)';
+  walker.classList.add('walking'); pos=target;
+  wTimer=setTimeout(function(){ walker.classList.remove('walking'); wTimer=setTimeout(wander,700+Math.random()*1800); },dur*1000);
+}
+function freeze(){
+  clearTimeout(wTimer);
+  var m=getComputedStyle(walker).transform;
+  if(m&&m!=='none'){try{pos=new DOMMatrixReadOnly(m).m41;}catch(e){}}
+  walker.style.transition='none'; walker.style.transform='translateX('+pos.toFixed(0)+'px)';
+  walker.classList.remove('walking');
+}
+function mood(m){ stage.setAttribute('data-mood','idle'); void stage.offsetWidth; stage.setAttribute('data-mood',m); }
+function stageVisible(){ var r=stage.getBoundingClientRect(); return r.top+r.height*0.4<window.innerHeight && r.bottom-r.height*0.4>0; }
+function confettiAt(x,y,fixed,count){
+  if(still) return;
+  var colors=['#ff5c8a','#0fb5a3','#ffc93c','#7b5cff','#ff9d2e'];
+  for(var i=0;i<count;i++){
+    var d=document.createElement('span'), ang=Math.random()*Math.PI*2, r=70+Math.random()*110;
+    d.className='bit'+(fixed?' fx':''); d.style.background=colors[i%colors.length];
+    d.style.left=x+'px'; d.style.top=y+'px'; if(i%3===0) d.style.borderRadius='50%';
+    d.style.setProperty('--dx',(Math.cos(ang)*r).toFixed(0)+'px');
+    d.style.setProperty('--dy',(Math.sin(ang)*r-50).toFixed(0)+'px');
+    d.style.setProperty('--r',(Math.random()*540-270).toFixed(0)+'deg');
+    (fixed?document.body:stage).appendChild(d);
+    (function(el){setTimeout(function(){el.remove();},1200);})(d);
+  }
+}
+function celebrate(el,good){
+  if(good && stageVisible()) confettiAt(stage.clientWidth/2,stage.clientHeight*0.5,false,16);
+  if(!stageVisible()){
+    var r=el.getBoundingClientRect(), p=document.createElement('div');
+    p.className='pop'+(good?'':' bad'); p.textContent=good?'Benar!':'Belum tepat';
+    p.style.left=Math.max(8,Math.min(r.left+20,window.innerWidth-160))+'px'; p.style.top=Math.max(8,r.top-18)+'px';
+    document.body.appendChild(p); setTimeout(function(){p.remove();},1400);
+    if(good) confettiAt(r.left+r.width/2,r.top+r.height/2,true,14);
+  }
+}
+
+/* ---------- sounds ---------- */
+var ac=null;
+function audio(){ if(!st.sound) return null; try{ if(!ac){var AC=window.AudioContext||window.webkitAudioContext; if(!AC) return null; ac=new AC();} if(ac.state==='suspended') ac.resume(); return ac; }catch(e){return null;} }
+function note(a,freq,start,dur,type,vol,slideTo){
+  var o=a.createOscillator(),g=a.createGain(),t=a.currentTime+start;
+  o.type=type; o.frequency.setValueAtTime(freq,t); if(slideTo) o.frequency.exponentialRampToValueAtTime(slideTo,t+dur);
+  g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.connect(g); g.connect(a.destination); o.start(t); o.stop(t+dur+0.05);
+}
+function playHappy(){ var a=audio(); if(!a) return; [[523.25,0],[659.25,0.1],[783.99,0.2],[1046.5,0.3],[783.99,0.42],[1046.5,0.52],[1318.5,0.64]].forEach(function(n,i){note(a,n[0],n[1],i===6?0.45:0.16,'triangle',0.22);}); note(a,261.63,0,0.3,'sine',0.12); note(a,392,0.3,0.6,'sine',0.12); }
+function playSad(){ var a=audio(); if(!a) return; [[440,0,0.5],[415.3,0.55,0.5],[349.23,1.1,0.5],[329.63,1.65,1.1,293.66]].forEach(function(n){ note(a,n[0],n[1],n[2],'sine',0.2,n[3]); note(a,n[0]/2,n[1],n[2],'triangle',0.08,n[3]?n[3]/2:0); }); }
+function playTip(){ var a=audio(); if(!a) return; note(a,880,0,0.08,'triangle',0.12); note(a,1175,0.07,0.12,'triangle',0.12); }
+
+/* ---------- buttons & keys ---------- */
+$('startBtn').addEventListener('click',beginRun);
+$('lens').addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b) return; st.len=+b.getAttribute('data-n'); save(); buildTopics(); });
+$('hintBtn').addEventListener('click',useHint);
+$('checkBtn').addEventListener('click',checkMulti);
+$('nextBtn').addEventListener('click',next);
+$('again').addEventListener('click',beginRun);
+$('other').addEventListener('click',function(){ show('vStart'); buildTopics(); stage.setAttribute('data-mood','idle'); bubble.textContent='Pilih topik yang lain, ya!'; clearTimeout(wTimer); wTimer=setTimeout(wander,500); });
+$('quit').addEventListener('click',function(){ run=null; cur=null; show('vStart'); buildTopics(); stage.setAttribute('data-mood','idle'); bubble.textContent='Pilih topik, lalu tekan Mulai!'; clearTimeout(wTimer); wTimer=setTimeout(wander,500); });
+var soundBtn=$('sound');
+function showSound(){ soundBtn.setAttribute('aria-pressed',st.sound?'true':'false'); soundBtn.textContent=st.sound?'Suara: nyala':'Suara: mati'; }
+soundBtn.addEventListener('click',function(){ st.sound=!st.sound; showSound(); save(); if(st.sound) playTip(); });
+var resetBtn=$('reset'), resetTimer=null;
+resetBtn.addEventListener('click',function(){
+  if(resetBtn.dataset.sure){ clearTimeout(resetTimer); delete resetBtn.dataset.sure; resetBtn.textContent='Reset semua'; st.points=0; st.streak=0; st.right=0; st.total=0; st.mastered={}; showStats(); save(); buildTopics(); }
+  else { resetBtn.dataset.sure='1'; resetBtn.textContent='Ketuk lagi untuk reset'; resetTimer=setTimeout(function(){ delete resetBtn.dataset.sure; resetBtn.textContent='Reset semua'; },3000); }
+});
+document.addEventListener('keydown',function(e){
+  if(e.ctrlKey||e.metaKey||e.altKey) return;
+  if(e.key==='Escape' && !kamus.hidden){ closeKamus(); return; }
+  if(!kamus.hidden || $('vQuiz').hidden) return;
+  if(e.target.tagName==='INPUT') return;
+  var i='abcde'.indexOf(e.key.toLowerCase()); if(i<0) i='12345'.indexOf(e.key);
+  if(i>-1 && cur && !cur.done && i<cur.opts.length){ answer(i); e.preventDefault(); }
+  else if(e.key==='Enter' && cur && !(e.target.closest&&e.target.closest('button:not(#nextBtn):not(#checkBtn)'))){
+    if(!cur.done && cur.multi){ checkMulti(); e.preventDefault(); }
+    else if(cur.done){ next(); e.preventDefault(); }
+  }
+});
+
+/* ---------- start ---------- */
+showSound(); showStats(); buildTopics(); show('vStart');
+bubble.textContent=say('Halo! Aku Bima si Badak. Pilih topik, lalu tekan Mulai!','Halo! Aku Bima. Pilih topik, ya!');
+wTimer=setTimeout(wander,800);
+window.__test={Q:Q,KIDX:KIDX,TEXTS:TEXTS,PICS:PICS,NOTES:NOTES};
+})();
+</script>
+</body>
+</html>
