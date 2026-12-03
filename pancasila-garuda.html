@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gagah si Garuda · Pendidikan Pancasila</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--sky:#fff5f5;--surface:#fff;--ink:#2b2157;--muted:#6b5f6a;--coral:#ff5c8a;--teal:#2f9e44;--teal-dark:#237032;--sun:#ffc93c;--grape:#c92a2a;
+--ok:#0b8f6a;--ok-soft:#d6f8ea;--bad:#d6336c;--bad-soft:#ffe3ec;--line:#ffc9c9;--btn:#fffafa;--btn-line:#ffc9c9;--vis:#fffdfd;
+--font-display:"Fredoka","Trebuchet MS",system-ui,sans-serif;--font-body:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif}
+.cbtn[aria-pressed="true"]{background:#fff0f0 !important}
+.line .tile{background:#fff0f0 !important}
+.stage{background:linear-gradient(#a5d8ff 0,#e7f5ff 60%,#8ce99a 60%,#51cf66 100%)}
+.stage[data-mood="sad"]{background:linear-gradient(#ced4da 0,#e9ecef 60%,#a9c9ae 60%,#8fb595 100%)}
+.stage .cloud{position:absolute;font-size:44px;z-index:1;opacity:.9}
+.stage .flag{position:absolute;left:8%;bottom:28%;width:6px;height:46%;background:#868e96;z-index:2;border-radius:3px}
+.stage .flag::before{content:"";position:absolute;left:6px;top:4px;width:64px;height:22px;background:#e03131}
+.stage .flag::after{content:"";position:absolute;left:6px;top:26px;width:64px;height:22px;background:#fff;box-shadow:0 0 0 1px #dee2e6}
+.whole{transform-origin:50% 100%;animation:bob 2.2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.wingL{transform-origin:96px 140px;animation:flapL 1.6s ease-in-out infinite}.wingR{transform-origin:184px 140px;animation:flapR 1.6s ease-in-out infinite}
+@keyframes flapL{50%{transform:rotate(8deg)}}@keyframes flapR{50%{transform:rotate(-8deg)}}
+.wingL,.wingR{transform-box:view-box}
+.stage[data-mood="happy"] .whole{animation:fly .7s cubic-bezier(.3,.7,.4,1) 3}
+.stage[data-mood="happy"] .wingL{animation:flapL .18s ease-in-out infinite}.stage[data-mood="happy"] .wingR{animation:flapR .18s ease-in-out infinite}
+@keyframes fly{0%,100%{transform:translateY(0)}50%{transform:translateY(-80px) rotate(-4deg)}}
+.stage[data-mood="sad"] .whole{animation:droop 2.4s ease-in-out infinite}
+@keyframes droop{0%,100%{transform:translateY(6px) rotate(3deg)}50%{transform:translateY(8px) rotate(4deg)}}
+.buddy{width:min(66%,260px)}
+@media (max-width:820px){ .stage{min-height:290px} .buddy{width:min(56%,220px)} }
+
+[hidden]{display:none !important}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--sky);color:var(--ink);font-family:var(--font-body);font-weight:500;font-size:17px;line-height:1.4;padding:16px}
+h1{font-family:var(--font-display);margin:0;line-height:1.1;font-size:32px;font-weight:700}
+h1 a{color:inherit;text-decoration:none}
+p{margin:0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:none}
+button:focus-visible,input:focus-visible{outline:4px solid var(--grape);outline-offset:2px}
+.page{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px}
+.home{font-size:15px;font-weight:800;color:var(--muted);text-decoration:none;display:block;margin-bottom:2px}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill{background:var(--surface);border-radius:999px;padding:6px 16px 6px 8px;display:flex;align-items:center;gap:8px;font-weight:800;font-variant-numeric:tabular-nums;border:3px solid var(--line)}
+.pill i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-family:var(--font-display);color:#fff;font-size:16px}
+.pill small{font-size:13px;color:var(--muted);font-weight:700;display:block;line-height:1}
+.pill b{font-family:var(--font-display);font-size:20px;line-height:1.1;display:block}
+.p-points i{background:var(--coral)} .p-streak i{background:var(--grape)} .p-right i{background:var(--teal)} .p-stars i{background:var(--sun);color:var(--ink)}
+.opts{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.seg{display:flex;flex-wrap:wrap;background:var(--surface);border-radius:14px;padding:4px;gap:4px;border:3px solid var(--line)}
+.seg button{background:transparent;border-radius:10px;padding:7px 12px;font-weight:800;line-height:1.15;text-align:center}
+.seg button small{display:block;font-size:12px;font-weight:700;opacity:.75}
+.seg button[aria-pressed="true"]{background:var(--grape);color:#fff}
+.seg button[disabled]{opacity:.4;cursor:not-allowed}
+.opts .lab{font-weight:800;color:var(--muted);font-size:15px}
+.opt{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sound,.reset{background:var(--surface);border:3px solid var(--line);border-radius:14px;padding:9px 14px;font-weight:800}
+.sound[aria-pressed="true"]{border-color:var(--teal);color:var(--ok)}
+.reset{border-radius:12px;padding:6px 12px;font-size:15px}
+.game{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:14px;align-items:start}
+
+/* ---------- stage ---------- */
+.stage{position:sticky;top:12px;border-radius:24px;overflow:hidden;min-height:380px;border:3px solid var(--line)}
+.bubble{position:absolute;z-index:4;left:16px;top:16px;max-width:70%;background:var(--surface);border-radius:18px 18px 18px 4px;padding:10px 14px;font-weight:800;border:3px solid var(--line)}
+.stage[data-mood="happy"] .bubble{border-color:var(--ok);color:var(--ok)}
+.stage[data-mood="sad"] .bubble{border-color:var(--bad);color:var(--bad)}
+.buddy{position:absolute;left:50%;bottom:22px;width:min(62%,250px);transform:translateX(-50%);z-index:3}
+.buddy svg{width:100%;height:auto;display:block;overflow:visible}
+.face{display:none}
+.stage[data-mood="idle"] .f-idle,.stage[data-mood="happy"] .f-happy,.stage[data-mood="sad"] .f-sad{display:block}
+.whole,.tear,.eye{transform-box:fill-box}
+.eye{fill:#1f2330} .shine{fill:#fff} .blush{fill:var(--coral);opacity:.5}
+.stroke{fill:none;stroke:#1f2330;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.smile{fill:#7a2038;stroke:#1f2330;stroke-width:3;stroke-linejoin:round}
+.tear{fill:#a5d8ff}
+.stage[data-mood="sad"] .tear{animation:tear 1.4s ease-in infinite}
+.stage[data-mood="idle"] .eye{animation:blink 4s infinite;transform-origin:center}
+@keyframes tear{0%{transform:translateY(0) scale(.4);opacity:0}20%{opacity:1;transform:translateY(2px) scale(1)}100%{transform:translateY(30px) scale(1);opacity:0}}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+.bit{position:absolute;z-index:5;left:50%;top:50%;width:14px;height:14px;border-radius:4px;animation:burst 1.1s ease-out forwards;pointer-events:none}
+@keyframes burst{0%{transform:translate(0,0) rotate(0) scale(.4);opacity:1}100%{transform:translate(var(--dx),var(--dy)) rotate(var(--r)) scale(1);opacity:0}}
+.meter{position:absolute;z-index:4;left:16px;right:16px;bottom:10px;height:10px;border-radius:99px;background:rgba(255,255,255,.55);overflow:hidden}
+.meter span{display:block;height:100%;background:var(--sun);border-radius:99px;transition:width .4s}
+
+/* ---------- card ---------- */
+.card{background:var(--surface);border-radius:24px;padding:18px;display:flex;flex-direction:column;gap:12px;border:3px solid var(--line);min-width:0}
+.qhead{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:800;color:var(--muted);font-size:15px}
+.bar{height:10px;border-radius:99px;background:#f1f3f5;overflow:hidden}
+.bar span{display:block;height:100%;background:var(--teal);border-radius:99px;transition:width .3s}
+.sec{font-size:13px;font-weight:800;color:var(--grape);text-transform:uppercase;letter-spacing:.04em}
+.story{background:#fffbea;border:3px solid #ffe08a;border-radius:16px;padding:10px 14px}
+.story summary{font-weight:800;cursor:pointer;color:#8a5a00}
+.story p{margin-top:8px;font-size:17px;line-height:1.55}
+.story p+p{margin-top:6px}
+.qtext{font-family:var(--font-display);font-weight:600;font-size:22px;line-height:1.3;text-wrap:pretty}
+.qtext u{text-decoration-thickness:3px;text-decoration-color:var(--coral)}
+.blank{display:inline-block;min-width:70px;border-bottom:3px solid var(--grape);margin:0 4px}
+.qvis{display:flex;justify-content:center;overflow-x:auto;background:var(--vis);border:2px dashed var(--line);border-radius:16px;padding:10px}
+.qvis:empty{display:none}
+.qvis svg{max-width:100%;height:auto}
+.scene{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.scene div{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:78px}
+.scene span{font-size:46px;line-height:1.1}
+.scene b{font-size:14px;font-weight:800;text-align:center}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:8px}
+.choices.two{grid-template-columns:1fr 1fr}
+.cbtn{background:var(--btn);border:3px solid var(--btn-line);border-radius:16px;padding:11px 12px;font-weight:800;font-size:18px;line-height:1.25;min-height:54px;display:flex;gap:10px;align-items:center;text-align:left}
+.cbtn b{font-family:var(--font-display);color:var(--grape);flex:none}
+.cbtn:hover:not([disabled]){filter:brightness(.97)}
+.cbtn[aria-pressed="true"]{border-color:var(--grape);background:#f0ebff;color:var(--grape)}
+.cbtn.good{border-color:var(--ok);background:var(--ok-soft);color:var(--ok)}
+.cbtn.badc{border-color:var(--bad);background:var(--bad-soft);color:var(--bad);text-decoration:line-through;cursor:not-allowed}
+.cbtn .ck{flex:none;width:24px;height:24px;border-radius:7px;border:3px solid #adb5bd;background:#fff;display:grid;place-items:center;font-style:normal}
+.cbtn[aria-pressed="true"] .ck{background:var(--grape);border-color:var(--grape)}
+.cbtn[aria-pressed="true"] .ck::after{content:"✓";color:#fff;font-weight:900;font-size:15px}
+.choices.two .cbtn{justify-content:center;font-family:var(--font-display);font-size:21px;text-align:center}
+.mhint{font-size:14px;color:var(--muted);font-weight:700;text-align:center}
+.typebox{width:100%;font-size:22px;font-weight:800;padding:12px 14px;border-radius:14px;border:3px solid var(--btn-line);background:var(--btn)}
+.typebox.good{border-color:var(--ok);background:var(--ok-soft)}
+.typebox.badc{border-color:var(--bad);background:var(--bad-soft)}
+.line{min-height:60px;border:3px dashed var(--btn-line);border-radius:14px;padding:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:#fff}
+.line:empty::before{content:attr(data-ph);color:var(--muted);font-weight:700;font-size:15px;padding-left:6px}
+.line.good{border-style:solid;border-color:var(--ok);background:var(--ok-soft)}
+.line.badc{border-style:solid;border-color:var(--bad);background:var(--bad-soft)}
+.tiles{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px}
+.tile{background:var(--btn);border:3px solid var(--btn-line);border-radius:12px;padding:6px 12px;font-weight:800;font-size:19px;box-shadow:0 3px 0 var(--btn-line)}
+.tile[disabled]{opacity:.25;box-shadow:none;cursor:default}
+.line .tile{background:#f0ebff;border-color:var(--grape);box-shadow:0 3px 0 var(--grape)}
+.feedback{min-height:48px;text-align:center;font-weight:800;border-radius:14px;padding:8px 12px;display:grid;place-items:center;text-wrap:pretty}
+.feedback:empty{min-height:0;padding:0}
+.feedback small{display:block;font-weight:700;color:var(--ink);margin-top:4px;font-size:15px}
+.card[data-state="right"] .feedback{color:var(--ok);background:var(--ok-soft)}
+.card[data-state="wrong"] .feedback,.card[data-state="out"] .feedback{color:var(--bad);background:var(--bad-soft)}
+.card[data-state="nudge"] .feedback{color:#8a5a00;background:#fff3cc}
+.tries{display:flex;gap:6px;justify-content:center;font-size:20px}
+.go{background:var(--teal);color:#fff;border-radius:16px;padding:12px 0;font-family:var(--font-display);font-weight:600;font-size:22px;border-bottom:4px solid var(--teal-dark);width:100%}
+.go.next{background:var(--coral);border-bottom-color:#d93e6c}
+.go:active{transform:translateY(2px);border-bottom-width:2px}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;color:var(--muted);font-size:15px}
+.summary{text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center;padding:12px 0}
+.summary .big{font-family:var(--font-display);font-size:30px;font-weight:700}
+.summary .stars{font-size:52px;color:#f5b400;letter-spacing:6px}
+.summary .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.summary .row button{background:var(--teal);color:#fff;border-radius:14px;padding:12px 18px;font-family:var(--font-display);font-size:19px;font-weight:600}
+.summary .row button+button{background:var(--grape)}
+.summary ul{text-align:left;margin:0;padding:10px 14px 10px 32px;background:var(--bad-soft);border-radius:14px;font-size:15px;font-weight:700;max-width:100%}
+.summary li+li{margin-top:4px}
+
+/* ---------- vocabulary drawer ---------- */
+.kfab{position:fixed;z-index:40;right:16px;bottom:16px;background:var(--grape);color:#fff;border-radius:999px;padding:12px 20px;font-family:var(--font-display);font-size:19px;font-weight:600;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.kback{position:fixed;inset:0;z-index:45;background:rgba(20,20,40,.3)}
+.kamus{position:fixed;z-index:50;top:0;right:0;bottom:0;width:min(420px,92vw);background:var(--surface);display:flex;flex-direction:column;border-left:3px solid var(--line);box-shadow:-10px 0 30px rgba(0,0,0,.2)}
+.khead{padding:14px 16px 10px;display:flex;flex-direction:column;gap:8px;border-bottom:3px solid var(--line)}
+.khead .r{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.khead h2{font-family:var(--font-display);margin:0;font-size:24px}
+.kclose{background:var(--bad-soft);color:var(--bad);border-radius:12px;padding:6px 12px;font-weight:800}
+.ksearch{width:100%;padding:9px 12px;border-radius:12px;border:3px solid var(--line);font-weight:700}
+.kchips{display:flex;flex-wrap:wrap;gap:6px}
+.kchips button{background:#f1f3f5;border-radius:999px;padding:4px 12px;font-weight:800;font-size:14px}
+.kchips button[aria-pressed="true"]{background:var(--grape);color:#fff}
+.kbody{overflow-y:auto;padding:8px 16px 24px;flex:1}
+.kbody h3{font-family:var(--font-display);font-size:17px;margin:14px 0 6px;color:var(--grape)}
+.kbody dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 12px}
+.kbody dt{font-weight:800}
+.kbody dd{margin:0;color:var(--muted);font-weight:700}
+.kbody .none{color:var(--muted);font-weight:700;margin-top:12px}
+.knote{font-size:13px;color:var(--muted);font-weight:700}
+
+@media (max-width:820px){
+  body{padding:12px 12px 80px}
+  h1{font-size:26px}
+  .game{grid-template-columns:minmax(0,1fr)}
+  .stage{position:relative;top:0;min-height:220px}
+  .buddy{width:min(40%,170px);bottom:18px}
+  .bubble{font-size:14px;max-width:56%;padding:8px 11px}
+  .stage .buddy{left:auto;right:5%;transform:none}
+  .qtext{font-size:20px}
+  .kamus{top:auto;left:0;width:auto;max-height:80vh;border-left:none;border-top:3px solid var(--line);border-radius:22px 22px 0 0}
+}
+@media (prefers-reduced-motion: reduce){
+  *{animation:none !important}
+  .bit{display:none}
+}
+
+/* ---------- Arabic text & mind map ---------- */
+.arab{font-family:"Amiri","Scheherazade New","Traditional Arabic",serif;direction:rtl;font-size:28px;line-height:1.9;text-align:center;display:block;color:#1b4332}
+.mapbtn{background:var(--surface);border:3px solid var(--grape);color:var(--grape);border-radius:14px;padding:9px 14px;font-weight:800}
+.mmap{position:fixed;z-index:50;inset:3vh 3vw;background:var(--surface);border-radius:24px;display:flex;flex-direction:column;border:3px solid var(--line);box-shadow:0 10px 40px rgba(0,0,0,.3)}
+.mmap .khead{border-radius:24px 24px 0 0}
+.mmbody{overflow-y:auto;padding:14px 16px 28px;flex:1}
+.mm-root{margin:0 auto 14px;max-width:420px;text-align:center;background:var(--grape);color:#fff;font-family:var(--font-display);font-size:24px;font-weight:700;border-radius:20px;padding:12px 18px;box-shadow:0 5px 0 rgba(0,0,0,.18)}
+.mm-grid{display:grid;align-items:start;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:12px}
+.mm-br{border:3px solid var(--c);border-radius:18px;background:#fff;overflow:hidden}
+.mm-br summary{background:var(--c);color:#fff;font-family:var(--font-display);font-weight:600;font-size:19px;padding:8px 14px;cursor:pointer}
+.mm-br ul{margin:0;padding:8px 12px 10px 30px}
+.mm-br li{margin:4px 0;font-weight:700;font-size:16px}
+.mm-br li::marker{color:var(--c)}
+.mm-subt{font-weight:800;color:var(--c)}
+.mm-sub ul{padding:2px 0 2px 22px}
+.mm-sub li{font-weight:600;font-size:15px}
+@media (max-width:820px){ .mmap{inset:2vh 2vw} .arab{font-size:24px} }
+
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="top">
+    <div><a class="home" href="index.html">← Semua permainan</a><h1>🦅 Gagah si Garuda · Pancasila</h1></div>
+    <div class="pills" aria-label="Score">
+      <div class="pill p-points"><i aria-hidden="true">P</i><span><small>Poin</small><b id="sPoints">0</b></span></div>
+      <div class="pill p-streak"><i aria-hidden="true">S</i><span><small>Beruntun</small><b id="sStreak">0</b></span></div>
+      <div class="pill p-right"><i aria-hidden="true">&#10003;</i><span><small>Benar</small><b id="sRight">0</b></span></div>
+      <div class="pill p-stars"><i aria-hidden="true">&#9733;</i><span><small>Bintang</small><b id="sStars">0</b></span></div>
+    </div>
+  </header>
+
+  <div class="opts">
+    <div class="opt"><span class="lab" id="labCh">Bab</span>
+      <div class="seg" id="segCh" role="group" aria-labelledby="labCh"></div></div>
+    <div class="opt"><span class="lab" id="labMode">Mode</span>
+      <div class="seg" id="segMode" role="group" aria-labelledby="labMode">
+        <button type="button" data-v="test">Ujian (urut)</button>
+        <button type="button" data-v="rand">Latihan acak</button>
+        <button type="button" data-v="mist" id="mistBtn">Soal salahku</button>
+      </div></div>
+    <button type="button" class="mapbtn" id="mapBtn">🧠 Peta konsep</button>
+    <button type="button" class="sound" id="sound" aria-pressed="true">Sound</button>
+  </div>
+
+  <main class="game">
+    <section class="stage" id="stage" data-mood="idle" aria-label="Gagah si Garuda kecil">
+      <span class="cloud" style="right:8%;top:14%" aria-hidden="true">☁️</span><span class="cloud" style="left:40%;top:6%;font-size:32px" aria-hidden="true">☁️</span>
+      <span class="flag" aria-hidden="true"></span>
+      <div class="buddy"><svg viewBox="0 0 280 250" role="img" aria-labelledby="buddyT"><title id="buddyT">Gagah si Garuda kecil</title>
+<g class="whole">
+ <g class="wingL"><path d="M96 128 Q40 96 10 120 Q30 128 22 140 Q44 140 40 152 Q62 150 62 162 Q86 156 100 150 Z" fill="#c8860a"/><path d="M96 132 Q56 118 32 128 M96 140 Q66 136 46 146" stroke="#8a5a00" stroke-width="3" fill="none"/></g>
+ <g class="wingR"><path d="M184 128 Q240 96 270 120 Q250 128 258 140 Q236 140 240 152 Q218 150 218 162 Q194 156 180 150 Z" fill="#c8860a"/><path d="M184 132 Q224 118 248 128 M184 140 Q214 136 234 146" stroke="#8a5a00" stroke-width="3" fill="none"/></g>
+ <path d="M118 196 L104 232 L122 220 L140 236 L158 220 L176 232 L162 196 Z" fill="#c8860a"/>
+ <ellipse cx="140" cy="150" rx="50" ry="56" fill="#f2a900"/>
+ <ellipse cx="140" cy="166" rx="30" ry="36" fill="#ffe08a"/>
+ <path d="M112 236 v-12 M120 236 v-14 M160 236 v-14 M168 236 v-12" stroke="#e8590c" stroke-width="5" stroke-linecap="round"/>
+ <circle cx="140" cy="84" r="46" fill="#f2a900"/>
+ <path d="M116 44 Q122 14 136 40 Q142 8 152 40 Q166 16 166 46 Z" fill="#c8860a"/>
+ <path d="M104 116 Q140 136 176 116 L176 128 Q140 146 104 128 Z" fill="#e03131"/>
+ <path d="M104 128 Q140 146 176 128 L176 138 Q140 156 104 138 Z" fill="#fff"/>
+ <path d="M150 132 l16 28 l-14 -4 l-6 12 z" fill="#e03131"/>
+ <path d="M126 94 Q140 88 154 94 Q148 112 140 114 Q132 112 126 94 Z" fill="#ff922b"/>
+ <path d="M126 94 Q140 100 154 94" stroke="#c2410c" stroke-width="2" fill="none"/>
+ <g class="face f-idle"><circle class="eye" cx="122" cy="78" r="7"/><circle class="eye" cx="158" cy="78" r="7"/><circle class="shine" cx="124" cy="75" r="2.4"/><circle class="shine" cx="160" cy="75" r="2.4"/><circle class="blush" cx="110" cy="96" r="7"/><circle class="blush" cx="170" cy="96" r="7"/></g>
+ <g class="face f-happy"><path class="stroke" d="M114 80 q8 -10 16 0 M150 80 q8 -10 16 0"/><circle class="blush" cx="110" cy="96" r="8"/><circle class="blush" cx="170" cy="96" r="8"/></g>
+ <g class="face f-sad"><path class="stroke" d="M112 66 l14 6 M168 66 l-14 6"/><circle class="eye" cx="122" cy="80" r="6"/><circle class="eye" cx="158" cy="80" r="6"/><path class="tear" d="M120 88 q-6 10 0 14 q6 -4 0 -14z"/></g>
+</g></svg>
+</div>
+      <p class="bubble" id="bubble"></p>
+      <div class="meter" title="Soal yang sudah benar"><span id="meter" style="width:0%"></span></div>
+    </section>
+
+    <section class="card" id="card" data-state="ask" aria-label="Question">
+      <div class="qhead"><span id="qLabel"></span><span id="qCount"></span></div>
+      <div class="bar"><span id="barFill" style="width:0%"></span></div>
+      <div class="sec" id="qsec"></div>
+      <div id="storyBox"></div>
+      <div class="qtext" id="qtext" aria-live="polite"></div>
+      <div class="qvis" id="qvis"></div>
+      <div id="answerArea"></div>
+      <div class="tries" id="tries" aria-hidden="true"></div>
+      <p class="feedback" id="feedback" aria-live="assertive"></p>
+      <button type="button" class="go" id="go">Check</button>
+      <div class="foot">
+        <span>2 kesempatan per soal: benar di percobaan pertama 10 poin, kedua 5 poin. Setelah 2 kali salah, Gagah menunjukkan jawabannya.</span>
+        <button type="button" class="reset" id="reset">Ulang skor</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<button type="button" class="kfab" id="kfab" aria-expanded="false" aria-controls="kamus"><span aria-hidden="true">&#128214;</span> Kamus</button>
+<div class="kback" id="kback" hidden></div>
+<aside class="kamus" id="kamus" hidden role="dialog" aria-modal="true" aria-labelledby="kTitle">
+  <div class="khead">
+    <div class="r"><h2 id="kTitle">📖 Kamus kata sulit</h2><button type="button" class="kclose" id="kclose">Tutup ✕</button></div>
+    <input class="ksearch" id="ksearch" type="search" placeholder="Cari kata…" aria-label="Cari kata…">
+    <div class="kchips" id="kchips"></div>
+    <p class="knote">Hanya arti kata sulit — jawabannya tetap kamu cari sendiri, ya!</p>
+  </div>
+  <div class="kbody" id="kbody"></div>
+</aside>
+
+<div class="kback" id="mmback" hidden></div>
+<aside class="mmap" id="mmap" hidden role="dialog" aria-modal="true" aria-labelledby="mmTitle">
+  <div class="khead">
+    <div class="r"><h2 id="mmTitle">🧠 Peta Konsep</h2><button type="button" class="kclose" id="mmclose">Tutup ✕</button></div>
+    <div class="kchips" id="mmchips"></div>
+  </div>
+  <div class="mmbody" id="mmbody"></div>
+</aside>
+<script>
+(function(){
+var $=function(id){return document.getElementById(id);};
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function pick(a){ return a[Math.floor(Math.random()*a.length)]; }
+function shuffle(a){ a=a.slice(); for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)), t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+function svg(w,h,inner,label){ return '<svg viewBox="0 0 '+w+' '+h+'" width="'+w+'" role="img" aria-label="'+esc(label)+'">'+inner+'</svg>'; }
+var T=function(x,y,s,o){ o=o||{}; return '<text x="'+x+'" y="'+y+'" text-anchor="'+(o.a||'middle')+'" font-family="Nunito,sans-serif" font-weight="'+(o.w||800)+'" font-size="'+(o.s||14)+'" fill="'+(o.c||'#2b2157')+'">'+s+'</text>'; };
+function scene(items){ return '<div class="scene">'+items.map(function(it){ return '<div><span>'+it[0]+'</span>'+(it[1]?'<b>'+esc(it[1])+'</b>':'')+'</div>'; }).join('')+'</div>'; }
+var B='<span class="blank"></span>';
+var STORIES={
+  ahmad:{title:'Bacalah: Ahmad dan Reza',text:['Ahmad mengetahui bahwa Reza sedang sedih karena rumahnya kebakaran. Ahmad mencoba memahami perasaan Reza dan memberikan dukungan. Ahmad juga meminta izin kepada orang tuanya untuk memberikan sebagian pakaiannya kepada Reza. Kini Reza mulai bisa tersenyum.']},
+  nizar:{title:'Bacalah: Kartu Nizar',text:['Nizar berusia 10 tahun. Sejak kecil orang tuanya sudah membuatkannya KIA. Di dalam KIA terdapat informasi mengenai dirinya. Ketika Nizar sudah berusia 17 tahun, ia akan memiliki KTP sebagai identitas penduduk.']}
+};
+
+var BANK={
+/* =================== BAB 1: WARNA-WARNI LINGKUNGAN SEKITAR =================== */
+'1':[
+ {s:'Identitas',q:'Ciri khas yang membedakan seseorang dari orang lain disebut …',o:['identitas','budaya','masyarakat','lingkungan'],a:0},
+ {s:'Identitas',r:'nizar',q:'Kepanjangan dari KIA yang dimiliki Nizar adalah …',o:['Kartu Identitas Anak','Kartu Informasi Anak','Kartu Identitas Anggota','Kartu Informasi Anggota'],a:0},
+ {s:'Identitas',r:'nizar',q:'Kartu identitas yang dimiliki seseorang setelah berusia 17 tahun adalah …',o:['KTP (Kartu Tanda Penduduk)','KIA','kartu pelajar','rapor'],a:0},
+ {s:'Identitas',k:'multi',q:'Pilih SEMUA yang termasuk identitas individu (diri sendiri).',o:['nama lengkap','tanggal lahir','KIA','ciri fisik, misalnya rambut keriting','rumah adat Joglo'],a:[0,1,2,3],x:'Rumah adat adalah identitas <b>masyarakat</b> (suku/daerah).'},
+ {s:'Identitas masyarakat',q:'Kumpulan individu yang hidup bersama mendiami wilayah tertentu disebut …',o:['masyarakat','identitas','keluarga','individu'],a:0},
+ {s:'Suku bangsa',q:'Salah satu suku yang berada di wilayah Pulau Sumatra adalah suku …',o:['Minangkabau','Jawa','Sunda','Betawi'],a:0},
+ {s:'Suku bangsa',q:'Suku yang berasal dari provinsi Jawa Barat adalah suku …',o:['Sunda','Bugis','Asmat','Sasak'],a:0},
+ {s:'Suku bangsa',q:'Suku Minangkabau berasal dari provinsi …',o:['Sumatra Barat','Sulawesi Utara','Nusa Tenggara Barat','Jawa Tengah'],a:0},
+ {s:'Suku bangsa',q:'Makanan khas suku Minang yang terkenal hingga ke seluruh dunia adalah …',o:['rendang','gudeg','papeda','pempek'],a:0},
+ {s:'Suku bangsa',q:'Pakaian adat Minang yang dipakai wanita yang sudah menikah adalah pakaian …',o:['bundo kanduang','kebaya','ulos','baru ladari'],a:0},
+ {s:'Suku bangsa',q:'Suku Sasak berasal dari Lombok, provinsi …',o:['Nusa Tenggara Barat (NTB)','Bali','Sumatra Utara','Papua'],a:0},
+ {s:'Suku bangsa',q:'Pakaian adat suku Sasak untuk wanita disebut lambung, sedangkan untuk pria disebut …',o:['pegon','karai','baru oholu','baju safari'],a:0},
+ {s:'Suku bangsa',q:'Mayoritas suku Bali memeluk agama …',o:['Hindu','Islam','Buddha','Kristen'],a:0},
+ {s:'Suku bangsa',q:'Kain panjang yang diikat di pinggang pada pakaian adat Bali disebut senteng atau …',o:['selendang','sarung','ulos','kebaya'],a:0},
+ {s:'Suku bangsa',q:'Suku Nias menamakan diri mereka …',o:['Ono Niha','Bundo Kanduang','Urang Awak','Wong Jowo'],a:0},
+ {s:'Suku bangsa',q:'Seni budaya suku Nias yang terkenal adalah lompat batu atau …',o:['fahombo','kecak','saman','karapan sapi'],a:0},
+ {s:'Suku bangsa',q:'Suku Minahasa berasal dari Sulawesi Utara dan menggunakan bahasa …',o:['Manado','Sasak','Sunda','Minangkabau'],a:0},
+ {s:'Suku bangsa',q:'Pakaian adat Minahasa untuk laki-laki disebut karai, dan untuk perempuan disebut …',o:['wuyang','pegon','lambung','baru ladari'],a:0},
+ {s:'Pakaian adat',k:'multi',q:'Pilih SEMUA pakaian adat Indonesia yang sudah mendunia.',o:['kebaya','batik','payas agung','ulos','jas','kimono'],a:[0,1,2,3]},
+ {s:'Pakaian adat',q:'Cara melestarikan pakaian adat adalah …',o:['memakainya saat karnaval, upacara adat, atau perayaan budaya','menyimpannya di gudang selamanya','menjualnya ke luar negeri','tidak pernah memakainya'],a:0},
+ {s:'Rumah adat',q:'Rumah adat Jawa Tengah yang memiliki 4 tiang utama bernama saka guru adalah rumah …',o:['joglo','tongkonan','gadang','krong bade'],a:0},
+ {s:'Rumah adat',q:'Rumah Gadang berasal dari provinsi …',o:['Sumatra Barat','Aceh','Sulawesi Selatan','Jawa Tengah'],a:0},
+ {s:'Rumah adat',q:'Rumah adat Tongkonan berasal dari provinsi …',o:['Sulawesi Selatan','Sumatra Barat','Aceh','Bali'],a:0},
+ {s:'Rumah adat',q:'Rumah adat Aceh yang semakin banyak ukirannya menunjukkan tingkat ekonomi pemiliknya makin tinggi adalah rumah …',o:['krong bade','joglo','gadang','tongkonan'],a:0},
+ {s:'Rumah adat',q:'Rumah Gadang berbentuk panggung dan tahan gempa. Bentuk panggung bertujuan untuk …',o:['menghindari serangan hewan buas dan banjir','agar terlihat tinggi','supaya dingin','agar mudah dipindah'],a:0},
+ {s:'Kebudayaan',q:'Tari Saman berasal dari …',o:['Aceh','Bali','Riau','Jawa Tengah'],a:0},
+ {s:'Kebudayaan',q:'Tari Kecak berasal dari …',o:['Bali','Aceh','Jambi','Sumatra Utara'],a:0},
+ {s:'Kebudayaan',q:'Tari Tor-Tor berasal dari …',o:['Sumatra Utara','Riau','Jawa Tengah','Bali'],a:0},
+ {s:'Kebudayaan',q:'Batik mega mendung berasal dari …',o:['Cirebon','Solo','Papua','Maluku Utara'],a:0},
+ {s:'Kebudayaan',q:'Warisan takbenda dari Jawa Barat berupa alat musik yang diakui UNESCO sejak tahun 2009 adalah …',o:['angklung','gamelan','sasando','kolintang'],a:0},
+ {s:'Kebudayaan',k:'multi',q:'Pilih SEMUA candi yang ada di Indonesia.',o:['Borobudur','Prambanan','Singosari','Dieng','Taj Mahal'],a:[0,1,2,3]},
+ {s:'Agama',q:'Ada berapa agama yang diakui di Indonesia?',o:['6','5','4','7'],a:0,x:'Hindu, Buddha, Islam, Katolik, Kristen, dan Konghucu.'},
+ {s:'Agama',q:'Agama dan rumah ibadah yang sesuai adalah …',o:['Hindu – Pura','Buddha – Kelenteng','Katolik – Masjid','Islam – Wihara'],a:0},
+ {s:'Agama',q:'Rumah ibadah umat Buddha adalah …',o:['wihara','pura','gereja','masjid'],a:0},
+ {s:'Agama',q:'Rumah ibadah umat Konghucu adalah …',o:['kelenteng','wihara','pura','gereja'],a:0},
+ {s:'Agama',q:'Hari raya umat Hindu adalah …',o:['Nyepi','Natal','Waisak','Imlek'],a:0},
+ {s:'Agama',q:'Hari raya umat Buddha adalah …',o:['Waisak','Nyepi','Natal','Idul Fitri'],a:0},
+ {s:'Agama',q:'Hari raya umat Katolik dan Kristen adalah …',o:['Natal','Nyepi','Waisak','Idul Adha'],a:0},
+ {s:'Agama',q:'Kitab suci umat Hindu adalah …',o:['Weda','Tripitaka','Alkitab','Al-Qur’an'],a:0},
+ {s:'Agama',q:'Kitab suci umat Buddha adalah …',o:['Tripitaka','Weda','Alkitab','Al-Qur’an'],a:0},
+ {s:'Agama',q:'Kebebasan memeluk agama dijamin dalam ayat (1) dan (2) pasal … UUD 1945.',o:['29','19','39','49'],a:0},
+ {s:'Menghargai identitas',q:'Perhatikan pernyataan berikut!<br>1) Berteman dengan membedakan suku.<br>2) Menghargai teman yang berbeda agama.<br>3) Berteman hanya dengan yang satu daerah.<br>4) Memberikan kesempatan kepada teman yang ingin beribadah.<br>Sikap toleransi ditunjukkan dengan nomor …',o:['2) dan 4)','1) dan 2)','1) dan 3)','3) dan 4)'],a:0},
+ {s:'Menghargai identitas',k:'multi',q:'Pilih SEMUA sikap yang baik untuk menjaga keberagaman.',o:['menghargai budaya teman','menghormati bahasa daerah lain','bekerja sama dengan semua teman','mengejek kebiasaan yang berbeda'],a:[0,1,2]},
+ {s:'Menghargai identitas',r:'ahmad',q:'Sikap Ahmad merupakan contoh sikap …',o:['empati','simpati','toleransi','individualis'],a:0,x:'Ahmad memahami perasaan Reza <b>dan</b> ikut membantu: itu empati.'},
+ {s:'Menghargai identitas',q:'Saat piket kelas, sebagian siswa ingin pulang karena lelah, padahal kelas masih kotor. Sikap yang tepat adalah …',o:['tetap melaksanakan piket kelas bersama','meninggalkan teman yang sedang bekerja','membiarkan ketua kelas yang menyelesaikan','hanya membersihkan tempat sendiri'],a:0},
+ {s:'Menghargai identitas',k:'multi',q:'Pilih SEMUA cara menghargai identitas masyarakat (menurut rangkuman buku).',o:['toleransi','berteman tanpa membedakan','mengutamakan kepentingan umum','tolong-menolong','mengembangkan sikap simpati dan empati','mementingkan diri sendiri'],a:[0,1,2,3,4]},
+ {s:'Menghargai identitas',q:'Teman sekelasmu beragama lain dan sedang beribadah. Sikapmu …',o:['tidak mengganggu dan menunggu dengan tenang','mengajaknya bermain','berisik di dekatnya','mengejeknya'],a:0},
+ {s:'Desa & kelurahan',q:'Desa dipimpin oleh seorang …',o:['kepala desa','lurah','camat','bupati'],a:0},
+ {s:'Desa & kelurahan',q:'Kelurahan dipimpin oleh seorang …',o:['lurah','kepala desa','gubernur','wali kota'],a:0},
+ {s:'Desa & kelurahan',q:'Dalam sistem pemerintahan, kabupaten dipimpin oleh seorang …',o:['bupati','camat','lurah','gubernur'],a:0},
+ {s:'Desa & kelurahan',q:'Kecamatan dipimpin oleh seorang …',o:['camat','lurah','bupati','kepala desa'],a:0},
+ {s:'Desa & kelurahan',q:'Kepala desa dipilih oleh …',o:['warga desa secara langsung','presiden','bupati saja','ketua RT'],a:0,x:'Lurah tidak dipilih warga, tetapi diangkat oleh bupati/wali kota.'},
+ {s:'Desa & kelurahan',k:'multi',q:'Pilih SEMUA wewenang kepala desa.',o:['memimpin penyelenggaraan pemerintahan desa','mengangkat dan memberhentikan perangkat desa','menetapkan peraturan desa','membina kehidupan masyarakat desa','membangun rumah pribadinya'],a:[0,1,2,3]},
+ {s:'Desa & kelurahan',k:'multi',q:'Pilih SEMUA yang termasuk perangkat desa.',o:['sekretaris desa','kepala urusan','kepala dusun','presiden','gubernur'],a:[0,1,2]},
+ {s:'Lembaga kemasyarakatan',q:'Lembaga kemasyarakatan yang beranggotakan kaum muda disebut …',o:['Karang Taruna','PKK','RT','Posyandu'],a:0},
+ {s:'Lembaga kemasyarakatan',q:'Lembaga kemasyarakatan yang memberdayakan ibu-ibu dan keluarga disebut …',o:['PKK','Karang Taruna','RW','LPM'],a:0},
+ {s:'Lembaga kemasyarakatan',k:'multi',q:'Pilih SEMUA lembaga kemasyarakatan di desa dan kelurahan.',o:['RT (Rukun Tetangga)','RW (Rukun Warga)','PKK','Karang Taruna','Posyandu','DPR'],a:[0,1,2,3,4]},
+ {s:'Lembaga kemasyarakatan',q:'Posyandu adalah lembaga kemasyarakatan yang membantu di bidang …',o:['kesehatan ibu dan anak','keamanan','olahraga','pertanian'],a:0}
+],
+/* =================== BAB 2: DISIPLIN MEMBUATMU KEREN DAN HEBAT =================== */
+'2':[
+ {s:'Aturan',q:'Ketentuan yang harus dipatuhi oleh setiap orang agar kehidupan menjadi tertib disebut …',o:['aturan','hak','kebiasaan','kewajiban'],a:0},
+ {s:'Aturan',q:'Aturan yang dibuat dan disepakati oleh anggota keluarga disebut aturan di …',o:['rumah','sekolah','masyarakat','jalan raya'],a:0},
+ {s:'Aturan',q:'Membuang sampah pada tempatnya ketika berada di taman merupakan contoh menaati aturan di …',o:['tempat umum (masyarakat)','rumah','kelas','kamar'],a:0},
+ {s:'Aturan',k:'multi',q:'Pilih SEMUA fungsi atau manfaat aturan dalam masyarakat.',o:['menciptakan ketertiban','menciptakan keamanan dan kedamaian','melindungi hak setiap orang','menciptakan keadilan','membuat orang bebas berbuat semaunya'],a:[0,1,2,3]},
+ {s:'Aturan',k:'multi',q:'Pilih SEMUA yang termasuk tata tertib sekolah.',o:['datang ke sekolah tepat waktu','mengenakan seragam sesuai ketentuan','membuang sampah pada tempatnya','melakukan piket kelas sesuai jadwal','membawa ponsel ke kelas'],a:[0,1,2,3],x:'Di tata tertib buku: <b>tidak boleh</b> membawa ponsel.'},
+ {s:'Aturan',q:'Papan “Jam belajar masyarakat pukul 18.00–21.00” adalah contoh aturan di …',o:['masyarakat','sekolah','rumah','kelas'],a:0},
+ {s:'Aturan',q:'Kepatuhan terhadap tata tertib sekolah dapat menciptakan suasana sekolah yang …',o:['aman dan harmonis','ramai dan kacau','menakutkan','membosankan'],a:0},
+ {s:'Aturan',q:'Jika pengendara melanggar rambu lalu lintas, akibatnya …',o:['bisa terjadi kecelakaan yang membahayakan','jalan menjadi lancar','semua orang senang','tidak terjadi apa-apa'],a:0},
+ {s:'Hak & kewajiban',q:'Sesuatu yang harus kita terima atau dapatkan disebut …',o:['hak','aturan','kebiasaan','kewajiban'],a:0},
+ {s:'Hak & kewajiban',q:'Sesuatu yang harus kita lakukan atau laksanakan disebut …',o:['kewajiban','hak','hadiah','kebiasaan'],a:0},
+ {s:'Hak & kewajiban',q:'Kegiatan membersihkan kelas bersama merupakan contoh bentuk pelaksanaan …',o:['kewajiban','hak','aturan','kebiasaan'],a:0},
+ {s:'Hak & kewajiban',q:'Mendapatkan kasih sayang dan perlindungan dari orang tua merupakan contoh … di rumah.',o:['hak','kewajiban','aturan','tugas'],a:0},
+ {s:'Hak & kewajiban',q:'Membantu orang tua membersihkan rumah merupakan contoh …',o:['kewajiban','hak','hadiah','kebebasan'],a:0},
+ {s:'Hak & kewajiban',q:'Bagi murid, mengerjakan tugas yang diberikan guru merupakan contoh … di sekolah.',o:['kewajiban','hak','hadiah','kebebasan'],a:0},
+ {s:'Hak & kewajiban',k:'multi',q:'Pilih SEMUA hak anak di rumah.',o:['mendapat kasih sayang dan perlindungan','mendapat tempat tinggal dan pakaian','mendapat pendidikan dan kesehatan','didengar pendapatnya','bermain','menyapu lantai'],a:[0,1,2,3,4],x:'Menyapu lantai adalah <b>kewajiban</b> anak.'},
+ {s:'Hak & kewajiban',k:'multi',q:'Pilih SEMUA kewajiban anak di rumah.',o:['ramah kepada kedua orang tua','bersikap sopan kepada tamu','mendengarkan dan melaksanakan nasihat orang tua','membantu pekerjaan rumah','mendapat uang jajan'],a:[0,1,2,3]},
+ {s:'Hak & kewajiban',q:'Kewajiban orang tua di rumah adalah …',o:['memenuhi kebutuhan pokok anak','ditaati anggota keluarga','didengarkan nasihatnya','dibantu saat kesulitan'],a:0,x:'Pilihan lain adalah <b>hak</b> orang tua.'},
+ {s:'Hak & kewajiban',q:'Perhatikan pernyataan berikut!<br>1) Datang ke sekolah tepat waktu.<br>2) Melaksanakan piket kelas.<br>3) Mendapatkan pelajaran dari guru.<br>4) Mendapatkan nilai hasil ujian.<br>Kegiatan yang termasuk <b>hak</b> siswa ditunjukkan oleh …',o:['3) dan 4)','1) dan 2)','1) dan 3)','2) dan 3)'],a:0},
+ {s:'Hak & kewajiban',q:'Berikut ini yang <b>bukan</b> kewajiban siswa di sekolah adalah …',o:['mendapatkan nilai dari hasil ujian','mengerjakan tugas yang diberikan guru','menjaga kebersihan kelas','menghormati guru dan teman'],a:0},
+ {s:'Hak & kewajiban',k:'multi',q:'Pilih SEMUA kewajiban murid di sekolah.',o:['belajar dengan tekun','melaksanakan piket kelas','memperhatikan guru','mengerjakan PR dan tugas kelompok','mengerjakan ulangan dengan jujur','meminjam buku perpustakaan'],a:[0,1,2,3,4],x:'Meminjam buku perpustakaan adalah <b>hak</b> murid.'},
+ {s:'Hak & kewajiban',k:'multi',q:'Pilih SEMUA hak murid di sekolah.',o:['memperoleh kenyamanan dalam belajar','menerima pelajaran dari guru','memperoleh nilai hasil belajar','meminjam buku di perpustakaan','melaksanakan piket kelas'],a:[0,1,2,3]},
+ {s:'Hak & kewajiban',q:'Perhatikan kegiatan berikut!<br>1) Membantu membersihkan lingkungan.<br>2) Mematuhi peraturan masyarakat.<br>3) Menghormati hak orang lain.<br>4) Membuang sampah sembarangan.<br>Kegiatan yang menunjukkan pelaksanaan kewajiban sebagai warga adalah …',o:['1), 2), dan 3)','1), 2), dan 4)','1), 3), dan 4)','2), 3), dan 4)'],a:0},
+ {s:'Hak di masyarakat',k:'multi',q:'Pilih SEMUA hak dalam masyarakat.',o:['hak atas keadilan','hak atas keamanan','hak atas pendidikan','hak bersuara dan berpendapat','hak atas kebebasan beragama','hak menyebarkan berita hoaks'],a:[0,1,2,3,4]},
+ {s:'Kewajiban di masyarakat',k:'multi',q:'Pilih SEMUA kewajiban dalam masyarakat.',o:['mematuhi hukum','menghormati hak orang lain','berpartisipasi dalam kehidupan sosial (gotong royong, musyawarah)','menjaga kebersihan dan kelestarian lingkungan','menjaga ketertiban dan kedamaian','menyebarkan berita hoaks'],a:[0,1,2,3,4]},
+ {s:'Seimbang',q:'Hak dan kewajiban ibarat …',o:['dua sisi mata uang yang tidak bisa dipisahkan','air dan api','langit dan bumi yang berjauhan','kucing dan tikus'],a:0},
+ {s:'Seimbang',q:'Riko selalu menuntut teman-temannya meminjamkan mainan, tetapi ia selalu menolak meminjamkan mainannya. Sikap Riko sebaiknya …',o:['diubah dengan belajar menghargai hak orang lain','dipertahankan karena setiap orang bebas','dibiarkan karena mainan milik pribadi','dicontoh oleh teman-temannya'],a:0,x:'Kita tidak boleh menuntut hak tanpa memenuhi kewajiban.'},
+ {s:'Seimbang',q:'Seorang anak berhak mendapat lingkungan yang bersih, sekaligus wajib …',o:['menjaga kebersihan lingkungan','bermain sepanjang hari','membuang sampah sembarangan','menunggu orang lain membersihkan'],a:0},
+ {s:'Seimbang',q:'Seorang anak berhak menyampaikan pendapat, sekaligus wajib …',o:['menghormati pendapat orang lain','memotong pembicaraan teman','memaksakan pendapatnya','diam saja selamanya'],a:0},
+ {s:'Seimbang',q:'Seorang anak berhak mendapatkan pendidikan yang layak. Kewajibannya adalah …',o:['belajar dengan tekun','bolos sekolah','bermain saja','tidur di kelas'],a:0},
+ {s:'UUD 1945 – kewajiban',q:'Pasal 23A UUD NRI Tahun 1945 mengatur tentang …',o:['pajak','pendidikan','agama','bela negara'],a:0},
+ {s:'UUD 1945 – kewajiban',q:'Contoh pelaksanaan kewajiban membayar pajak adalah …',o:['membayar pajak kendaraan','membeli mainan','menabung di celengan','meminjam buku'],a:0},
+ {s:'UUD 1945 – kewajiban',q:'Pasal 27 ayat (1) menyatakan bahwa segala warga negara bersamaan kedudukannya di dalam …',o:['hukum dan pemerintahan','keluarga','sekolah','pasar'],a:0},
+ {s:'UUD 1945 – kewajiban',q:'Dua orang (satu kaya, satu sederhana) melanggar hukum dan harus dihukum sesuai aturan tanpa pandang bulu. Hal ini sesuai UUD 1945 pasal …',o:['27','28','29','30'],a:0},
+ {s:'UUD 1945 – kewajiban',q:'Pasal 27 ayat (3): setiap warga negara berhak dan wajib ikut serta dalam upaya …',o:['pembelaan negara','membayar pajak','beribadah','berdagang'],a:0},
+ {s:'UUD 1945 – kewajiban',q:'Contoh usaha bela negara bagi pelajar adalah …',o:['menjadi peserta olimpiade sains tingkat internasional','bolos sekolah','bermain gim seharian','merusak fasilitas umum'],a:0},
+ {s:'UUD 1945 – kewajiban',q:'Pasal 28J ayat (1) mengatur kewajiban setiap orang untuk menghormati hak asasi …',o:['manusia orang lain','negara lain','hewan','pemerintah saja'],a:0},
+ {s:'UUD 1945 – kewajiban',q:'Mematuhi peraturan lalu lintas adalah contoh kewajiban tunduk terhadap hukum yang berlaku, sesuai Pasal …',o:['28J ayat (2)','23A','31 ayat (1)','33 ayat (3)'],a:0},
+ {s:'UUD 1945 – hak',q:'Pasal 27 ayat (2): tiap-tiap warga negara berhak atas pekerjaan dan …',o:['penghidupan yang layak bagi kemanusiaan','pajak yang tinggi','rumah mewah','liburan'],a:0},
+ {s:'UUD 1945 – hak',q:'Pasal 28 UUD 1945 memberikan kemerdekaan …',o:['berserikat, berkumpul, dan mengeluarkan pikiran','membayar pajak','memeluk agama','mendapat pendidikan'],a:0},
+ {s:'UUD 1945 – hak',q:'Pasal 29 ayat (2) menjamin kemerdekaan setiap penduduk untuk memeluk … masing-masing.',o:['agama','pekerjaan','pendapat','rumah'],a:0},
+ {s:'UUD 1945 – hak',q:'Maya tidak mengganggu temannya yang berbeda agama saat beribadah. Hal ini sesuai UUD 1945 pasal …',o:['29','27','28','30'],a:0},
+ {s:'UUD 1945 – hak',q:'Berdasarkan Pasal 31 ayat (1) UUD 1945, setiap warga negara berhak untuk …',o:['mendapat pendidikan','mendapat pekerjaan','mengemukakan pendapat','merasakan kasih sayang'],a:0},
+ {s:'UUD 1945 – hak',q:'Pasal 33 ayat (3): bumi, air, dan kekayaan alam dikuasai negara dan digunakan untuk …',o:['sebesar-besar kemakmuran rakyat','kepentingan pribadi','negara lain','dijual habis'],a:0},
+ {s:'UUD 1945 – hak',q:'Program pemerintah untuk mendukung pendidikan adalah wajib belajar … tahun.',o:['12','6','9','15'],a:0},
+ {s:'UUD 1945 – hak',q:'Pemerintah Indonesia mengakui berapa agama?',o:['enam','lima','empat','tujuh'],a:0},
+ {s:'UUD 1945 – hak',k:'multi',q:'Pilih SEMUA pasangan pasal yang BENAR.',o:['Pasal 23A – pajak','Pasal 29 – agama','Pasal 31 – pendidikan','Pasal 28 – berpendapat & berkumpul','Pasal 29 – pajak'],a:[0,1,2,3]}
+],
+/* =================== BAB 3: KERJA SAMA DALAM KEBERAGAMAN =================== */
+'3':[
+ {s:'Keberagaman sosial',q:'Perbedaan suku, agama, ras, dan antargolongan dalam masyarakat disebut keberagaman …',o:['sosial','alam','cuaca','hewan'],a:0},
+ {s:'Keberagaman sosial',q:'Keberagaman di Indonesia adalah anugerah Allah SWT. Sikap kita sebaiknya …',o:['saling menghargai dan bekerja sama','saling mengejek','memilih teman yang sama saja','menjauhi yang berbeda'],a:0},
+ {s:'Keberagaman sosial',q:'Selain bisa mewujudkan persatuan, keberagaman juga memiliki potensi …',o:['pemicu perpecahan jika tidak dijaga','membuat negara kaya mendadak','menghilangkan budaya','membuat semua orang sama'],a:0},
+ {s:'Gotong royong',q:'Kerja bakti membersihkan lingkungan rumah bersama ayah, ibu, dan anak adalah contoh gotong royong di lingkungan …',o:['rumah','sekolah','masyarakat','kantor'],a:0},
+ {s:'Gotong royong',q:'Membersihkan ruang kelas dan kerja kelompok mengerjakan tugas adalah gotong royong di lingkungan …',o:['sekolah','rumah','masyarakat','pasar'],a:0},
+ {s:'Gotong royong',q:'Kegiatan evakuasi bencana dan kerja bakti membersihkan lingkungan adalah gotong royong di lingkungan …',o:['masyarakat','rumah','sekolah','kamar'],a:0},
+ {s:'Gotong royong',k:'multi',q:'Pilih SEMUA contoh gotong royong di sekolah.',o:['membersihkan ruang kelas bersama','kerja kelompok mengerjakan tugas','saling membantu antarwarga sekolah','mengerjakan ulangan bersama-sama (menyontek)'],a:[0,1,2]},
+ {s:'Gotong royong',q:'Gotong royong bermanfaat karena …',o:['pekerjaan berat menjadi ringan dan cepat selesai','pekerjaan jadi lebih lama','hanya satu orang yang lelah','membuat orang bertengkar'],a:0},
+ {s:'Kompak & bersatu',q:'Kekompakan di tengah keberagaman Indonesia dapat mewujudkan …',o:['persatuan dan kesatuan','perpecahan','pertengkaran','permusuhan'],a:0},
+ {s:'Kompak & bersatu',k:'multi',q:'Pilih SEMUA sikap yang dapat merusak persatuan dan kesatuan.',o:['separatisme','fanatisme','chauvinisme','egoisme','etnosentrisme','gotong royong'],a:[0,1,2,3,4]},
+ {s:'Kompak & bersatu',q:'Sikap ingin memisahkan diri dari negara Indonesia disebut …',o:['separatisme','egoisme','toleransi','gotong royong'],a:0},
+ {s:'Kompak & bersatu',q:'Sikap hanya mementingkan diri sendiri disebut …',o:['egoisme','empati','simpati','toleransi'],a:0},
+ {s:'Kompak & bersatu',q:'Sikap menganggap suku dan budayanya sendiri paling baik, lalu merendahkan suku lain, disebut …',o:['etnosentrisme','toleransi','gotong royong','empati'],a:0},
+ {s:'Kompak & bersatu',q:'Sikap cinta tanah air yang berlebihan sampai merendahkan bangsa lain disebut …',o:['chauvinisme','patriotisme','toleransi','simpati'],a:0},
+ {s:'Kompak & bersatu',q:'Keyakinan berlebihan yang menganggap kelompok atau pendapatnya sendiri paling benar disebut …',o:['fanatisme','empati','kerja sama','musyawarah'],a:0},
+ {s:'Kompak & bersatu',q:'Sikap terlalu mengutamakan ikatan kelompok asal (suku, daerah) secara berlebihan disebut …',o:['primordialisme','gotong royong','toleransi','simpati'],a:0},
+ {s:'Kompak & bersatu',q:'Teman barumu berasal dari suku berbeda dan logatnya lain. Sikap yang tepat adalah …',o:['berteman baik tanpa membedakan','menertawakan logatnya','tidak mau mengajaknya bermain','menyuruhnya pindah sekolah'],a:0},
+ {s:'Bahasa persatuan',q:'Bahasa persatuan bangsa Indonesia adalah bahasa …',o:['Indonesia','Jawa','Inggris','Sunda'],a:0},
+ {s:'Bahasa persatuan',q:'Bahasa Indonesia dikukuhkan sebagai bahasa persatuan melalui ikrar …',o:['Sumpah Pemuda','Proklamasi','Pancasila','Bhinneka Tunggal Ika'],a:0},
+ {s:'Bahasa persatuan',q:'Sumpah Pemuda diikrarkan pada tanggal …',o:['28 Oktober 1928','17 Agustus 1945','1 Juni 1945','2 Mei 1928'],a:0},
+ {s:'Bahasa persatuan',k:'multi',q:'Pilih SEMUA fungsi bahasa Indonesia sebagai bahasa persatuan.',o:['mengembangkan kepribadian bangsa','memudahkan komunikasi antardaerah','memupuk rasa persatuan dan kesatuan','menjadi pemersatu suku, ras, dan antargolongan','menggantikan semua bahasa daerah'],a:[0,1,2,3]},
+ {s:'Bahasa persatuan',q:'Orang dari Aceh dan orang dari Papua dapat saling berbicara dengan mudah menggunakan …',o:['bahasa Indonesia','bahasa Aceh','bahasa Papua','bahasa isyarat saja'],a:0},
+ {s:'Bahasa persatuan',q:'Bahasa daerah tetap harus …',o:['dijaga dan dilestarikan','dilupakan','dilarang','diganti bahasa asing'],a:0},
+ {s:'Bahasa persatuan',q:'Peribahasa “Tak lekang oleh panas, tak lapuk oleh hujan” diibaratkan bahwa bahasa daerah yang dijaga dengan baik …',o:['tidak akan hilang meskipun zaman berubah','akan cepat hilang','hanya dipakai saat hujan','tidak penting'],a:0},
+ {s:'Prestasi bangsaku',q:'Bahasa Indonesia resmi menjadi bahasa ke- … yang digunakan dalam Sidang Umum UNESCO.',o:['10','5','1','20'],a:0},
+ {s:'Prestasi bangsaku',q:'Sidang Umum UNESCO ke-43 (4 November 2025), tempat bahasa Indonesia pertama kali digunakan, berlangsung di kota …',o:['Samarkand, Uzbekistan','Jakarta, Indonesia','Paris, Prancis','Tokyo, Jepang'],a:0},
+ {s:'Prestasi bangsaku',q:'Menteri yang berpidato dengan bahasa Indonesia di Sidang Umum UNESCO ke-43 adalah …',o:['Abdul Mu’ti','Ki Hajar Dewantara','Soekarno','R.A. Kartini'],a:0},
+ {s:'Prestasi bangsaku',q:'Indonesia bergabung dengan UNESCO pada tahun …',o:['1950','1945','2025','1928'],a:0},
+ {s:'Sikap',q:'Dalam kerja kelompok, ada teman yang pendapatnya berbeda. Sikapmu …',o:['mendengarkan dan bermusyawarah untuk mufakat','memaksakan pendapatmu','keluar dari kelompok','marah-marah'],a:0},
+ {s:'Sikap',q:'Semboyan bangsa Indonesia “Bhinneka Tunggal Ika” artinya …',o:['berbeda-beda tetapi tetap satu','bersatu kita teguh','sekali merdeka tetap merdeka','gotong royong'],a:0}
+]
+};
+
+/* ---------------- peta konsep ---------------- */
+var MAP={
+ '1':{t:'🌈 Bab 1: Warna-warni Lingkungan Sekitar',c:[
+  {t:'🪪 Identitas individu',c:['Identitas = ciri khas pembeda','<b>KIA</b> = Kartu Identitas Anak (sebelum 17 th)','<b>KTP</b> setelah 17 tahun','Nama, tanggal lahir, ciri fisik']},
+  {t:'🧑‍🤝‍🧑 Suku bangsa',c:['<b>Minangkabau</b>: Sumbar, rendang, bundo kanduang, Islam','<b>Sasak</b>: NTB, lambung (wanita) & pegon (pria)','<b>Bali</b>: kebaya, safari, senteng, Hindu','<b>Nias</b>: Ono Niha, baru oholu & ladari, fahombo','<b>Minahasa</b>: Sulut, bahasa Manado, karai & wuyang','<b>Sunda</b>: Jawa Barat']},
+  {t:'🏠 Rumah adat',c:['<b>Joglo</b>: Jawa Tengah (4 saka guru)','<b>Gadang</b>: Sumatra Barat (panggung, tahan gempa)','<b>Tongkonan</b>: Sulawesi Selatan','<b>Krong Bade</b>: Aceh (ukiran)']},
+  {t:'🎭 Kebudayaan',c:['Tari: Kecak (Bali), Saman (Aceh), Tor-Tor (Sumut), Zapin (Riau), Sekapur Sirih (Jambi), Gambyong (Jateng)','Batik: mega mendung (Cirebon), parang kusuma (Yogya), kawung, sogan (Solo)','Candi: Borobudur, Prambanan, Singosari, Dieng','<b>Angklung</b> (Jabar) diakui UNESCO 2009','Pakaian mendunia: kebaya, batik, payas agung, ulos']},
+  {t:'🙏 6 Agama',c:['Islam – masjid – Al-Qur’an – Idul Fitri/Adha','Katolik & Kristen – gereja – Alkitab – Natal','Hindu – <b>pura</b> – Weda – Nyepi','Buddha – <b>wihara</b> – Tripitaka – Waisak','Konghucu – <b>kelenteng</b> – Imlek','Dijamin <b>Pasal 29</b> UUD 1945']},
+  {t:'🤝 Menghargai identitas',c:['Toleransi','Berteman tanpa membedakan','Mengutamakan kepentingan umum','Tolong-menolong',{t:'Simpati & empati',c:['Simpati: ikut merasakan','<b>Empati</b>: memahami perasaan & ikut membantu']},'Hindari perilaku perusak persatuan']},
+  {t:'🏛️ Desa & kelurahan',c:['Desa → <b>kepala desa</b> (dipilih warga)','Kelurahan → <b>lurah</b>','Kecamatan → camat; kabupaten → <b>bupati</b>; kota → wali kota',{t:'Wewenang kepala desa',c:['Memimpin pemerintahan desa','Mengangkat & memberhentikan perangkat desa','Menetapkan peraturan desa','Membina masyarakat']},'Perangkat desa: sekdes, kepala urusan, kepala dusun']},
+  {t:'👥 Lembaga kemasyarakatan',c:['RT & RW','PKK (ibu & keluarga)','<b>Karang Taruna</b> (kaum muda)','Posyandu (kesehatan ibu & anak)','LPM']}
+ ]},
+ '2':{t:'⭐ Bab 2: Disiplin Membuatmu Keren dan Hebat',c:[
+  {t:'📏 Aturan',c:['Ketentuan yang dipatuhi agar <b>tertib</b>','Di rumah: dibuat & disepakati keluarga','Di sekolah: tata tertib','Di masyarakat: jam belajar 18.00–21.00, buang sampah pada tempatnya','Lalu lintas: rambu dipatuhi',{t:'Fungsi aturan',c:['Ketertiban','Keamanan & kedamaian','Keadilan','Melindungi hak']}]},
+  {t:'⚖️ Hak & kewajiban',c:['<b>Hak</b>: yang harus kita terima/dapatkan','<b>Kewajiban</b>: yang harus kita lakukan','Ibarat dua sisi mata uang','Jangan menuntut hak sebelum menjalankan kewajiban']},
+  {t:'🏡 Di rumah',c:[{t:'Hak anak',c:['Kasih sayang & perlindungan','Tempat tinggal, pakaian, makanan','Pendidikan & kesehatan','Didengar pendapatnya, bermain']},{t:'Kewajiban anak',c:['Ramah kepada orang tua','Sopan kepada tamu','Melaksanakan nasihat','Membantu pekerjaan rumah']},{t:'Orang tua',c:['Hak: ditaati, didengar, dibantu','Kewajiban: memenuhi kebutuhan pokok anak, mengajarkan nilai baik, melindungi']}]},
+  {t:'🏫 Di sekolah',c:[{t:'Hak murid',c:['Kenyamanan belajar','Menerima pelajaran','<b>Nilai hasil belajar</b>','Meminjam buku perpustakaan']},{t:'Kewajiban murid',c:['Belajar tekun','Piket kelas','Memperhatikan guru','Mengerjakan PR & tugas','Ulangan jujur','Menghormati perbedaan']}]},
+  {t:'🏘️ Di masyarakat',c:[{t:'Hak',c:['Keadilan','Keamanan','Pendidikan','Bersuara & berpendapat','Kebebasan beragama']},{t:'Kewajiban',c:['Mematuhi hukum','Menghormati hak orang lain','Gotong royong & musyawarah','Menjaga kebersihan','Menjaga ketertiban, tidak menyebar hoaks']}]},
+  {t:'📜 UUD 1945: kewajiban',c:['<b>23A</b>: membayar pajak','<b>27 (1)</b>: sama di hukum & pemerintahan, menaati pemerintahan','<b>27 (3)</b>: bela negara (olimpiade sains)','<b>28J (1)</b>: menghormati HAM orang lain','<b>28J (2)</b>: tunduk pada undang-undang (lalu lintas)']},
+  {t:'📜 UUD 1945: hak',c:['<b>27 (2)</b>: pekerjaan & penghidupan layak','<b>28</b>: berserikat, berkumpul, berpendapat','<b>29 (2)</b>: memeluk agama & beribadah','<b>33 (3)</b>: kekayaan alam untuk kemakmuran rakyat','<b>31 (1)</b>: pendidikan (wajib belajar 12 tahun)']}
+ ]},
+ '3':{t:'🤝 Bab 3: Kerja Sama dalam Keberagaman',c:[
+  {t:'🌏 Keberagaman sosial & budaya',c:['Suku, agama, ras, antargolongan','Anugerah Allah SWT','Bisa menyatukan, bisa memicu perpecahan']},
+  {t:'🧹 Gotong royong',c:['Rumah: kerja bakti, menjaga kebersihan & keamanan','Sekolah: bersihkan kelas, kerja kelompok, saling membantu','Masyarakat: evakuasi bencana, kerja bakti, kegiatan warga','Pekerjaan berat jadi ringan']},
+  {t:'💪 Kompak & bersatu',c:['Kekompakan → persatuan & kesatuan',{t:'Sikap perusak persatuan',c:['Separatisme: ingin memisahkan diri','Fanatisme: merasa paling benar','Chauvinisme: cinta tanah air berlebihan','Egoisme: mementingkan diri sendiri','Etnosentrisme: suku sendiri paling baik','Primordialisme: ikatan kelompok asal berlebihan']}]},
+  {t:'🗣️ Bahasa Indonesia',c:['Bahasa persatuan lewat <b>Sumpah Pemuda</b> (28 Oktober 1928)',{t:'4 fungsi',c:['Mengembangkan kepribadian bangsa','Memudahkan komunikasi antardaerah','Memupuk persatuan & kesatuan','Pemersatu suku, ras, antargolongan']},'Bahasa daerah tetap dilestarikan','Bahasa resmi ke-10 UNESCO (Samarkand, 4 Nov 2025)']}
+ ]}
+};
+
+/* ---------------- kamus: kata sulit (bukan jawaban) ---------------- */
+var VOCAB=[];
+function V(c,g,pairs){ pairs.forEach(function(p){ VOCAB.push({c:c,g:g,w:p[0],m:p[1]}); }); }
+V('1','Kata sulit',[['individu','satu orang'],['suku bangsa','kelompok masyarakat dengan budaya dan bahasa yang sama'],['mayoritas','jumlah terbanyak'],['melestarikan','menjaga agar tetap ada'],['warisan takbenda','budaya yang diwariskan tetapi bukan bangunan, misalnya musik atau tari'],['mancanegara','negara-negara lain'],['diskriminasi','membeda-bedakan orang secara tidak adil'],['perangkat','orang-orang yang membantu menjalankan tugas'],['wewenang','hak dan kekuasaan untuk bertindak'],['lembaga','badan atau organisasi'],['menghargai','menghormati']]);
+V('2','Kata sulit',[['tertib','teratur dan rapi'],['disepakati','disetujui bersama'],['tata tertib','kumpulan aturan'],['UUD','Undang-Undang Dasar, hukum dasar negara'],['pasal','bagian dari undang-undang'],['ayat','bagian kecil dari pasal'],['hak asasi manusia (HAM)','hak dasar yang dimiliki setiap manusia sejak lahir'],['pembelaan negara','usaha menjaga dan membela negara'],['kemakmuran','keadaan serba cukup dan sejahtera'],['hoaks','berita bohong'],['provokasi','memanas-manasi orang agar bertengkar'],['retribusi','pungutan biaya, misalnya tiket masuk tempat wisata']]);
+V('3','Kata sulit',[['keberagaman','banyaknya perbedaan'],['persatuan','keadaan bersatu'],['perpecahan','keadaan terpecah belah'],['kekompakan','kerja sama yang erat'],['ikrar','janji yang diucapkan dengan sungguh-sungguh'],['antardaerah','di antara daerah-daerah'],['logat','cara mengucapkan kata yang khas dari suatu daerah'],['musyawarah','berunding bersama untuk mengambil keputusan'],['semboyan','kalimat pendek yang menjadi pegangan']]);
+
+var GAME={store:'pancasila-garuda-v1',
+ CH:[{id:'1',name:'Bab 1',sub:'Warna-warni Lingkungan'},{id:'2',name:'Bab 2',sub:'Disiplin, Hak & Kewajiban'},{id:'3',name:'Bab 3',sub:'Kerja Sama & Keberagaman'}],
+ BANK:BANK,STORIES:STORIES,VOCAB:VOCAB,MAP:MAP,
+ L:{of:'dari',qs:'soal',allCh:'Semua bab',modeTest:'Ujian',modeRand:'Acak',modeMist:'Soal salahku',pickAll:'Pilih SEMUA jawaban yang benar.',typeHere:'Ketik jawabanmu di sini',tapWords:'Ketuk sesuai urutan yang benar…',
+ check:'Periksa',next:'Lanjut ▶',nudge:'Pilih jawaban dulu, ya!',tryAgain:'Belum tepat! Kamu punya 1 kesempatan lagi.',answerIs:'Jawabannya:',triesLeft:'kesempatan',
+ done:'Selesai!',finished:'Bab ini selesai!',firstTry:'benar di percobaan pertama',toPractice:'Ayo latih lagi soal ini:',practiceMist:'Latih soal salahku',again:'Ulang dari awal',bigWin:'Hebat! Gagah terbang tinggi karenamu!',keepGoing:'Bagus! Ayo latihan lagi!',
+ soundOn:'🔊 Suara nyala',soundOff:'🔇 Suara mati',resetAsk:'Hapus semua skor dan kemajuan?',vThis:'Bab ini',vAll:'Semua',vNone:'Kata tidak ditemukan.',
+ idle:['Halo! Aku Gagah si Garuda kecil. Ayo belajar Pancasila!','Baca soalnya pelan-pelan, ya.','Semangat! Kamu pasti bisa!'],
+ happy:['Hore! Gagah terbang tinggi!','Benar sekali, hebat!','Merdeka! Jawabanmu tepat!','Keren!'],
+ praise:['Benar!','Hebat!','Mantap!','Keren!'],
+ comfort:['Ups! Coba sekali lagi.','Hampir! Baca soalnya lagi, ya.','Tenang, masih ada 1 kesempatan.'],
+ sadMsg:['Tidak apa-apa, ayo kita ingat jawabannya!','Gagah tetap semangat! Kita pelajari bersama.']}};
+
+/* ---------- shared quiz engine: 2 tries per question, then the answer is shown ---------- */
+var L=GAME.L, CH=GAME.CH, BANK=GAME.BANK, STORIES=GAME.STORIES||{};
+var ALL={}; /* chapter id -> list of questions (with ids) */
+CH.forEach(function(c){ ALL[c.id]=BANK[c.id].map(function(q,i){ q.id=c.id+'-'+(i+1); q.ch=c.id; q.n=i+1; return q; }); });
+ALL.all=[].concat.apply([],CH.map(function(c){ return ALL[c.id]; }));
+var SUBJ=GAME.SUBJ||null;
+if(SUBJ) SUBJ.forEach(function(sj){ ALL['all-'+sj.id]=[].concat.apply([],sj.ch.map(function(id){ return ALL[id]; })); });
+function subjOf(ch){ if(!SUBJ) return null; for(var i=0;i<SUBJ.length;i++){ if(SUBJ[i].ch.indexOf(ch)>=0||ch==='all-'+SUBJ[i].id) return SUBJ[i]; } return SUBJ[0]; }
+var BYID={}; ALL.all.forEach(function(q){ BYID[q.id]=q; });
+
+var STORE=GAME.store;
+var st=(function(){ try{ return JSON.parse(localStorage.getItem(STORE))||null; }catch(e){ return null; } })();
+if(!st||st.v!==1) st={v:1,ch:CH[0].id,mode:'test',points:0,streak:0,right:0,total:0,sound:true,pos:{},res:{},rd:{},mist:null};
+function save(){ try{ localStorage.setItem(STORE, JSON.stringify(st)); }catch(e){} }
+
+var stage=$('stage'), card=$('card'), bubble=$('bubble'), fb=$('feedback'), goBtn=$('go'), area=$('answerArea');
+var q=null, phase='ask', tries=0, sel=null, multi=[], built=[], order=[], wrongPicks=[];
+
+/* ---------- sounds ---------- */
+var ac=null;
+function audio(){ if(!st.sound) return null; try{ if(!ac){ var AC=window.AudioContext||window.webkitAudioContext; if(!AC) return null; ac=new AC(); } if(ac.state==='suspended') ac.resume(); return ac; }catch(e){ return null; } }
+function note(a,freq,start,dur,type,vol,slideTo){
+  var o=a.createOscillator(), g=a.createGain(), t=a.currentTime+start;
+  o.type=type; o.frequency.setValueAtTime(freq,t); if(slideTo) o.frequency.exponentialRampToValueAtTime(slideTo,t+dur);
+  g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.connect(g); g.connect(a.destination); o.start(t); o.stop(t+dur+0.05);
+}
+function playHappy(){ var a=audio(); if(!a) return; [[523.25,0],[659.25,0.1],[783.99,0.2],[1046.5,0.32],[783.99,0.46],[1046.5,0.56],[1318.5,0.68]].forEach(function(n,i){ note(a,n[0],n[1],i===6?0.45:0.14,'triangle',0.2); }); }
+function playSad(){ var a=audio(); if(!a) return; [[440,0,0.35],[415.3,0.4,0.35],[349.23,0.8,0.7,293.66]].forEach(function(n){ note(a,n[0],n[1],n[2],'sine',0.16,n[3]); }); }
+function playOops(){ var a=audio(); if(!a) return; note(a,330,0,0.18,'triangle',0.15,260); note(a,300,0.2,0.25,'triangle',0.12,220); }
+function playTap(){ var a=audio(); if(a) note(a,700,0,0.07,'triangle',0.08); }
+function confetti(n){
+  var colors=['#ff5c8a','#0fb5a3','#ffc93c','#7b5cff','#ffffff'];
+  for(var i=0;i<(n||16);i++){
+    var d=document.createElement('span'), ang=Math.random()*Math.PI*2, r=90+Math.random()*110;
+    d.className='bit'; d.style.background=colors[i%colors.length]; if(i%3===0) d.style.borderRadius='50%';
+    d.style.setProperty('--dx',(Math.cos(ang)*r).toFixed(0)+'px'); d.style.setProperty('--dy',(Math.sin(ang)*r-60).toFixed(0)+'px'); d.style.setProperty('--r',(Math.random()*540-270).toFixed(0)+'deg');
+    stage.appendChild(d); (function(el){ setTimeout(function(){ el.remove(); },1200); })(d);
+  }
+}
+function mood(m){ stage.setAttribute('data-mood','idle'); void stage.offsetWidth; stage.setAttribute('data-mood',m); }
+
+/* ---------- decks ---------- */
+function list(){ return ALL[st.ch]; }
+function mistakes(){ return ALL.all.filter(function(x){ return st.res[x.id]==='fail' || st.res[x.id]==='ok2'; }); }
+function current(){
+  if(st.mode==='mist'){
+    if(!st.mist||!st.mist.ids.length){ var m=shuffle(mistakes().map(function(x){return x.id;})); st.mist={ids:m,i:0}; }
+    if(st.mist.i>=st.mist.ids.length) return null;
+    return BYID[st.mist.ids[st.mist.i]];
+  }
+  if(st.mode==='rand'){
+    var d=st.rd[st.ch];
+    if(!d||d.i>=d.ids.length||d.ids.length!==list().length){ d=st.rd[st.ch]={ids:shuffle(list().map(function(x){return x.id;})),i:0}; }
+    return BYID[d.ids[d.i]];
+  }
+  var p=st.pos[st.ch]||0;
+  return p<list().length ? list()[p] : null;
+}
+function advanceDeck(){
+  if(st.mode==='mist') st.mist.i++;
+  else if(st.mode==='rand') st.rd[st.ch].i++;
+  else st.pos[st.ch]=(st.pos[st.ch]||0)+1;
+}
+
+/* ---------- head ---------- */
+function showStats(){
+  $('sPoints').textContent=st.points; $('sStreak').textContent=st.streak;
+  $('sRight').textContent=st.right+' '+L.of+' '+st.total; $('sStars').textContent=Math.floor(st.points/100);
+  var done=ALL.all.filter(function(x){ return st.res[x.id]==='ok1'||st.res[x.id]==='ok2'; }).length;
+  $('meter').style.width=(100*done/ALL.all.length).toFixed(1)+'%';
+}
+function setSeg(id,val){ [].forEach.call($(id).children,function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-v')===String(val)?'true':'false'); }); }
+function buildSeg(){
+  if(SUBJ){
+    var sj=subjOf(st.ch);
+    $('segSubj').innerHTML=SUBJ.map(function(x){ return '<button type="button" data-v="'+x.id+'" aria-pressed="'+(x===sj)+'">'+esc(x.name)+'<small>'+ALL['all-'+x.id].length+' '+esc(L.qs)+'</small></button>'; }).join('');
+    $('segCh').innerHTML=CH.filter(function(c){ return sj.ch.indexOf(c.id)>=0; }).map(function(c){ return '<button type="button" data-v="'+c.id+'">'+esc(c.name)+'<small>'+esc(c.sub)+' · '+ALL[c.id].length+'</small></button>'; }).join('')+'<button type="button" data-v="all-'+sj.id+'">'+esc(L.allCh)+'<small>'+ALL['all-'+sj.id].length+' '+esc(L.qs)+'</small></button>';
+    return;
+  }
+  var h=CH.map(function(c){ return '<button type="button" data-v="'+c.id+'">'+esc(c.name)+'<small>'+esc(c.sub)+' · '+ALL[c.id].length+'</small></button>'; }).join('');
+  h+='<button type="button" data-v="all">'+esc(L.allCh)+'<small>'+ALL.all.length+' '+esc(L.qs)+'</small></button>';
+  $('segCh').innerHTML=h;
+}
+function showModes(){
+  var n=mistakes().length, b=$('mistBtn');
+  b.innerHTML=esc(L.modeMist)+'<small>'+n+' '+esc(L.qs)+'</small>';
+  b.disabled=!n && st.mode!=='mist';
+  setSeg('segMode',st.mode); setSeg('segCh',st.ch);
+  $('segCh').style.opacity=st.mode==='mist'?.45:1;
+}
+function showHead(){
+  var tot, at;
+  if(st.mode==='mist'){ tot=st.mist?st.mist.ids.length:0; at=st.mist?Math.min(st.mist.i+1,tot):0; $('qLabel').textContent=L.modeMist; }
+  else if(st.mode==='rand'){ tot=list().length; at=st.rd[st.ch]?st.rd[st.ch].i+1:1; $('qLabel').textContent=L.modeRand+' · '+chName(st.ch); }
+  else { tot=list().length; at=Math.min((st.pos[st.ch]||0)+1,tot); $('qLabel').textContent=L.modeTest+' · '+chName(st.ch); }
+  $('qCount').textContent=at+' / '+tot;
+  $('barFill').style.width=(100*(at-1)/Math.max(tot,1))+'%';
+}
+function chName(id){ if(id==='all') return L.allCh; if(/^all-/.test(id)) return L.allCh+' '+subjOf(id).name; if(SUBJ){ for(var j=0;j<CH.length;j++) if(CH[j].id===id) return subjOf(id).name+' '+CH[j].name; } for(var i=0;i<CH.length;i++) if(CH[i].id===id) return CH[i].name; return id; }
+function setVisible(on){ ['qsec','storyBox','qtext','qvis','answerArea','tries','feedback','go'].forEach(function(id){ $(id).style.display=on?'':'none'; }); }
+
+/* ---------- render ---------- */
+function render(){
+  q=current();
+  if(SUBJ) buildSeg();
+  showModes(); showStats();
+  if(!q){ summary(); return; }
+  setVisible(true);
+  card.setAttribute('data-state','ask'); phase='ask'; tries=0; sel=null; multi=[]; built=[]; wrongPicks=[];
+  showHead();
+  $('qsec').textContent=(st.ch==='all'||/^all-/.test(st.ch)||st.mode==='mist'?chName(q.ch)+' · ':'')+(q.s||'');
+  var sb=$('storyBox');
+  if(q.r&&STORIES[q.r]){ var S=STORIES[q.r]; sb.innerHTML='<details class="story" open><summary>📖 '+esc(S.title)+'</summary>'+S.text.map(function(p){ return '<p>'+p+'</p>'; }).join('')+'</details>'; }
+  else sb.innerHTML='';
+  $('qtext').innerHTML=q.q;
+  $('qvis').innerHTML=q.v||'';
+  var k=q.k||'mc', h='';
+  if(k==='mc'||k==='multi'){
+    order=q.keep?q.o.map(function(_,i){return i;}):shuffle(q.o.map(function(_,i){return i;}));
+    var two=q.o.length===2 && k==='mc';
+    if(k==='multi') h+='<p class="mhint">'+esc(L.pickAll)+'</p>';
+    h+='<div class="choices'+(two?' two':'')+'">'+order.map(function(oi,j){
+      return '<button type="button" class="cbtn" data-i="'+oi+'" aria-pressed="false">'+(k==='multi'?'<i class="ck" aria-hidden="true"></i>':(two?'':'<b>'+'ABCDEF'[j]+'</b>'))+'<span>'+q.o[oi]+'</span></button>';
+    }).join('')+'</div>';
+    area.innerHTML=h;
+    [].forEach.call(area.querySelectorAll('.cbtn'),function(b){ b.addEventListener('click',function(){ pickChoice(b); }); });
+  } else if(k==='type'){
+    area.innerHTML='<input class="typebox" id="typebox" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="'+esc(L.typeHere)+'" aria-label="'+esc(L.typeHere)+'">';
+    $('typebox').addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); goPress(); } });
+  } else if(k==='build'){
+    var words=q.w.concat(q.extra||[]);
+    order=shuffle(words.map(function(_,i){return i;}));
+    area.innerHTML='<div class="line" id="line" data-ph="'+esc(L.tapWords)+'"></div><div class="tiles" id="tiles">'+order.map(function(wi){ return '<button type="button" class="tile" data-i="'+wi+'">'+esc(words[wi])+'</button>'; }).join('')+'</div>';
+    [].forEach.call(area.querySelectorAll('#tiles .tile'),function(b){ b.addEventListener('click',function(){ addTile(b); }); });
+  }
+  showTries();
+  fb.innerHTML='';
+  goBtn.textContent=L.check; goBtn.className='go';
+  bubble.textContent=q.bub||pick(L.idle);
+  stage.setAttribute('data-mood','idle');
+}
+function showTries(){ $('tries').innerHTML=phase==='ask'||phase==='retry'?'<span title="'+esc(L.triesLeft)+'">'+(tries===0?'💚💚':'💚🤍')+'</span>':''; }
+function pickChoice(b){
+  if(phase!=='ask'&&phase!=='retry') return;
+  if(b.classList.contains('badc')) return;
+  playTap();
+  var i=+b.getAttribute('data-i');
+  if((q.k||'mc')==='multi'){
+    var at=multi.indexOf(i); if(at<0) multi.push(i); else multi.splice(at,1);
+    b.setAttribute('aria-pressed',at<0?'true':'false');
+  } else {
+    sel=i;
+    [].forEach.call(area.querySelectorAll('.cbtn'),function(x){ x.setAttribute('aria-pressed',x===b?'true':'false'); });
+  }
+  if(card.getAttribute('data-state')==='nudge'){ card.setAttribute('data-state','ask'); fb.innerHTML=''; }
+}
+function addTile(b){
+  if(phase!=='ask'&&phase!=='retry') return;
+  playTap();
+  var i=+b.getAttribute('data-i'); built.push(i); b.disabled=true; drawLine();
+}
+function drawLine(){
+  var words=q.w.concat(q.extra||[]), line=$('line');
+  line.innerHTML=built.map(function(i,pos){ return '<button type="button" class="tile" data-p="'+pos+'">'+esc(words[i])+'</button>'; }).join('');
+  [].forEach.call(line.querySelectorAll('.tile'),function(t){ t.addEventListener('click',function(){
+    if(phase!=='ask'&&phase!=='retry') return;
+    var p=+t.getAttribute('data-p'), wi=built[p]; built.splice(p,1);
+    var src=area.querySelector('#tiles .tile[data-i="'+wi+'"]'); if(src) src.disabled=false;
+    playTap(); drawLine();
+  }); });
+}
+
+/* ---------- checking ---------- */
+function norm(s){ return String(s).toLowerCase().replace(/[’‘`]/g,"'").replace(/[.,!?;:"“”]/g,' ').replace(/\s+/g,' ').trim(); }
+function answerText(){
+  var k=q.k||'mc';
+  if(k==='mc') return q.o[q.a];
+  if(k==='multi') return q.a.map(function(i){ return q.o[i]; }).join(' · ');
+  if(k==='type') return q.a[0];
+  return q.w.join(' ');
+}
+function hasAnswer(){
+  var k=q.k||'mc';
+  if(k==='mc') return sel!==null;
+  if(k==='multi') return multi.length>0;
+  if(k==='type') return norm($('typebox').value).length>0;
+  return built.length>0;
+}
+function isRight(){
+  var k=q.k||'mc';
+  if(k==='mc') return sel===q.a;
+  if(k==='multi') return multi.length===q.a.length && q.a.every(function(i){ return multi.indexOf(i)>=0; });
+  if(k==='type'){ var v=norm($('typebox').value); return q.a.some(function(a){ return norm(a)===v; }); }
+  var words=q.w.concat(q.extra||[]), got=norm(built.map(function(i){ return words[i]; }).join(' '));
+  return [q.w.join(' ')].concat(q.alt||[]).some(function(a){ return norm(a)===got; });
+}
+function check(){
+  if(!hasAnswer()){ card.setAttribute('data-state','nudge'); fb.textContent=L.nudge; return; }
+  var k=q.k||'mc';
+  if(isRight()){
+    var gain=(tries===0?10:5)+(st.streak>=3&&tries===0?5:0), before=Math.floor(st.points/100);
+    st.points+=gain; st.streak++; st.right++; st.total++;
+    st.res[q.id]=tries===0?'ok1':(st.res[q.id]==='ok1'?'ok1':'ok2');
+    if(st.mode==='mist'&&tries===0) st.res[q.id]='ok1';
+    phase='right'; card.setAttribute('data-state','right');
+    markRight();
+    fb.innerHTML=esc(pick(L.praise))+' +'+gain+(q.x?'<small>'+q.x+'</small>':'');
+    bubble.textContent=pick(L.happy); mood('happy'); playHappy(); confetti(Math.floor(st.points/100)>before?40:16);
+    goBtn.textContent=L.next; goBtn.className='go next';
+  } else {
+    tries++; st.streak=0;
+    if(tries<2){
+      phase='retry'; card.setAttribute('data-state','wrong'); playOops();
+      if(k==='mc'){ var b=area.querySelector('.cbtn[data-i="'+sel+'"]'); if(b){ b.classList.add('badc'); b.setAttribute('aria-pressed','false'); b.disabled=true; } sel=null; }
+      if(k==='type') $('typebox').select();
+      fb.innerHTML=esc(L.tryAgain)+(q.h?'<small>💡 '+q.h+'</small>':'');
+      bubble.textContent=pick(L.comfort); mood('sad');
+      setTimeout(function(){ if(phase==='retry') stage.setAttribute('data-mood','idle'); },1600);
+    } else {
+      st.total++; st.res[q.id]='fail';
+      phase='out'; card.setAttribute('data-state','out');
+      markRight(true);
+      fb.innerHTML=esc(L.answerIs)+' <span>'+answerText()+'</span>'+(q.x?'<small>'+q.x+'</small>':'');
+      bubble.textContent=pick(L.sadMsg); mood('sad'); playSad();
+      goBtn.textContent=L.next; goBtn.className='go next';
+    }
+  }
+  showTries(); save(); showStats(); showModes();
+}
+function markRight(reveal){
+  var k=q.k||'mc';
+  if(k==='mc'||k==='multi'){
+    var good=k==='mc'?[q.a]:q.a;
+    [].forEach.call(area.querySelectorAll('.cbtn'),function(b){
+      var i=+b.getAttribute('data-i'); b.disabled=true;
+      if(good.indexOf(i)>=0){ b.classList.add('good'); b.classList.remove('badc'); }
+      else if(reveal && (i===sel||multi.indexOf(i)>=0)) b.classList.add('badc');
+    });
+  } else if(k==='type'){ var t=$('typebox'); t.classList.add(reveal?'badc':'good'); t.readOnly=true; }
+  else { $('line').classList.add(reveal?'badc':'good'); [].forEach.call(area.querySelectorAll('.tile'),function(t){ t.disabled=true; }); }
+}
+function advance(){ advanceDeck(); save(); render(); var c=$('card'); if(window.innerWidth<820) c.scrollIntoView({behavior:'smooth',block:'start'}); }
+function goPress(){ if(phase==='ask'||phase==='retry') check(); else if(phase==='right'||phase==='out') advance(); }
+
+/* ---------- summary ---------- */
+function summary(){
+  setVisible(false); phase='done';
+  var set = st.mode==='mist' ? (st.mist?st.mist.ids.map(function(i){return BYID[i];}):[]) : list();
+  var ok1=set.filter(function(x){ return st.res[x.id]==='ok1'; }).length;
+  var bad=set.filter(function(x){ return st.res[x.id]==='fail'||st.res[x.id]==='ok2'; });
+  var pct=set.length?ok1/set.length:0, stars=pct>=.9?3:pct>=.7?2:pct>=.4?1:0;
+  $('qLabel').textContent=L.done; $('qCount').textContent=''; $('barFill').style.width='100%';
+  var h='<div class="summary"><p class="big">'+esc(L.finished)+'</p><p class="stars" aria-label="'+stars+' / 3">'+'★★★'.slice(0,stars)+'<span style="color:#dee2e6">'+'★★★'.slice(0,3-stars)+'</span></p>';
+  h+='<p><b>'+ok1+' / '+set.length+'</b> '+esc(L.firstTry)+'</p>';
+  if(bad.length) h+='<p>'+esc(L.toPractice)+'</p><ul>'+bad.slice(0,12).map(function(x){ return '<li>'+chName(x.ch)+' #'+x.n+': '+esc(strip(x.q)).slice(0,70)+'</li>'; }).join('')+(bad.length>12?'<li>…</li>':'')+'</ul>';
+  h+='<div class="row">'+(mistakes().length?'<button type="button" id="sumMist">'+esc(L.practiceMist)+'</button>':'')+'<button type="button" id="sumAgain">'+esc(L.again)+'</button></div></div>';
+  $('qtext').style.display=''; $('qtext').innerHTML=h;
+  if($('sumMist')) $('sumMist').addEventListener('click',function(){ st.mode='mist'; st.mist=null; save(); render(); });
+  $('sumAgain').addEventListener('click',function(){
+    if(st.mode==='mist'){ st.mist=null; st.mode='test'; }
+    else { st.pos[st.ch]=0; list().forEach(function(x){ if(st.res[x.id]!=='fail'&&st.res[x.id]!=='ok2') delete st.res[x.id]; }); }
+    save(); render();
+  });
+  bubble.textContent=stars>=2?L.bigWin:L.keepGoing; mood(stars>=2?'happy':'idle'); if(stars>=2){ playHappy(); confetti(40); }
+}
+function strip(h){ var d=document.createElement('div'); d.innerHTML=h; return d.textContent; }
+
+/* ---------- controls ---------- */
+buildSeg();
+if(SUBJ) $('segSubj').addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b) return; var sj=SUBJ.filter(function(x){ return x.id===b.getAttribute('data-v'); })[0]; st.ch=sj.ch[0]; if(st.mode==='mist') st.mode='test'; save(); render(); });
+$('segCh').addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b) return; st.ch=b.getAttribute('data-v'); if(st.mode==='mist') st.mode='test'; save(); render(); });
+$('segMode').addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b||b.disabled) return; var m=b.getAttribute('data-v'); if(m==='mist') st.mist=null; st.mode=m; save(); render(); });
+goBtn.addEventListener('click',goPress);
+var soundBtn=$('sound');
+function showSound(){ soundBtn.setAttribute('aria-pressed',st.sound?'true':'false'); soundBtn.textContent=st.sound?L.soundOn:L.soundOff; }
+soundBtn.addEventListener('click',function(){ st.sound=!st.sound; save(); showSound(); });
+$('reset').addEventListener('click',function(){ if(!confirm(L.resetAsk)) return; var s=st.sound; st={v:1,ch:st.ch,mode:'test',points:0,streak:0,right:0,total:0,sound:s,pos:{},res:{},rd:{},mist:null}; save(); render(); });
+document.addEventListener('keydown',function(e){
+  if(!kamus.hidden){ if(e.key==='Escape') closeKamus(); return; }
+  var mmEl=$('mmap'); if(mmEl&&!mmEl.hidden) return;
+  if(e.target.tagName==='INPUT') return;
+  if(e.key==='Enter'&&!e.target.closest('button')){ e.preventDefault(); goPress(); }
+  if(/^[a-d]$/i.test(e.key)&&(q&&(q.k||'mc')==='mc')){ var bs=area.querySelectorAll('.cbtn'), b=bs['abcd'.indexOf(e.key.toLowerCase())]; if(b&&!b.disabled) pickChoice(b); }
+});
+
+/* ---------- vocabulary drawer (meanings only, never the answers) ---------- */
+var kamus=$('kamus'), kback=$('kback'), kfab=$('kfab'), ksearch=$('ksearch'), kch='cur', lastFocus=null;
+function kchips(){
+  var opts=[['cur',L.vThis]].concat(CH.map(function(c){ return [c.id,c.name]; })).concat([['all',L.vAll]]);
+  $('kchips').innerHTML=opts.map(function(o){ return '<button type="button" data-v="'+o[0]+'" aria-pressed="'+(kch===o[0])+'">'+esc(o[1])+'</button>'; }).join('');
+}
+function drawKamus(){
+  var want=kch==='cur'?(q?q.ch:st.ch):kch, s=norm(ksearch.value);
+  var items=GAME.VOCAB.filter(function(v){ return (want==='all'||v.c===want) && (!s || norm(v.w).indexOf(s)>=0 || norm(v.m).indexOf(s)>=0); });
+  if(!items.length){ $('kbody').innerHTML='<p class="none">'+esc(L.vNone)+'</p>'; return; }
+  var groups=[], by={};
+  items.forEach(function(v){ var g=(want==='all'?chName(v.c)+' · ':'')+v.g; if(!by[g]){ by[g]=[]; groups.push(g); } by[g].push(v); });
+  $('kbody').innerHTML=groups.map(function(g){ return '<h3>'+esc(g)+'</h3><dl>'+by[g].map(function(v){ return '<dt>'+esc(v.w)+'</dt><dd>'+esc(v.m)+'</dd>'; }).join('')+'</dl>'; }).join('');
+}
+function openKamus(){ lastFocus=document.activeElement; kchips(); drawKamus(); kamus.hidden=false; kback.hidden=false; kfab.setAttribute('aria-expanded','true'); ksearch.focus(); }
+function closeKamus(){ kamus.hidden=true; kback.hidden=true; kfab.setAttribute('aria-expanded','false'); if(lastFocus) lastFocus.focus(); }
+kfab.addEventListener('click',function(){ kamus.hidden?openKamus():closeKamus(); });
+kback.addEventListener('click',closeKamus); $('kclose').addEventListener('click',closeKamus);
+ksearch.addEventListener('input',drawKamus);
+$('kchips').addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b) return; kch=b.getAttribute('data-v'); kchips(); drawKamus(); });
+
+/* ---------- mind map ---------- */
+if(GAME.MAP){
+  var mm=$('mmap'), mmback=$('mmback'), mmCh=null, MMCOL=['#e8590c','#1c7ed6','#2f9e44','#ae3ec9','#f08c00','#0c8599','#e64980'];
+  function mmNode(n,depth){
+    if(typeof n==='string') return '<li class="mm-leaf">'+n+'</li>';
+    return '<li class="mm-sub"><span class="mm-subt">'+n.t+'</span>'+(n.c?'<ul>'+n.c.map(function(x){ return mmNode(x,depth+1); }).join('')+'</ul>':'')+'</li>';
+  }
+  function drawMap(){
+    var id=mmCh||(q?q.ch:(/^all/.test(st.ch)?(SUBJ?subjOf(st.ch).ch[0]:CH[0].id):st.ch)), M=GAME.MAP[id];
+    var pool=SUBJ?CH:CH;
+    $('mmchips').innerHTML=pool.map(function(c){ return '<button type="button" data-v="'+c.id+'" aria-pressed="'+(c.id===id)+'">'+esc(chName(c.id))+'</button>'; }).join('');
+    $('mmbody').innerHTML='<div class="mm-root">'+M.t+'</div><div class="mm-grid">'+M.c.map(function(b,i){
+      var col=MMCOL[i%MMCOL.length];
+      return '<details class="mm-br" open style="--c:'+col+'"><summary>'+b.t+'</summary><ul>'+(b.c||[]).map(function(x){ return mmNode(x,1); }).join('')+'</ul></details>';
+    }).join('')+'</div>';
+  }
+  function openMap(){ mmCh=null; drawMap(); mm.hidden=false; mmback.hidden=false; $('mmclose').focus(); }
+  function closeMap(){ mm.hidden=true; mmback.hidden=true; }
+  $('mapBtn').addEventListener('click',openMap); $('mmclose').addEventListener('click',closeMap); mmback.addEventListener('click',closeMap);
+  $('mmchips').addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b) return; mmCh=b.getAttribute('data-v'); drawMap(); });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&!mm.hidden) closeMap(); });
+}
+
+showSound(); render();
+
+})();
+</script>
+</body>
+</html>
