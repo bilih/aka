@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Koko si Kakatua · Seni & Komputer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--sky:#effaf5;--surface:#fff;--ink:#2b2157;--muted:#5c6b63;--coral:#ff5c8a;--teal:#2f9e44;--teal-dark:#237032;--sun:#ffc93c;--grape:#7048e8;
+--ok:#0b8f6a;--ok-soft:#d6f8ea;--bad:#d6336c;--bad-soft:#ffe3ec;--line:#b2f2bb;--btn:#f8fff9;--btn-line:#b2f2bb;--vis:#fbfffc;
+--font-display:"Fredoka","Trebuchet MS",system-ui,sans-serif;--font-body:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif}
+.cbtn[aria-pressed="true"]{background:#f3f0ff !important}
+.stage{background:linear-gradient(#a5d8ff 0,#d0ebff 58%,#8ce99a 58%,#51cf66 100%)}
+.stage[data-mood="sad"]{background:linear-gradient(#ced4da 0,#e9ecef 58%,#b2c8b5 58%,#94ad98 100%)}
+.stage .sunb{position:absolute;right:24px;top:20px;width:58px;height:58px;border-radius:50%;background:#ffd43b}
+.stage .hill{position:absolute;bottom:-70px;width:70%;height:150px;border-radius:50%;background:#40c057;z-index:1}
+.stage .deco{position:absolute;font-size:40px;z-index:2}
+.whole{transform-origin:50% 100%;animation:bob 2.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-4px) rotate(-1deg)}}
+.crest{transform-box:fill-box;transform-origin:50% 100%}
+.stage[data-mood="happy"] .crest{animation:crest .5s ease-in-out 4}
+@keyframes crest{50%{transform:scaleY(1.25) rotate(-4deg)}}
+.stage[data-mood="sad"] .crest{transform:rotate(18deg) scaleY(.8)}
+.stage[data-mood="happy"] .whole{animation:dance .5s ease-in-out 4}
+@keyframes dance{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-26px) rotate(-6deg)}75%{transform:translateY(-26px) rotate(6deg)}}
+.stage[data-mood="sad"] .whole{animation:droop 2.4s ease-in-out infinite}
+@keyframes droop{0%,100%{transform:translateY(6px) rotate(3deg)}50%{transform:translateY(8px) rotate(4deg)}}
+.buddy{width:min(64%,250px)}
+@media (max-width:820px){ .stage{min-height:290px} .buddy{width:min(52%,210px)} }
+
+
+[hidden]{display:none !important}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--sky);color:var(--ink);font-family:var(--font-body);font-weight:500;font-size:17px;line-height:1.4;padding:16px}
+h1{font-family:var(--font-display);margin:0;line-height:1.1;font-size:32px;font-weight:700}
+h1 a{color:inherit;text-decoration:none}
+p{margin:0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:none}
+button:focus-visible,input:focus-visible{outline:4px solid var(--grape);outline-offset:2px}
+.page{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px}
+.home{font-size:15px;font-weight:800;color:var(--muted);text-decoration:none;display:block;margin-bottom:2px}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill{background:var(--surface);border-radius:999px;padding:6px 16px 6px 8px;display:flex;align-items:center;gap:8px;font-weight:800;font-variant-numeric:tabular-nums;border:3px solid var(--line)}
+.pill i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-family:var(--font-display);color:#fff;font-size:16px}
+.pill small{font-size:13px;color:var(--muted);font-weight:700;display:block;line-height:1}
+.pill b{font-family:var(--font-display);font-size:20px;line-height:1.1;display:block}
+.p-points i{background:var(--coral)} .p-streak i{background:var(--grape)} .p-right i{background:var(--teal)} .p-stars i{background:var(--sun);color:var(--ink)}
+.opts{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.seg{display:flex;flex-wrap:wrap;background:var(--surface);border-radius:14px;padding:4px;gap:4px;border:3px solid var(--line)}
+.seg button{background:transparent;border-radius:10px;padding:7px 12px;font-weight:800;line-height:1.15;text-align:center}
+.seg button small{display:block;font-size:12px;font-weight:700;opacity:.75}
+.seg button[aria-pressed="true"]{background:var(--grape);color:#fff}
+.seg button[disabled]{opacity:.4;cursor:not-allowed}
+.opts .lab{font-weight:800;color:var(--muted);font-size:15px}
+.opt{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sound,.reset{background:var(--surface);border:3px solid var(--line);border-radius:14px;padding:9px 14px;font-weight:800}
+.sound[aria-pressed="true"]{border-color:var(--teal);color:var(--ok)}
+.reset{border-radius:12px;padding:6px 12px;font-size:15px}
+.game{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:14px;align-items:start}
+
+/* ---------- stage ---------- */
+.stage{position:sticky;top:12px;border-radius:24px;overflow:hidden;min-height:380px;border:3px solid var(--line)}
+.bubble{position:absolute;z-index:4;left:16px;top:16px;max-width:70%;background:var(--surface);border-radius:18px 18px 18px 4px;padding:10px 14px;font-weight:800;border:3px solid var(--line)}
+.stage[data-mood="happy"] .bubble{border-color:var(--ok);color:var(--ok)}
+.stage[data-mood="sad"] .bubble{border-color:var(--bad);color:var(--bad)}
+.buddy{position:absolute;left:50%;bottom:22px;width:min(62%,250px);transform:translateX(-50%);z-index:3}
+.buddy svg{width:100%;height:auto;display:block;overflow:visible}
+.face{display:none}
+.stage[data-mood="idle"] .f-idle,.stage[data-mood="happy"] .f-happy,.stage[data-mood="sad"] .f-sad{display:block}
+.whole,.tear,.eye{transform-box:fill-box}
+.eye{fill:#1f2330} .shine{fill:#fff} .blush{fill:var(--coral);opacity:.5}
+.stroke{fill:none;stroke:#1f2330;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.smile{fill:#7a2038;stroke:#1f2330;stroke-width:3;stroke-linejoin:round}
+.tear{fill:#a5d8ff}
+.stage[data-mood="sad"] .tear{animation:tear 1.4s ease-in infinite}
+.stage[data-mood="idle"] .eye{animation:blink 4s infinite;transform-origin:center}
+@keyframes tear{0%{transform:translateY(0) scale(.4);opacity:0}20%{opacity:1;transform:translateY(2px) scale(1)}100%{transform:translateY(30px) scale(1);opacity:0}}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+.bit{position:absolute;z-index:5;left:50%;top:50%;width:14px;height:14px;border-radius:4px;animation:burst 1.1s ease-out forwards;pointer-events:none}
+@keyframes burst{0%{transform:translate(0,0) rotate(0) scale(.4);opacity:1}100%{transform:translate(var(--dx),var(--dy)) rotate(var(--r)) scale(1);opacity:0}}
+.meter{position:absolute;z-index:4;left:16px;right:16px;bottom:10px;height:10px;border-radius:99px;background:rgba(255,255,255,.55);overflow:hidden}
+.meter span{display:block;height:100%;background:var(--sun);border-radius:99px;transition:width .4s}
+
+/* ---------- card ---------- */
+.card{background:var(--surface);border-radius:24px;padding:18px;display:flex;flex-direction:column;gap:12px;border:3px solid var(--line);min-width:0}
+.qhead{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:800;color:var(--muted);font-size:15px}
+.bar{height:10px;border-radius:99px;background:#f1f3f5;overflow:hidden}
+.bar span{display:block;height:100%;background:var(--teal);border-radius:99px;transition:width .3s}
+.sec{font-size:13px;font-weight:800;color:var(--grape);text-transform:uppercase;letter-spacing:.04em}
+.story{background:#fffbea;border:3px solid #ffe08a;border-radius:16px;padding:10px 14px}
+.story summary{font-weight:800;cursor:pointer;color:#8a5a00}
+.story p{margin-top:8px;font-size:17px;line-height:1.55}
+.story p+p{margin-top:6px}
+.qtext{font-family:var(--font-display);font-weight:600;font-size:22px;line-height:1.3;text-wrap:pretty}
+.qtext u{text-decoration-thickness:3px;text-decoration-color:var(--coral)}
+.blank{display:inline-block;min-width:70px;border-bottom:3px solid var(--grape);margin:0 4px}
+.qvis{display:flex;justify-content:center;overflow-x:auto;background:var(--vis);border:2px dashed var(--line);border-radius:16px;padding:10px}
+.qvis:empty{display:none}
+.qvis svg{max-width:100%;height:auto}
+.scene{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.scene div{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:78px}
+.scene span{font-size:46px;line-height:1.1}
+.scene b{font-size:14px;font-weight:800;text-align:center}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:8px}
+.choices.two{grid-template-columns:1fr 1fr}
+.cbtn{background:var(--btn);border:3px solid var(--btn-line);border-radius:16px;padding:11px 12px;font-weight:800;font-size:18px;line-height:1.25;min-height:54px;display:flex;gap:10px;align-items:center;text-align:left}
+.cbtn b{font-family:var(--font-display);color:var(--grape);flex:none}
+.cbtn:hover:not([disabled]){filter:brightness(.97)}
+.cbtn[aria-pressed="true"]{border-color:var(--grape);background:#f0ebff;color:var(--grape)}
+.cbtn.good{border-color:var(--ok);background:var(--ok-soft);color:var(--ok)}
+.cbtn.badc{border-color:var(--bad);background:var(--bad-soft);color:var(--bad);text-decoration:line-through;cursor:not-allowed}
+.cbtn .ck{flex:none;width:24px;height:24px;border-radius:7px;border:3px solid #adb5bd;background:#fff;display:grid;place-items:center;font-style:normal}
+.cbtn[aria-pressed="true"] .ck{background:var(--grape);border-color:var(--grape)}
+.cbtn[aria-pressed="true"] .ck::after{content:"✓";color:#fff;font-weight:900;font-size:15px}
+.choices.two .cbtn{justify-content:center;font-family:var(--font-display);font-size:21px;text-align:center}
+.mhint{font-size:14px;color:var(--muted);font-weight:700;text-align:center}
+.typebox{width:100%;font-size:22px;font-weight:800;padding:12px 14px;border-radius:14px;border:3px solid var(--btn-line);background:var(--btn)}
+.typebox.good{border-color:var(--ok);background:var(--ok-soft)}
+.typebox.badc{border-color:var(--bad);background:var(--bad-soft)}
+.line{min-height:60px;border:3px dashed var(--btn-line);border-radius:14px;padding:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:#fff}
+.line:empty::before{content:attr(data-ph);color:var(--muted);font-weight:700;font-size:15px;padding-left:6px}
+.line.good{border-style:solid;border-color:var(--ok);background:var(--ok-soft)}
+.line.badc{border-style:solid;border-color:var(--bad);background:var(--bad-soft)}
+.tiles{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px}
+.tile{background:var(--btn);border:3px solid var(--btn-line);border-radius:12px;padding:6px 12px;font-weight:800;font-size:19px;box-shadow:0 3px 0 var(--btn-line)}
+.tile[disabled]{opacity:.25;box-shadow:none;cursor:default}
+.line .tile{background:#f0ebff;border-color:var(--grape);box-shadow:0 3px 0 var(--grape)}
+.feedback{min-height:48px;text-align:center;font-weight:800;border-radius:14px;padding:8px 12px;display:grid;place-items:center;text-wrap:pretty}
+.feedback:empty{min-height:0;padding:0}
+.feedback small{display:block;font-weight:700;color:var(--ink);margin-top:4px;font-size:15px}
+.card[data-state="right"] .feedback{color:var(--ok);background:var(--ok-soft)}
+.card[data-state="wrong"] .feedback,.card[data-state="out"] .feedback{color:var(--bad);background:var(--bad-soft)}
+.card[data-state="nudge"] .feedback{color:#8a5a00;background:#fff3cc}
+.tries{display:flex;gap:6px;justify-content:center;font-size:20px}
+.go{background:var(--teal);color:#fff;border-radius:16px;padding:12px 0;font-family:var(--font-display);font-weight:600;font-size:22px;border-bottom:4px solid var(--teal-dark);width:100%}
+.go.next{background:var(--coral);border-bottom-color:#d93e6c}
+.go:active{transform:translateY(2px);border-bottom-width:2px}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;color:var(--muted);font-size:15px}
+.summary{text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center;padding:12px 0}
+.summary .big{font-family:var(--font-display);font-size:30px;font-weight:700}
+.summary .stars{font-size:52px;color:#f5b400;letter-spacing:6px}
+.summary .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.summary .row button{background:var(--teal);color:#fff;border-radius:14px;padding:12px 18px;font-family:var(--font-display);font-size:19px;font-weight:600}
+.summary .row button+button{background:var(--grape)}
+.summary ul{text-align:left;margin:0;padding:10px 14px 10px 32px;background:var(--bad-soft);border-radius:14px;font-size:15px;font-weight:700;max-width:100%}
+.summary li+li{margin-top:4px}
+
+/* ---------- vocabulary drawer ---------- */
+.kfab{position:fixed;z-index:40;right:16px;bottom:16px;background:var(--grape);color:#fff;border-radius:999px;padding:12px 20px;font-family:var(--font-display);font-size:19px;font-weight:600;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.kback{position:fixed;inset:0;z-index:45;background:rgba(20,20,40,.3)}
+.kamus{position:fixed;z-index:50;top:0;right:0;bottom:0;width:min(420px,92vw);background:var(--surface);display:flex;flex-direction:column;border-left:3px solid var(--line);box-shadow:-10px 0 30px rgba(0,0,0,.2)}
+.khead{padding:14px 16px 10px;display:flex;flex-direction:column;gap:8px;border-bottom:3px solid var(--line)}
+.khead .r{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.khead h2{font-family:var(--font-display);margin:0;font-size:24px}
+.kclose{background:var(--bad-soft);color:var(--bad);border-radius:12px;padding:6px 12px;font-weight:800}
+.ksearch{width:100%;padding:9px 12px;border-radius:12px;border:3px solid var(--line);font-weight:700}
+.kchips{display:flex;flex-wrap:wrap;gap:6px}
+.kchips button{background:#f1f3f5;border-radius:999px;padding:4px 12px;font-weight:800;font-size:14px}
+.kchips button[aria-pressed="true"]{background:var(--grape);color:#fff}
+.kbody{overflow-y:auto;padding:8px 16px 24px;flex:1}
+.kbody h3{font-family:var(--font-display);font-size:17px;margin:14px 0 6px;color:var(--grape)}
+.kbody dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 12px}
+.kbody dt{font-weight:800}
+.kbody dd{margin:0;color:var(--muted);font-weight:700}
+.kbody .none{color:var(--muted);font-weight:700;margin-top:12px}
+.knote{font-size:13px;color:var(--muted);font-weight:700}
+
+@media (max-width:820px){
+  body{padding:12px 12px 80px}
+  h1{font-size:26px}
+  .game{grid-template-columns:minmax(0,1fr)}
+  .stage{position:relative;top:0;min-height:220px}
+  .buddy{width:min(40%,170px);bottom:18px}
+  .bubble{font-size:14px;max-width:56%;padding:8px 11px}
+  .stage .buddy{left:auto;right:5%;transform:none}
+  .qtext{font-size:20px}
+  .kamus{top:auto;left:0;width:auto;max-height:80vh;border-left:none;border-top:3px solid var(--line);border-radius:22px 22px 0 0}
+}
+@media (prefers-reduced-motion: reduce){
+  *{animation:none !important}
+  .bit{display:none}
+}
+
+/* ---------- mind map ---------- */
+.mapbtn{background:var(--surface);border:3px solid var(--grape);color:var(--grape);border-radius:14px;padding:9px 14px;font-weight:800}
+.mmap{position:fixed;z-index:50;inset:3vh 3vw;background:var(--surface);border-radius:24px;display:flex;flex-direction:column;border:3px solid var(--line);box-shadow:0 10px 40px rgba(0,0,0,.3)}
+.mmap .khead{border-radius:24px 24px 0 0}
+.mmbody{overflow-y:auto;padding:14px 16px 28px;flex:1}
+.mm-root{margin:0 auto 14px;max-width:420px;text-align:center;background:var(--grape);color:#fff;font-family:var(--font-display);font-size:24px;font-weight:700;border-radius:20px;padding:12px 18px;box-shadow:0 5px 0 rgba(0,0,0,.18)}
+.mm-grid{display:grid;align-items:start;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:12px}
+.mm-br{border:3px solid var(--c);border-radius:18px;background:#fff;overflow:hidden}
+.mm-br summary{background:var(--c);color:#fff;font-family:var(--font-display);font-weight:600;font-size:19px;padding:8px 14px;cursor:pointer}
+.mm-br ul{margin:0;padding:8px 12px 10px 30px}
+.mm-br li{margin:4px 0;font-weight:700;font-size:16px}
+.mm-br li::marker{color:var(--c)}
+.mm-subt{font-weight:800;color:var(--c)}
+.mm-sub ul{padding:2px 0 2px 22px}
+.mm-sub li{font-weight:600;font-size:15px}
+@media (max-width:820px){ .mmap{inset:2vh 2vw} }
+
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="top">
+    <div><a class="home" href="index.html">← Semua permainan</a><h1>🦜 Koko si Kakatua · Seni & Komputer</h1></div>
+    <div class="pills" aria-label="Score">
+      <div class="pill p-points"><i aria-hidden="true">P</i><span><small>Poin</small><b id="sPoints">0</b></span></div>
+      <div class="pill p-streak"><i aria-hidden="true">S</i><span><small>Beruntun</small><b id="sStreak">0</b></span></div>
+      <div class="pill p-right"><i aria-hidden="true">&#10003;</i><span><small>Benar</small><b id="sRight">0</b></span></div>
+      <div class="pill p-stars"><i aria-hidden="true">&#9733;</i><span><small>Bintang</small><b id="sStars">0</b></span></div>
+    </div>
+  </header>
+
+  <div class="opts">
+    <div class="opt"><span class="lab" id="labSubj">Pelajaran</span>
+      <div class="seg" id="segSubj" role="group" aria-labelledby="labSubj"></div></div>
+    <div class="opt"><span class="lab" id="labCh">Bab</span>
+      <div class="seg" id="segCh" role="group" aria-labelledby="labCh"></div></div>
+    <div class="opt"><span class="lab" id="labMode">Mode</span>
+      <div class="seg" id="segMode" role="group" aria-labelledby="labMode">
+        <button type="button" data-v="test">Ujian (urut)</button>
+        <button type="button" data-v="rand">Latihan acak</button>
+        <button type="button" data-v="mist" id="mistBtn">Soal salahku</button>
+      </div></div>
+    <button type="button" class="mapbtn" id="mapBtn">🧠 Peta konsep</button>
+    <button type="button" class="sound" id="sound" aria-pressed="true">Sound</button>
+  </div>
+
+  <main class="game">
+    <section class="stage" id="stage" data-mood="idle" aria-label="Koko si kakatua">
+      <span class="sunb" aria-hidden="true"></span>
+      <span class="hill" style="left:-15%" aria-hidden="true"></span><span class="hill" style="right:-20%;bottom:-80px" aria-hidden="true"></span>
+      <span class="deco" style="left:6%;bottom:40px" aria-hidden="true">🎨</span>
+      <span class="deco" style="right:7%;bottom:44px;font-size:34px" aria-hidden="true">💻</span>
+      <span class="deco" style="left:9%;bottom:150px;font-size:30px" aria-hidden="true">🪁</span>
+      <div class="buddy"><svg viewBox="0 -8 300 258" role="img" aria-labelledby="buddyT"><title id="buddyT">Koko si kakatua</title>
+<g class="whole">
+ <path d="M126 196 Q112 232 122 246 Q136 232 140 206 Z" fill="#f1f3f5" stroke="#ced4da" stroke-width="3"/>
+ <path d="M150 200 Q150 238 164 248 Q170 228 162 200 Z" fill="#f8f9fa" stroke="#ced4da" stroke-width="3"/>
+ <ellipse cx="150" cy="148" rx="56" ry="66" fill="#fff" stroke="#ced4da" stroke-width="3"/>
+ <ellipse cx="150" cy="164" rx="34" ry="44" fill="#f8f9fa"/>
+ <path d="M96 132 Q84 176 112 204 Q126 178 120 136 Z" fill="#f1f3f5" stroke="#ced4da" stroke-width="3"/>
+ <path d="M204 132 Q216 176 188 204 Q174 178 180 136 Z" fill="#f1f3f5" stroke="#ced4da" stroke-width="3"/>
+ <path d="M104 152 q6 20 10 34 M196 152 q-6 20 -10 34" stroke="#fff3bf" stroke-width="5" fill="none" stroke-linecap="round"/>
+ <rect x="20" y="206" width="260" height="16" rx="8" fill="#8d5a2b"/>
+ <path d="M40 206 q-14 -16 -2 -26 q8 12 2 26z M262 206 q14 -18 2 -28 q-8 12 -2 28z" fill="#37b24d"/>
+ <g fill="#868e96"><path d="M128 206 q-8 6 -10 14 M136 206 q0 8 -2 14 M164 206 q0 8 2 14 M172 206 q8 6 10 14" stroke="#868e96" stroke-width="6" stroke-linecap="round" fill="none"/></g>
+ <g class="crest">
+  <path d="M138 44 Q112 4 104 26 Q118 30 134 52 Z" fill="#ffd43b" stroke="#f59f00" stroke-width="2.5"/>
+  <path d="M146 40 Q132 -6 118 10 Q134 18 142 48 Z" fill="#ffe066" stroke="#f59f00" stroke-width="2.5"/>
+  <path d="M152 40 Q154 -8 138 2 Q148 16 148 46 Z" fill="#ffd43b" stroke="#f59f00" stroke-width="2.5"/>
+  <path d="M158 42 Q176 4 160 2 Q158 20 152 46 Z" fill="#ffe066" stroke="#f59f00" stroke-width="2.5"/>
+ </g>
+ <circle cx="150" cy="80" r="44" fill="#fff" stroke="#ced4da" stroke-width="3"/>
+ <circle cx="130" cy="78" r="12" fill="#d0ebff"/><circle cx="170" cy="78" r="12" fill="#d0ebff"/>
+ <circle class="blush" cx="118" cy="98" r="7"/><circle class="blush" cx="182" cy="98" r="7"/>
+ <g class="face f-idle"><circle class="eye" cx="130" cy="78" r="6.5"/><circle class="shine" cx="132.5" cy="75.5" r="2.3"/><circle class="eye" cx="170" cy="78" r="6.5"/><circle class="shine" cx="172.5" cy="75.5" r="2.3"/></g>
+ <g class="face f-happy"><path class="stroke" d="M122 80 q8 -11 16 0 M162 80 q8 -11 16 0"/><path d="M142 106 q8 16 16 0 z" fill="#ff8fab" stroke="#495057" stroke-width="2.5"/></g>
+ <g class="face f-sad"><path class="stroke" d="M120 66 l14 5 M180 66 l-14 5"/><circle class="eye" cx="130" cy="80" r="6"/><circle class="eye" cx="170" cy="80" r="6"/><path class="tear" d="M126 90 q-6 10 0 14 q6 -4 0 -14z"/></g>
+ <path d="M138 90 Q150 82 162 90 Q162 108 150 116 Q142 112 140 104 Q146 104 150 100 Q144 98 138 90 Z" fill="#495057"/>
+ <path d="M142 92 Q150 88 158 92" stroke="#868e96" stroke-width="2" fill="none" stroke-linecap="round"/>
+</g></svg>
+</div>
+      <p class="bubble" id="bubble"></p>
+      <div class="meter" title="Soal yang sudah benar"><span id="meter" style="width:0%"></span></div>
+    </section>
+
+    <section class="card" id="card" data-state="ask" aria-label="Question">
+      <div class="qhead"><span id="qLabel"></span><span id="qCount"></span></div>
+      <div class="bar"><span id="barFill" style="width:0%"></span></div>
+      <div class="sec" id="qsec"></div>
+      <div id="storyBox"></div>
+      <div class="qtext" id="qtext" aria-live="polite"></div>
+      <div class="qvis" id="qvis"></div>
+      <div id="answerArea"></div>
+      <div class="tries" id="tries" aria-hidden="true"></div>
+      <p class="feedback" id="feedback" aria-live="assertive"></p>
+      <button type="button" class="go" id="go">Check</button>
+      <div class="foot">
+        <span>2 kesempatan per soal: benar di percobaan pertama 10 poin, kedua 5 poin. Setelah 2 kali salah, Koko menunjukkan jawabannya.</span>
+        <button type="button" class="reset" id="reset">Ulang skor</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<button type="button" class="kfab" id="kfab" aria-expanded="false" aria-controls="kamus"><span aria-hidden="true">&#128214;</span> Kamus</button>
+<div class="kback" id="kback" hidden></div>
+<aside class="kamus" id="kamus" hidden role="dialog" aria-modal="true" aria-labelledby="kTitle">
+  <div class="khead">
+    <div class="r"><h2 id="kTitle">📖 Kamus kata sulit</h2><button type="button" class="kclose" id="kclose">Tutup ✕</button></div>
+    <input class="ksearch" id="ksearch" type="search" placeholder="Cari kata…" aria-label="Cari kata…">
+    <div class="kchips" id="kchips"></div>
+    <p class="knote">Hanya arti kata sulit — jawabannya tetap kamu cari sendiri, ya!</p>
+  </div>
+  <div class="kbody" id="kbody"></div>
+</aside>
+
+<div class="kback" id="mmback" hidden></div>
+<aside class="mmap" id="mmap" hidden role="dialog" aria-modal="true" aria-labelledby="mmTitle">
+  <div class="khead">
+    <div class="r"><h2 id="mmTitle">🧠 Peta Konsep</h2><button type="button" class="kclose" id="mmclose">Tutup ✕</button></div>
+    <div class="kchips" id="mmchips"></div>
+  </div>
+  <div class="mmbody" id="mmbody"></div>
+</aside>
+<script>
+(function(){
+var $=function(id){return document.getElementById(id);};
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function pick(a){ return a[Math.floor(Math.random()*a.length)]; }
+function shuffle(a){ a=a.slice(); for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)), t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+function svg(w,h,inner,label){ return '<svg viewBox="0 0 '+w+' '+h+'" width="'+w+'" role="img" aria-label="'+esc(label)+'">'+inner+'</svg>'; }
+var T=function(x,y,s,o){ o=o||{}; return '<text x="'+x+'" y="'+y+'" text-anchor="'+(o.a||'middle')+'" font-family="Nunito,sans-serif" font-weight="'+(o.w||800)+'" font-size="'+(o.s||14)+'" fill="'+(o.c||'#2b2157')+'">'+s+'</text>'; };
+function scene(items){ return '<div class="scene">'+items.map(function(it){ return '<div><span>'+it[0]+'</span>'+(it[1]?'<b>'+esc(it[1])+'</b>':'')+'</div>'; }).join('')+'</div>'; }
+var B='<span class="blank"></span>';
+/* ---------------- gambar bantu (SVG) ---------------- */
+function mk(x,y,l){ return '<circle cx="'+x+'" cy="'+y+'" r="12" fill="#ff5c8a" stroke="#fff" stroke-width="2"/>'+T(x,y+5,l,{c:'#fff',s:14}); }
+function tree(x,y,s){ return '<rect x="'+(x-s*0.08)+'" y="'+(y-s*0.55)+'" width="'+(s*0.16)+'" height="'+(s*0.55)+'" fill="#8d5a2b"/><circle cx="'+x+'" cy="'+(y-s*0.7)+'" r="'+(s*0.32)+'" fill="#2f9e44"/>'; }
+function PERSP(lab){
+  var h='<rect width="320" height="80" fill="#d0ebff"/><rect y="80" width="320" height="110" fill="#b2f2bb"/>';
+  h+='<polygon points="112,190 208,190 162,80 158,80" fill="#868e96"/><path d="M160 190 L160 80" stroke="#fff" stroke-width="3" stroke-dasharray="10 8"/>';
+  [0,0.38,0.62,0.78,0.89].forEach(function(t){ var s=46*(1-t)+5, yl=190-t*110; h+=tree(92+t*64,yl,s)+tree(228-t*64,yl,s); });
+  h+='<line x1="0" y1="80" x2="320" y2="80" stroke="#1c7ed6" stroke-width="3"/><circle cx="160" cy="80" r="5" fill="#e03131"/>';
+  if(lab) h+='<path d="M160 74 L160 56" stroke="#ff5c8a" stroke-width="2"/>'+mk(160,44,'A')+mk(296,64,'B');
+  return svg(320,190,h,'Gambar jalan dengan pohon di kiri dan kanan');
+}
+function RAIL(){
+  var h='<rect width="320" height="70" fill="#e7f5ff"/><rect y="70" width="320" height="130" fill="#f1f3f5"/>';
+  for(var i=0;i<9;i++){ var t=1-Math.pow(0.78,i), y=196-t*124, w=(1-t)*150+6; h+='<rect x="'+(160-w/2-10)+'" y="'+(y-3)+'" width="'+(w+20)+'" height="'+Math.max(2,6*(1-t))+'" fill="#a1887f"/>'; }
+  h+='<path d="M90 200 L158 70 M230 200 L162 70" stroke="#495057" stroke-width="5"/><line x1="0" y1="70" x2="320" y2="70" stroke="#adb5bd" stroke-width="2"/>';
+  return svg(320,200,h,'Rel kereta api yang makin jauh makin menyempit');
+}
+function COMIC(lab){
+  var h=T(170,22,'Nino dan Rehan',{s:17});
+  h+='<rect x="18" y="34" width="148" height="190" fill="#fff9db" stroke="#212529" stroke-width="3"/><rect x="176" y="34" width="148" height="190" fill="#e7f5ff" stroke="#212529" stroke-width="3"/>';
+  /* panel 1 */
+  h+='<rect x="20" y="170" width="144" height="52" fill="#b2f2bb"/>'+tree(140,176,60);
+  h+='<circle cx="54" cy="140" r="13" fill="#e8b48a"/><rect x="42" y="153" width="24" height="34" rx="8" fill="#1c7ed6"/>';
+  h+='<circle cx="98" cy="140" r="13" fill="#c98f63"/><rect x="86" y="153" width="24" height="34" rx="8" fill="#2f9e44"/>';
+  h+='<ellipse cx="80" cy="80" rx="54" ry="22" fill="#fff" stroke="#212529" stroke-width="2"/><path d="M64 98 L58 124 L78 100" fill="#fff" stroke="#212529" stroke-width="2"/><path d="M62 98 L78 100" stroke="#fff" stroke-width="4"/>'+T(80,85,'Ayo main!',{s:14});
+  /* panel 2 */
+  h+='<rect x="178" y="170" width="144" height="52" fill="#b2f2bb"/><rect x="228" y="110" width="70" height="62" fill="#ffc9c9"/><polygon points="220,112 263,80 306,112" fill="#c92a2a"/><rect x="254" y="138" width="18" height="34" fill="#8d5a2b"/>';
+  h+='<circle cx="206" cy="146" r="12" fill="#e8b48a"/><rect x="195" y="158" width="22" height="30" rx="8" fill="#1c7ed6"/><path d="M216 162 l14 -16" stroke="#e8b48a" stroke-width="6" stroke-linecap="round"/>';
+  h+='<ellipse cx="250" cy="62" rx="58" ry="20" fill="#fff" stroke="#212529" stroke-width="2"/><path d="M220 78 L208 124 L236 80" fill="#fff" stroke="#212529" stroke-width="2"/><path d="M218 78 L236 80" stroke="#fff" stroke-width="4"/>'+T(250,67,'Besok lagi, ya!',{s:13});
+  if(lab) h+=mk(52,20,'A')+mk(34,160,'B')+mk(148,70,'C')+mk(300,150,'D')+mk(330,232,'E');
+  return svg(344,244,h,'Komik dua panel berjudul Nino dan Rehan');
+}
+function KITE(lab){
+  var h='<polygon points="110,15 185,85 110,190 35,85" fill="#74c0fc" stroke="#1c7ed6" stroke-width="3"/>';
+  h+='<path d="M110 15 L110 190 M35 85 L185 85" stroke="#8d5a2b" stroke-width="5" stroke-linecap="round"/>';
+  h+='<path d="M110 190 q-14 10 0 18 q14 8 0 16 q-12 6 4 14" stroke="#f06595" stroke-width="7" fill="none" stroke-linecap="round"/>';
+  if(lab) h+=mk(110,48,'A')+mk(150,128,'B')+mk(140,220,'C');
+  return svg(220,240,h,'Layang-layang berbentuk belah ketupat dengan ekor');
+}
+function MOTIF(kind){
+  var h='<rect x="2" y="2" width="236" height="96" fill="#fff" stroke="#212529" stroke-width="3"/>';
+  if(kind==='sisik'){ for(var r=0;r<4;r++) for(var c=0;c<10;c++){ var x=10+c*24+(r%2?12:0), y=22+r*20; if(x<228){ h+='<path d="M'+(x-12)+' '+y+' a12 12 0 0 1 24 0" fill="none" stroke="#212529" stroke-width="2"/><circle cx="'+x+'" cy="'+(y-5)+'" r="2" fill="#212529"/>'; } } }
+  if(kind==='melinjo'){ [40,120,200].forEach(function(x){ [36,24,12].forEach(function(s){ h+='<polygon points="'+x+','+(50-s)+' '+(x+s)+',50 '+x+','+(50+s)+' '+(x-s)+',50" fill="none" stroke="#212529" stroke-width="3"/>'; }); h+='<circle cx="'+x+'" cy="50" r="3" fill="#212529"/>'; }); h+='<path d="M2 2 L40 50 L2 98 M238 2 L200 50 L238 98 M80 2 L120 50 L80 98 M160 2 L120 50 L160 98" fill="none" stroke="#212529" stroke-width="2"/>'; }
+  if(kind==='iris'){ var p='M14 50'; for(var i=0;i<14;i++) p+=' l7 '+(i%2?-14:14)+' l7 0'; h+='<path d="'+p+'" fill="none" stroke="#212529" stroke-width="3"/>'; }
+  return svg(240,100,h,'Contoh motif');
+}
+function MAIL(hl){
+  var rows={from:[40,'From'],to:[70,'To'],subject:[100,'Subject']};
+  var h='<rect x="2" y="2" width="336" height="226" rx="10" fill="#fff" stroke="#adb5bd" stroke-width="2"/><rect x="2" y="2" width="336" height="28" rx="10" fill="#e7f5ff"/>'+T(16,21,'Pesan Baru',{a:'start',s:14});
+  Object.keys(rows).forEach(function(k){ var y=rows[k][0]; h+='<line x1="12" y1="'+(y+24)+'" x2="328" y2="'+(y+24)+'" stroke="#dee2e6" stroke-width="2"/>'+T(16,y+17,rows[k][1],{a:'start',s:13,c:'#868e96'}); });
+  h+=T(320,87,'Cc  Bcc',{a:'end',s:12,c:'#868e96'});
+  h+=T(16,150,'Halo, apa kabar?',{a:'start',s:13,w:600,c:'#495057'});
+  h+='<rect x="14" y="196" width="72" height="24" rx="12" fill="#1971c2"/>'+T(50,213,'Send',{c:'#fff',s:13})+T(110,214,'📎',{s:16});
+  var box={from:[8,36,324,30],to:[8,66,260,30],subject:[8,96,324,30],cc:[262,70,68,24],body:[8,128,324,62],send:[10,192,80,32],attach:[96,194,28,28]}[hl];
+  if(box) h+='<rect x="'+box[0]+'" y="'+box[1]+'" width="'+box[2]+'" height="'+box[3]+'" rx="8" fill="none" stroke="#ff5c8a" stroke-width="4"/>'+mk(Math.min(box[0]+box[2]+4,326),box[1]+4,'?');
+  return svg(340,230,h,'Tampilan menulis e-mail baru');
+}
+/* lembar kerja: o={cols,rows,data:{A1:'..'},sel:'B4',range:['B',2,'D',5],cw:{A:110}} */
+function XL(o){
+  var L='ABCDEFG', cols=o.cols||5, rows=o.rows||6, rh=24, hw=28, xs=[hw], cw=o.cw||{};
+  for(var i=0;i<cols;i++) xs.push(xs[i]+(cw[L[i]]||64));
+  var W=xs[cols]+2, H=rh*(rows+1)+2, h='<rect width="'+W+'" height="'+H+'" fill="#fff"/>';
+  function cx(c){ return xs[L.indexOf(c)]; }
+  if(o.range){ var r=o.range; h+='<rect x="'+cx(r[0])+'" y="'+(r[1]*rh)+'" width="'+(xs[L.indexOf(r[2])+1]-cx(r[0]))+'" height="'+((r[3]-r[1]+1)*rh)+'" fill="#868e96" opacity=".55"/>'; }
+  h+='<rect width="'+W+'" height="'+rh+'" fill="#e9ecef"/><rect width="'+hw+'" height="'+H+'" fill="#e9ecef"/>';
+  for(i=0;i<cols;i++) h+=T((xs[i]+xs[i+1])/2,17,L[i],{s:13,c:'#495057'});
+  for(var r2=1;r2<=rows;r2++) h+=T(hw/2,r2*rh+17,String(r2),{s:13,c:'#495057'});
+  for(i=0;i<=cols;i++) h+='<line x1="'+xs[i]+'" y1="0" x2="'+xs[i]+'" y2="'+H+'" stroke="#ced4da"/>';
+  for(r2=0;r2<=rows+1;r2++) h+='<line x1="0" y1="'+(r2*rh)+'" x2="'+W+'" y2="'+(r2*rh)+'" stroke="#ced4da"/>';
+  Object.keys(o.data||{}).forEach(function(k){ var c=k[0], n=+k.slice(1), v=o.data[k], num=/^[=\d]/.test(v)&&!/^=/.test(v); h+=T(num?xs[L.indexOf(c)+1]-5:cx(c)+5,n*rh+17,esc(v),{a:num?'end':'start',s:12,w:700}); });
+  if(o.sel){ var c=o.sel[0], n=+o.sel.slice(1); h+='<rect x="'+cx(c)+'" y="'+(n*rh)+'" width="'+(xs[L.indexOf(c)+1]-cx(c))+'" height="'+rh+'" fill="none" stroke="#2f9e44" stroke-width="3.5"/>'; }
+  return svg(W,H,h,'Lembar kerja Microsoft Excel');
+}
+var JAJAN={cols:4,rows:7,cw:{A:130,B:70,C:70},data:{A1:'Keterangan',B1:'Terima',C1:'Keluar',A3:'Uang jajan',B3:'15000',A4:'Beli es buah',C4:'5000',A5:'Beli roti cokelat',C5:'4000',A6:'Beli roti keju',C6:'5000',A7:'Jumlah pengeluaran'},sel:'C7'};
+var JAJAN2={cols:4,rows:8,cw:{A:140,B:70,C:70},data:{A1:'Keterangan',B1:'Terima',C1:'Keluar',A3:'Uang dari Ibu',B3:'20000',A4:'Beli jus jeruk',C4:'2000',A5:'Beli nasi goreng',C5:'5000',A6:'Jumlah pengeluaran',C6:'7000',A8:'Sisa uang'},sel:'B8'};
+var TOKO={cols:4,rows:9,cw:{A:110,B:84,C:66,D:90},data:{A1:'Nama Barang',B1:'Harga Satuan',C1:'Jumlah',D1:'Total Harga',A2:'Kertas karton',B2:'2000',C2:'4',D2:'8000',A3:'Spidol warna',B3:'3000',C3:'3',A4:'Kertas warna',B4:'7000',C4:'2',A5:'Lem',B5:'2500',C5:'2',A7:'Jumlah Biaya',A8:'Pembayaran',A9:'Kembalian'}};
+var STORIES={};
+
+var BANK={
+/* =================== SENI BAB 1: PERSPEKTIF & KOMIK =================== */
+'s1':[
+ {s:'Perspektif',q:'Perspektif merupakan cara menggambar sebuah objek menurut …',o:['pandangan mata penggambar','warna kesukaan penggambar','ukuran kertas gambar','bentuk benda dari atas saja'],a:0},
+ {s:'Perspektif',q:'Pada gambar perspektif, benda yang <b>dekat</b> dengan mata kita tampak …',o:['lebih besar','lebih kecil','sama besar','tidak terlihat'],a:0},
+ {s:'Perspektif',q:'Pada gambar perspektif, benda yang <b>jauh</b> dari mata kita tampak …',o:['lebih kecil','lebih besar','lebih terang','lebih tebal'],a:0},
+ {s:'Perspektif',q:'Pedoman saat membuat gambar perspektif yaitu …',o:['garis horizon dan titik hilang','balon kata dan panel','tekstur nyata dan tekstur semu','judul dan tokoh'],a:0},
+ {s:'Garis horizon',q:'Garis horizon merupakan garis yang menunjukkan …',o:['ketinggian mata pengamat atau batas pandangan mata terjauh','tepi kertas gambar','jalan yang paling dekat','bayangan benda'],a:0},
+ {s:'Titik hilang',q:'Titik hilang merupakan …',o:['titik terjauh dari jangkauan mata kita','titik paling dekat dengan mata','titik di pojok kertas','titik tempat menulis judul'],a:0},
+ {s:'Perspektif',q:'Perhatikan gambar. Titik yang ditunjuk huruf <b>A</b> disebut …',v:PERSP(true),o:['titik hilang','garis horizon','panel','latar'],a:0,h:'Semua garis jalan dan pohon “menghilang” di titik ini.'},
+ {s:'Perspektif',q:'Perhatikan gambar. Garis mendatar yang ditunjuk huruf <b>B</b> disebut …',v:PERSP(true),o:['garis horizon','titik hilang','garis tepi','balon kata'],a:0},
+ {s:'Garis horizon',q:'Garis horizon digambar berupa garis …',o:['mendatar','tegak','miring','melingkar'],a:0},
+ {s:'Titik hilang',q:'Titik hilang ditentukan (diletakkan) pada …',o:['garis horizon','pojok bawah kertas','luar kertas','balon kata'],a:0},
+ {s:'Perspektif',k:'build',q:'Susun langkah menggambar dengan prinsip perspektif.',w:['membuat garis horizon (garis mendatar)','menentukan titik hilang pada garis horizon','menggambar garis bantu menuju titik hilang','menggambar benda: dekat besar, jauh kecil']},
+ {s:'Garis horizon',q:'Menurut glosarium, horizon artinya …',o:['kaki langit; cakrawala','matahari terbenam','awan tebal','tanah lapang'],a:0},
+ {s:'Perspektif',q:'Perhatikan gambar rel kereta. Makin jauh, kedua rel tampak …',v:RAIL(),o:['makin menyempit lalu bertemu di titik hilang','makin melebar','tetap sama lebar','terputus-putus'],a:0},
+ {s:'Perspektif',q:'Pohon-pohon di pinggir jalan pada gambar perspektif digambar …',v:PERSP(false),o:['makin kecil saat makin jauh','makin besar saat makin jauh','semuanya sama besar','hanya di satu sisi jalan'],a:0},
+ {s:'Perspektif',q:'Mengapa gedung yang jauh terlihat lebih kecil daripada gedung yang dekat?',o:['karena jaraknya lebih jauh dari mata kita','karena gedungnya memang kecil','karena warnanya pudar','karena gedungnya rusak'],a:0},
+ {s:'Perspektif',q:'Satria mengamati bentuk meja dari berbagai sisi sebelum menggambar dengan perspektif. Sikap Satria menunjukkan bahwa ia …',o:['teliti dan cermat','malas','ceroboh','terburu-buru'],a:0},
+ {s:'Unsur komik',q:'Komik terdiri atas …',o:['gambar dan tulisan','tulisan saja','gambar saja','angka dan tabel'],a:0},
+ {s:'Unsur komik',q:'Gambar dan tulisan pada komik dikemas dalam beberapa …',o:['panel','titik hilang','tekstur','rangka'],a:0},
+ {s:'Unsur komik',q:'Gambar dalam komik biasanya berupa …',o:['tokoh dalam cerita','tabel angka','huruf besar','peta'],a:0},
+ {s:'Unsur komik',q:'Tulisan pada komik dapat berupa percakapan para tokoh di dalam …',o:['balon kata','panel kosong','judul','latar'],a:0},
+ {s:'Unsur komik',k:'multi',q:'Pilih SEMUA yang termasuk <b>unsur komik</b>.',o:['judul','tokoh','balon kata','latar','panel','titik hilang','tekstur semu'],a:[0,1,2,3,4],x:'Unsur komik: judul, tokoh, balon kata, latar, dan panel.'},
+ {s:'Unsur komik',q:'Perhatikan komik. Bagian yang ditunjuk huruf <b>A</b> disebut …',v:COMIC(true),o:['judul','tokoh','latar','panel'],a:0},
+ {s:'Unsur komik',q:'Perhatikan komik. Bagian yang ditunjuk huruf <b>B</b> disebut …',v:COMIC(true),o:['tokoh','judul','balon kata','panel'],a:0},
+ {s:'Unsur komik',q:'Perhatikan komik. Bagian yang ditunjuk huruf <b>C</b> disebut …',v:COMIC(true),o:['balon kata','latar','judul','tokoh'],a:0},
+ {s:'Unsur komik',q:'Perhatikan komik. Rumah yang ditunjuk huruf <b>D</b> (tempat terjadinya cerita) disebut …',v:COMIC(true),o:['latar','tokoh','panel','judul'],a:0},
+ {s:'Unsur komik',q:'Perhatikan komik. Kotak bergaris tebal yang ditunjuk huruf <b>E</b> disebut …',v:COMIC(true),o:['panel','balon kata','latar','garis horizon'],a:0},
+ {s:'Unsur komik',q:'Latar dalam komik menunjukkan …',o:['tempat atau suasana terjadinya cerita','nama tokoh','judul cerita','percakapan tokoh'],a:0},
+ {s:'Unsur komik',q:'Pada komik “Nino dan Rehan”, tulisan <b>Nino dan Rehan</b> di bagian atas adalah unsur …',o:['judul','tokoh','latar','balon kata'],a:0},
+ {s:'Unsur komik',k:'type',q:'Ketik nama unsur komik tempat menuliskan percakapan tokoh.',a:['balon kata','balon'],h:'Bentuknya seperti balon dengan ekor yang menunjuk ke tokoh.'},
+ {s:'Unsur komik',q:'Menurut glosarium, komik adalah …',o:['cerita bergambar yang umumnya mudah dicerna dan lucu','gambar pemandangan tanpa cerita','tulisan panjang tanpa gambar','gambar yang dibuat dengan cetak'],a:0},
+ {s:'Komik & perspektif',q:'Pada panel komik, dua anak yang berjalan menjauh digambar kecil. Hal ini menunjukkan komik tersebut menerapkan prinsip …',o:['perspektif','tekstur','kolase','frottage'],a:0},
+ {s:'Membuat komik',q:'Karya yang dibuat dengan menempelkan potongan berbagai bahan (misalnya gambar dari majalah) pada permukaan gambar disebut …',o:['kolase','sketsa','frottage','tekstur'],a:0},
+ {s:'Membuat komik',q:'Rani menggunting gambar dari majalah, menyusunnya sesuai imajinasinya menjadi cerita baru, lalu menambah gambar dengan spidol. Sikap Rani menunjukkan bahwa ia …',o:['kreatif','pemalas','ceroboh','pemarah'],a:0}
+],
+/* =================== SENI BAB 2: KERAJINAN DARI BARANG BEKAS =================== */
+'s2':[
+ {s:'Pengertian',q:'Kerajinan tangan merupakan produk yang dibuat menggunakan …',o:['keterampilan tangan tanpa bantuan mesin','mesin pabrik','komputer','robot'],a:0},
+ {s:'Pengertian',q:'Barang bekas merupakan barang yang …',o:['sudah tidak digunakan lagi','baru dibeli dari toko','masih dibungkus plastik','belum pernah dipakai'],a:0},
+ {s:'Pengertian',q:'Kerajinan tangan disebut juga karya <b>manual</b>. Manual artinya …',o:['dilakukan dengan tangan','dibuat oleh mesin','dibuat di komputer','dibeli di pasar'],a:0},
+ {s:'Pengertian',q:'Boneka ayam dari benang wol termasuk kerajinan tangan dari barang …',o:['baru','bekas','alam','logam'],a:0},
+ {s:'Pengertian',q:'Celengan dari botol bekas termasuk kerajinan tangan dari barang …',o:['bekas','baru','mahal','pabrik'],a:0},
+ {s:'Pemanfaatan',k:'multi',q:'Botol plastik bekas dapat dijadikan … (pilih SEMUA yang benar)',o:['pot tanaman','celengan','tempat pensil','mainan robot','buku tulis','baju seragam'],a:[0,1,2,3]},
+ {s:'Jenis barang bekas',k:'multi',q:'Pilih SEMUA yang termasuk <b>barang bekas</b>.',o:['botol plastik bekas','kardus bekas','kaleng bekas','kain bekas','koran bekas','buah segar','sepatu baru dari toko'],a:[0,1,2,3,4]},
+ {s:'Jenis barang bekas',q:'Barang bekas berbahan <b>plastik</b> contohnya …',o:['botol air mineral','koran','kaleng susu','kain perca'],a:0},
+ {s:'Jenis barang bekas',q:'Barang bekas berbahan <b>kertas</b> contohnya …',o:['koran dan kardus','botol dan sedotan','kaleng dan tutup botol','kain perca'],a:0},
+ {s:'Jenis barang bekas',q:'Barang bekas berbahan <b>logam</b> contohnya …',o:['kaleng','kardus','sedotan','koran'],a:0},
+ {s:'Jenis barang bekas',q:'Sisa kain dari penjahit disebut …',o:['kain perca','kertas krep','kardus','kertas minyak'],a:0},
+ {s:'Pemanfaatan',q:'Papan nomor rumah pada buku dibuat dari barang bekas berupa …',v:scene([['🔢','papan nomor rumah']]),o:['stik es krim','kaleng','botol kaca','sedotan'],a:0},
+ {s:'Pemanfaatan',q:'Helikopter mainan, bus mainan, dan kue mainan pada buku dibuat dari …',o:['barang bekas','barang baru yang mahal','tanah liat','kayu jati'],a:0},
+ {s:'Menyiapkan barang bekas',q:'Sebelum digunakan, botol plastik bekas sebaiknya …',o:['dicuci, lalu dikeringkan','langsung dipakai walau kotor','dibakar','dibuang ke sungai'],a:0},
+ {s:'Menyiapkan barang bekas',q:'Barang bekas seperti kain bekas cukup … sebelum digunakan.',o:['dilap saja','dicat','direbus','digunting kecil-kecil'],a:0},
+ {s:'3R',q:'3R adalah singkatan dari …',o:['Reduce, Reuse, Recycle','Read, Run, Rest','Rapi, Rajin, Ramah','Rumah, Ruang, Rak'],a:0},
+ {s:'3R',q:'<b>Reduce</b> artinya …',o:['mengurangi penggunaan barang yang dapat menjadi sampah','menggunakan kembali','mendaur ulang','membuang sampah'],a:0},
+ {s:'3R',q:'<b>Reuse</b> artinya …',o:['menggunakan kembali barang yang masih bisa dipakai','mengurangi sampah','mendaur ulang','membakar sampah'],a:0},
+ {s:'3R',q:'<b>Recycle</b> artinya …',o:['mendaur ulang sampah menjadi barang baru','menggunakan kembali','mengurangi sampah','menimbun sampah'],a:0},
+ {s:'3R',q:'Lala membawa botol minum sendiri ke sekolah agar tidak membeli air dalam kemasan. Lala melakukan …',o:['Reduce','Reuse','Recycle','Repair'],a:0},
+ {s:'3R',q:'Ibu memakai lagi kantong belanja yang kemarin untuk belanja hari ini. Ibu melakukan …',o:['Reuse','Reduce','Recycle','Return'],a:0},
+ {s:'3R',q:'Kertas bekas dihancurkan menjadi bubur kertas, lalu dibuat menjadi kertas baru. Kegiatan ini disebut …',o:['Recycle','Reuse','Reduce','Repeat'],a:0},
+ {s:'Pemanfaatan',q:'Manfaat membuat kerajinan tangan dari barang bekas adalah …',o:['mengurangi sampah dan menjaga lingkungan','menambah sampah','membuat rumah kotor','menghabiskan uang'],a:0},
+ {s:'Rancangan',q:'Sebelum membuat suatu karya, sebaiknya kita membuat … terlebih dahulu.',o:['rancangan','pameran','kolase','frottage'],a:0},
+ {s:'Rancangan',q:'Rancangan karya kerajinan dapat dibuat dengan …',o:['tulisan sederhana atau sketsa sederhana','foto saja','video','lagu'],a:0},
+ {s:'Rancangan',q:'Menurut glosarium, sketsa artinya …',o:['lukisan cepat; gambar rancangan','pola tekstur','alat untuk memotong','barang bekas'],a:0},
+ {s:'Rancangan',q:'Pada rancangan celengan gajah, bahan utama yang digunakan adalah …',o:['botol plastik','kaleng bekas','kain perca','bambu'],a:0},
+ {s:'Rancangan',k:'multi',q:'Rancangan celengan gajah: pilih SEMUA yang termasuk <b>alat</b>.',o:['pensil','penghapus','cutter','gunting','botol plastik','kertas karton'],a:[0,1,2,3],x:'Botol plastik, kertas karton, tutup botol, dan mata mainan adalah <b>bahan</b>.'},
+ {s:'Rancangan',q:'Rancangan “Tempat Pensil Lukis” memakai bahan …',o:['kaleng bekas dan cat akrilik','botol plastik dan lem','kardus dan krayon','kain dan benang'],a:0},
+ {s:'Rancangan',q:'Pada rancangan tempat pensil lukis, kuas, palet, pensil, dan cutter termasuk …',o:['alat','bahan','motif','tekstur'],a:0},
+ {s:'Sikap',q:'Cika akan membuat bunga dari sedotan. Ia menyiapkan alat dan bahan sendiri. Sikap Cika menunjukkan bahwa ia …',o:['mandiri','manja','malas','ceroboh'],a:0},
+ {s:'Pemanfaatan',q:'Jingga membuat bingkai foto dari gulungan kertas bekas. Apa kegunaan kerajinan buatan Jingga?',o:['tempat memajang foto','tempat menyimpan uang','pot tanaman','tempat minum'],a:0},
+ {s:'Sikap',q:'Saat menggunakan cutter dan gunting, kita harus …',o:['berhati-hati agar tidak terluka','bercanda sambil memotong','mengarahkannya ke teman','melemparnya'],a:0}
+],
+/* =================== SENI BAB 3: TEKSTUR =================== */
+'s3':[
+ {s:'Pengertian',q:'Kasar dan halus merupakan contoh …',o:['tekstur','warna','titik hilang','motif'],a:0},
+ {s:'Pengertian',q:'Tekstur adalah …',o:['sifat permukaan suatu benda, misalnya kasar atau halus','warna suatu benda','ukuran kertas','bentuk tokoh komik'],a:0},
+ {s:'Pengertian',q:'Untuk mengetahui tekstur suatu benda, kita dapat … permukaannya.',o:['meraba','mencium','mendengar','menjilat'],a:0},
+ {s:'Jenis tekstur',q:'Tekstur dapat dikelompokkan menjadi dua jenis, yaitu …',o:['tekstur nyata dan tekstur semu','tekstur besar dan kecil','tekstur baru dan bekas','tekstur dekat dan jauh'],a:0},
+ {s:'Jenis tekstur',q:'Permukaan yang <b>terlihat kasar</b> dan <b>diraba juga kasar</b> termasuk tekstur …',o:['nyata','semu','buatan','cetak'],a:0},
+ {s:'Jenis tekstur',q:'Permukaan yang <b>terlihat halus</b> dan <b>diraba halus</b> termasuk tekstur …',o:['nyata','semu','frottage','cetak'],a:0},
+ {s:'Jenis tekstur',q:'Permukaan yang <b>terlihat kasar</b> tetapi <b>diraba halus</b> termasuk tekstur …',o:['semu','nyata','alami','asli'],a:0},
+ {s:'Jenis tekstur',q:'Permukaan yang <b>terlihat halus</b> tetapi <b>diraba kasar</b> termasuk tekstur …',o:['semu','nyata','alami','buatan mesin'],a:0},
+ {s:'Jenis tekstur',q:'Menurut glosarium, <b>semu</b> artinya …',o:['tampak seperti asli, padahal bukan yang asli','benar-benar ada','sangat kasar','sangat halus'],a:0},
+ {s:'Jenis tekstur',q:'Foto kulit pohon di buku terlihat kasar, tetapi saat diraba kertasnya halus. Tekstur pada foto itu adalah tekstur …',o:['semu','nyata','alami','kasar'],a:0},
+ {s:'Terbentuknya tekstur',q:'Tekstur dapat terbentuk melalui proses …',o:['alami dan buatan','cetak dan potong','dekat dan jauh','cepat dan lambat'],a:0},
+ {s:'Terbentuknya tekstur',q:'Kulit pohon mangga secara nyata saat diraba terasa …',v:scene([['🌳','kulit pohon mangga']]),o:['kasar','halus','licin','lembek'],a:0},
+ {s:'Terbentuknya tekstur',q:'Tekstur kasar pada kulit pohon mangga terbentuk dari proses …',o:['alami','buatan manusia','cetak','frottage'],a:0},
+ {s:'Terbentuknya tekstur',q:'Gerabah secara nyata saat diraba terasa …',v:scene([['🏺','gerabah']]),o:['halus','kasar','berduri','basah'],a:0},
+ {s:'Terbentuknya tekstur',q:'Tekstur halus pada gerabah dibuat oleh …',o:['manusia','alam','hewan','angin'],a:0},
+ {s:'Contoh tekstur',q:'Manakah benda yang permukaannya terasa <b>halus</b>?',o:['kaca jendela','kulit pohon','amplas','batu bata'],a:0},
+ {s:'Contoh tekstur',q:'Manakah benda yang permukaannya terasa <b>kasar</b>?',o:['amplas','kaca','kelereng','piring keramik'],a:0},
+ {s:'Tekstur nyata',k:'multi',q:'Tekstur nyata dapat dibuat dari bahan alam. Pilih SEMUA contohnya.',o:['tanah liat','pasir','bubuk batu bata','serbuk kayu','krayon','cat air'],a:[0,1,2,3]},
+ {s:'Tekstur nyata',k:'multi',q:'Untuk membuat tekstur nyata dari bubuk kayu, kita menyiapkan … (pilih SEMUA)',o:['bubuk kayu','kertas','lem kayu','uang logam','wortel'],a:[0,1,2]},
+ {s:'Tekstur nyata',k:'build',q:'Susun langkah membuat tekstur nyata dari bubuk kayu.',w:['siapkan bubuk kayu, kertas, dan lem kayu','oleskan lem kayu pada kertas','tempelkan bubuk kayu pada olesan lem','tekstur nyata dari bubuk kayu sudah jadi']},
+ {s:'Tekstur nyata',q:'Tekstur dari bubuk kayu yang ditempel dengan lem, jika diraba terasa kasar. Tekstur ini termasuk tekstur …',o:['nyata','semu','cetak','jiplak'],a:0},
+ {s:'Tekstur semu',q:'Tekstur semu dapat dibuat dengan teknik …',o:['frottage','kolase','perspektif','menjahit'],a:0},
+ {s:'Tekstur semu',q:'Teknik <i>frottage</i> disebut juga teknik …',o:['menjiplak','menempel','mencetak','melipat'],a:0},
+ {s:'Tekstur semu',q:'Pada teknik frottage, benda seperti daun atau uang logam diletakkan …',o:['di bawah kertas, lalu kertas digosok dengan krayon','di atas kertas, lalu dicat','di dalam lem','di dalam air'],a:0},
+ {s:'Tekstur semu',q:'Galih menaruh uang logam di bawah kertas lalu menggosoknya dengan krayon. Teknik yang digunakan Galih adalah …',o:['frottage (menjiplak)','kolase','cetak dengan wortel','tekstur nyata dari pasir'],a:0},
+ {s:'Tekstur semu',q:'Hasil frottage uang logam Galih terlihat bergerigi tetapi diraba halus. Tekstur ini termasuk …',o:['tekstur semu','tekstur nyata','tekstur alami','tekstur kasar'],a:0},
+ {s:'Karya cetak',q:'Gambar burung merak dibuat dengan cara mencetak (mengecap). Tekstur yang terlihat pada karya cetak itu termasuk tekstur …',o:['semu','nyata','alami','kasar'],a:0,x:'Karya cetak terlihat bertekstur, tetapi kertasnya halus saat diraba.'},
+ {s:'Karya cetak',q:'Menurut glosarium, <b>cetak</b> artinya …',o:['cap; acuan','gambar cepat','pola hias','kain bekas'],a:0},
+ {s:'Karya cetak',q:'Satya ingin membuat acuan untuk karya cetak. Bahan yang ia gunakan adalah …',o:['wortel','kaleng','kertas minyak','bambu'],a:0},
+ {s:'Karya cetak',q:'Satya membuat bentuk acuan sesuai keinginannya sendiri, tanpa melihat contoh di buku. Sikap Satya menunjukkan bahwa ia …',o:['kreatif dan mandiri','malas','suka mencontek','ceroboh'],a:0}
+],
+/* =================== SENI BAB 4: MAINAN TRADISIONAL =================== */
+'s4':[
+ {s:'Mainan tradisional',q:'Layang-layang termasuk mainan …',o:['tradisional','elektronik','modern dari pabrik','digital'],a:0},
+ {s:'Mainan tradisional',q:'Selain layang-layang, contoh mainan tradisional yang dipelajari pada bab ini adalah …',o:['wayang','robot','mobil remote','gim komputer'],a:0},
+ {s:'Mainan tradisional',q:'Menurut glosarium, <b>tradisional</b> artinya …',o:['menurut tradisi (adat)','sangat modern','dibuat dari plastik','berasal dari luar negeri'],a:0},
+ {s:'Motif',q:'Menurut glosarium, <b>motif</b> artinya …',o:['pola; corak','ukuran','rangka','ekor'],a:0},
+ {s:'Motif',k:'multi',q:'Motif pada layang-layang bermacam-macam. Pilih SEMUA contohnya.',o:['motif garis','gambar wajah','gambar hewan','tulisan','titik hilang','garis horizon'],a:[0,1,2,3]},
+ {s:'Motif',q:'Banyak layang-layang juga menggunakan motif …',o:['daerah','komputer','angka','huruf asing'],a:0},
+ {s:'Motif daerah',q:'Motif <b>sisik melik</b> dan <b>melinjo</b> berasal dari daerah …',o:['Jawa','Kalimantan','Papua','Bali'],a:0},
+ {s:'Motif daerah',q:'Motif <b>iris pundak</b> dan <b>ombak sinapur karang</b> berasal dari daerah …',o:['Kalimantan','Jawa','Sumatra','Sulawesi'],a:0},
+ {s:'Motif daerah',q:'Motif yang bentuknya seperti sisik ikan di bawah ini bernama …',v:MOTIF('sisik'),o:['sisik melik','melinjo','iris pundak','ombak sinapur karang'],a:0},
+ {s:'Motif daerah',q:'Motif berbentuk belah ketupat bertumpuk di bawah ini bernama …',v:MOTIF('melinjo'),o:['melinjo','sisik melik','iris pundak','ombak sinapur karang'],a:0},
+ {s:'Motif daerah',q:'Motif garis zig-zag di bawah ini adalah motif <b>iris pundak</b>. Motif ini berasal dari …',v:MOTIF('iris'),o:['Kalimantan','Jawa','Bali','Papua'],a:0},
+ {s:'Bentuk',q:'Bentuk layang-layang ada yang dua dimensi, ada juga yang …',o:['tiga dimensi','empat dimensi','satu dimensi','tanpa dimensi'],a:0},
+ {s:'Bentuk',q:'Menurut glosarium, <b>dimensi</b> artinya …',o:['ukuran (panjang, lebar, tinggi, luas, dsb.)','warna','pola hias','bahan'],a:0},
+ {s:'Bentuk',q:'Layang-layang berbentuk segitiga bergambar wajah harimau menggunakan motif …',v:scene([['🐯','layang-layang harimau']]),o:['gambar hewan','tulisan','motif garis','gambar wajah manusia'],a:0},
+ {s:'Rancangan',q:'Sebelum membuat layang-layang, sebaiknya kita membuat … terlebih dahulu.',o:['rancangan','kolase','frottage','pameran'],a:0},
+ {s:'Bahan',q:'Pada rancangan, <b>rangka</b> layang-layang dibuat dari …',o:['bambu','kertas krep','kertas minyak','benang'],a:0},
+ {s:'Bahan',q:'Pada rancangan, <b>kover</b> (penutup) layang-layang dibuat dari …',o:['kertas minyak','bambu','kertas krep','kardus'],a:0},
+ {s:'Bahan',q:'Pada rancangan, <b>ekor</b> layang-layang dibuat dari …',o:['kertas krep','bambu','kertas minyak','kaleng'],a:0},
+ {s:'Alat',k:'multi',q:'Pilih SEMUA yang termasuk <b>alat</b> pada rancangan layang-layang.',o:['gunting','benang','lem','bambu','kertas minyak'],a:[0,1,2]},
+ {s:'Bagian layang-layang',q:'Perhatikan gambar. Bagian <b>A</b> (batang yang menyilang) disebut …',v:KITE(true),o:['rangka','kover','ekor','motif'],a:0},
+ {s:'Bagian layang-layang',q:'Perhatikan gambar. Bagian <b>B</b> (kertas penutup) disebut …',v:KITE(true),o:['kover','rangka','ekor','benang'],a:0},
+ {s:'Bagian layang-layang',q:'Perhatikan gambar. Bagian <b>C</b> disebut …',v:KITE(true),o:['ekor','rangka','kover','tali simpul'],a:0},
+ {s:'Membuat layang-layang',q:'Pada contoh di buku, bilah bambu yang disiapkan berjumlah 2 bilah dengan ukuran …',o:['35 cm','10 cm','1 meter','5 cm'],a:0},
+ {s:'Membuat layang-layang',q:'Dua bilah bambu disatukan menggunakan …',o:['tali','lem kertas','selotip','paku'],a:0},
+ {s:'Membuat layang-layang',k:'build',q:'Susun langkah membuat layang-layang.',w:['menyiapkan alat dan bahan','menyatukan dua bilah bambu dengan tali','mengaitkan benang pada ujung-ujung bambu','mengukur kertas menggunakan rangka','menggunting kertas sesuai ukuran rangka','menempelkan kertas ke rangka','menambahkan ekor dan tali simpul']},
+ {s:'Membuat layang-layang',q:'Kertas diukur menggunakan rangka layang-layang agar …',o:['ukurannya sesuai','warnanya bagus','kertasnya kuat','cepat kering'],a:0},
+ {s:'Membuat layang-layang',q:'Langkah terakhir membuat layang-layang adalah …',o:['menambahkan ekor dari kertas krep dan memberi tali simpul','menyatukan bambu','mengukur kertas','menyiapkan alat dan bahan'],a:0},
+ {s:'Sikap',q:'Saat menggunakan alat dan bahan untuk membuat layang-layang, kita harus …',o:['berhati-hati','tergesa-gesa','bercanda dengan gunting','membuang sisa bahan sembarangan'],a:0},
+ {s:'Wayang',q:'Wayang dapat menjadi sumber inspirasi untuk membuat …',o:['mainan tradisional','program komputer','e-mail','tabel'],a:0},
+ {s:'Wayang',q:'Menurut glosarium, wayang adalah …',o:['boneka tiruan orang yang dimanfaatkan untuk memerankan tokoh dalam pertunjukan','mainan yang diterbangkan','alat musik tradisional','hiasan dinding dari kaca'],a:0},
+ {s:'Wayang',k:'multi',q:'Pilih SEMUA jenis wayang yang disebut di buku.',o:['wayang kulit','wayang golek','wayang beber','congklak','layang-layang'],a:[0,1,2]},
+ {s:'Wayang',q:'Wayang yang terbuat dari kulit dan berbentuk pipih adalah wayang …',o:['kulit','golek','beber','orang'],a:0},
+ {s:'Wayang',q:'Wayang yang berbentuk boneka kayu tiga dimensi (memiliki badan dan kepala bulat) adalah wayang …',o:['golek','kulit','beber','kertas'],a:0},
+ {s:'Wayang',q:'Wayang yang berupa gambar cerita pada lembaran yang dibentangkan (dibeber) adalah wayang …',o:['beber','golek','kulit','hewan'],a:0},
+ {s:'Boneka wayang',k:'multi',q:'Rancangan boneka wayang naga: pilih SEMUA <b>bahan</b>nya.',o:['gelas kertas','tusuk sate','tali','kertas karton','mata mainan','kuas','palet'],a:[0,1,2,3,4],x:'Kuas dan palet adalah <b>alat</b>.'},
+ {s:'Boneka wayang',q:'Untuk mewarnai boneka wayang naga digunakan …',o:['cat akrilik atau cat poster dengan kuas','kertas krep','bubuk kayu','lem tembak'],a:0},
+ {s:'Boneka wayang',q:'Rancangan boneka wayang berguna untuk …',o:['memudahkan kita saat membuat boneka wayang','membuat boneka lebih berat','mengganti bahan','menghias kelas'],a:0},
+ {s:'Sikap',q:'Cakra, Azam, dan Zavi akan membuat boneka wayang bersama. Agar boneka wayangnya bagus, mereka sebaiknya …',o:['membagi tugas dan saling membantu','bekerja sendiri-sendiri','saling menyalahkan','menyerahkan semua kepada satu orang'],a:0}
+]
+};
+/* =================== KOMPUTER TOPIK 1: FILE & FOLDER =================== */
+BANK.k1=[
+ {s:'Pengantar TIK',q:'TIK adalah singkatan dari …',o:['Teknologi Informasi dan Komunikasi','Teknik Ilmu Komputer','Tulisan, Ilustrasi, Kata','Tabel Informasi Kelas'],a:0},
+ {s:'File & folder',q:'Lintang menyimpan buku dan mainan di laci-laci lemari. Di komputer, “laci” tempat menyimpan disebut …',o:['folder','file','e-mail','sel'],a:0},
+ {s:'File & folder',q:'Barang-barang yang disimpan di dalam “laci” komputer disebut …',o:['file','folder','desktop','slide'],a:0},
+ {s:'File & folder',q:'Folder adalah …',o:['tempat menyimpan dan mengelola file di komputer','kumpulan angka di Excel','surat elektronik','gambar pada slide'],a:0},
+ {s:'File & folder',q:'File adalah …',o:['kumpulan informasi berupa pekerjaan yang dibuat menggunakan software atau program','tempat menyimpan folder','tombol untuk mengirim e-mail','layar komputer'],a:0},
+ {s:'File & folder',k:'multi',q:'Pilih SEMUA jenis file yang ada di komputer.',o:['video','audio','gambar','teks','laci','lemari'],a:[0,1,2,3]},
+ {s:'File & folder',q:'Lintang memberi label nama pada setiap laci. Cara ini memudahkan Lintang ketika …',o:['mencari barang yang diinginkan','membeli mainan baru','meminjam buku','membersihkan lemari'],a:0},
+ {s:'File & folder',q:'Menyimpan file ke dalam folder yang benar dapat membantu kita …',o:['menemukan file dengan mudah dan cepat','menghapus file','mewarnai file','mengirim surat'],a:0},
+ {s:'File & folder',q:'Mengelola file di folder sendiri membuat file pekerjaan kita …',o:['tersimpan rapi dan tidak tercampur file orang lain','hilang','rusak','tercampur dengan file teman'],a:0},
+ {s:'Ekstensi',q:'Ekstensi file adalah …',o:['akhiran pada nama file yang menunjukkan jenis file','nama folder','ukuran layar','isi dari file'],a:0},
+ {s:'Ekstensi',q:'Contoh ekstensi untuk file <b>gambar</b> adalah …',o:['.png, .jpg, .bmp','.doc, .docx, .txt','.rtf, .txt, .doc','.xlsx, .pptx'],a:0},
+ {s:'Ekstensi',q:'Contoh ekstensi untuk file <b>teks</b> adalah …',o:['.doc, .docx, .rtf, .txt','.png, .jpg, .bmp','.mp3, .mp4','.jpg, .txt, .png'],a:0},
+ {s:'Ekstensi',q:'File <b>Lintang-kelas4-latihan2.docx</b> termasuk file …',o:['teks','gambar','video','audio'],a:0},
+ {s:'Ekstensi',q:'File <b>Lintang-kelas4-latihan1.jpg</b> termasuk file …',o:['gambar','teks','audio','video'],a:0},
+ {s:'Ekstensi',k:'multi',q:'Pilih SEMUA file yang termasuk file <b>gambar</b>.',o:['Kapal selam.jpg','Layar komputer.png','Latihan Wulan 1.txt','Latihan Wulan 2.docx'],a:[0,1]},
+ {s:'Ekstensi',k:'multi',q:'Pilih SEMUA file yang termasuk file <b>teks</b>.',o:['Latihan Wulan 1.txt','Latihan Wulan 2.docx','Kapal selam.jpg','Layar komputer.png'],a:[0,1]},
+ {s:'Ekstensi',q:'File bernama <b>pemandangan.bmp</b> termasuk file …',o:['gambar','teks','audio','folder'],a:0},
+ {s:'Ekstensi',q:'File bernama <b>cerita.rtf</b> termasuk file …',o:['teks','gambar','video','audio'],a:0},
+ {s:'Membuat folder',q:'Alat yang diperlukan untuk latihan membuat folder adalah komputer dengan sistem operasi …',o:['Windows','Excel','PowerPoint','Google Docs'],a:0},
+ {s:'Membuat folder',q:'Untuk membuat folder, kita klik kanan mouse pada Desktop, lalu pilih …',o:['New, lalu klik Folder','Delete','Send','Reply'],a:0},
+ {s:'Membuat folder',k:'build',q:'Susun langkah membuat folder di Desktop.',w:['klik kanan mouse pada Desktop','pilih New','klik Folder','ketikkan nama folder']},
+ {s:'Membuat folder',q:'Setelah ikon folder baru muncul di Desktop, kita …',o:['mengetikkan nama folder','mematikan komputer','mengirim e-mail','menghapus folder'],a:0},
+ {s:'Membuat folder',q:'Setelah selesai menggunakan komputer, jangan lupa …',o:['mematikan komputer (shut down)','mencabut kabel saat komputer menyala','meninggalkan komputer menyala','menghapus semua folder'],a:0},
+ {s:'Folder kelompok',q:'Pada latihan folder kelompok, folder “Kelompok 1” berisi …',o:['folder setiap anggota kelompok','file gambar saja','e-mail','tabel Excel'],a:0},
+ {s:'Folder kelompok',q:'Guru membuat folder kelas. Folder kelas itu berisi …',o:['folder-folder kelompok','satu file teks','lembar kerja Excel','slide presentasi'],a:0},
+ {s:'Folder kelompok',q:'Jika folder Lintang diklik, yang muncul adalah …',o:['file-file di dalam folder Lintang','semua e-mail Lintang','layar mati','folder Aldi'],a:0}
+];
+/* =================== KOMPUTER TOPIK 2: E-MAIL =================== */
+BANK.k2=[
+ {s:'Perangkat TIK',q:'Komputer merupakan contoh perangkat …',o:['TIK (teknologi informasi dan komunikasi)','olahraga','memasak','pertanian'],a:0},
+ {s:'Perangkat TIK',k:'multi',q:'Komputer dapat digunakan untuk … (pilih SEMUA)',o:['belajar','berkomunikasi','mengetik','menggambar','berhitung','mencuci baju'],a:[0,1,2,3,4]},
+ {s:'E-mail',q:'E-mail adalah singkatan dari …',o:['electronic mail','easy mail','extra mail','email letter'],a:0},
+ {s:'E-mail',q:'Dalam bahasa Indonesia, e-mail disebut juga …',o:['surel (surat elektronik)','surat pos','telegram','kartu pos'],a:0},
+ {s:'E-mail',q:'E-mail adalah sarana untuk berkirim surat melalui media …',o:['internet','kantor pos','radio','koran'],a:0},
+ {s:'E-mail',q:'Media internet untuk mengirim e-mail dapat berupa …',o:['komputer atau ponsel pintar (smartphone)','televisi saja','buku tulis','papan tulis'],a:0},
+ {s:'Alamat e-mail',q:'Seperti mengirim surat lewat pos, saat mengirim e-mail kita harus menuliskan …',o:['alamat e-mail orang yang dituju','alamat rumah lengkap','nomor telepon','tanggal lahir'],a:0},
+ {s:'Alamat e-mail',q:'Pada alamat <b>wulan@erlmail.com</b>, bagian <b>wulan</b> adalah …',o:['nama pengguna (username)','nama situs penyedia layanan e-mail','judul e-mail','nama folder'],a:0},
+ {s:'Alamat e-mail',q:'Pada alamat <b>wulan@erlmail.com</b>, bagian <b>erlmail.com</b> adalah …',o:['nama situs penyedia layanan e-mail','nama pengguna','nama file','alamat rumah'],a:0},
+ {s:'Alamat e-mail',q:'Contoh penulisan alamat e-mail yang benar adalah …',o:['hani2022@erlmail.com','hani2022.com','hani2022=com','hani2022.erlmail.com'],a:0},
+ {s:'Alamat e-mail',q:'Tanda yang selalu ada di antara nama pengguna dan nama situs pada alamat e-mail adalah …',o:['@','=','#','*'],a:0},
+ {s:'Bagian e-mail',q:'Bagian <b>From (Dari)</b> menunjukkan …',o:['nama dan alamat pengirim','nama dan alamat penerima','judul e-mail','isi pesan'],a:0},
+ {s:'Bagian e-mail',q:'Bagian <b>To (Kepada)</b> menunjukkan …',o:['nama dan alamat orang yang dituju','nama dan alamat pengirim','judul e-mail','lampiran'],a:0},
+ {s:'Bagian e-mail',q:'Bagian <b>Subject (Judul)</b> menunjukkan …',o:['judul e-mail yang akan dikirim','alamat pengirim','alamat penerima','tombol kirim'],a:0},
+ {s:'Bagian e-mail',q:'<b>Carbon copy (Cc)</b> digunakan untuk …',o:['mengirim e-mail yang sama ke beberapa orang','menghapus e-mail','membalas e-mail','menyimpan e-mail'],a:0},
+ {s:'Bagian e-mail',q:'<b>Blind carbon copy (Bcc)</b> digunakan untuk mengirim e-mail yang sama ke beberapa orang, tetapi …',o:['para penerima tidak akan melihat alamat e-mail satu sama lain','e-mailnya tidak terkirim','hanya bisa ke satu orang','isinya terhapus'],a:0},
+ {s:'Bagian e-mail',q:'<b>Attach files (Lampirkan berkas)</b> digunakan untuk …',o:['menambahkan berkas seperti dokumen, gambar, video, atau audio','menghapus e-mail','menulis judul','kembali ke kotak masuk'],a:0},
+ {s:'Bagian e-mail',q:'<b>Send (Kirim)</b> adalah perintah untuk …',o:['mengirim e-mail','menghapus e-mail','membalas e-mail','meneruskan e-mail'],a:0},
+ {s:'Bagian e-mail',q:'Perhatikan gambar. Kolom yang ditandai diisi dengan …',v:MAIL('to'),o:['alamat e-mail orang yang dituju','alamat pengirim','judul e-mail','isi pesan'],a:0},
+ {s:'Bagian e-mail',q:'Perhatikan gambar. Ikon penjepit kertas yang ditandai digunakan untuk …',v:MAIL('attach'),o:['melampirkan berkas','mengirim e-mail','menghapus e-mail','menulis judul'],a:0},
+ {s:'Bagian e-mail',q:'Perhatikan gambar. Tombol yang ditandai digunakan untuk …',v:MAIL('send'),o:['mengirim e-mail','menyimpan file','membuat folder','membalas e-mail'],a:0},
+ {s:'Menerima e-mail',q:'E-mail yang sudah dikirim akan sampai di … penerima.',o:['kotak masuk (inbox)','tempat sampah','folder Desktop','slide'],a:0},
+ {s:'Menerima e-mail',q:'<b>Back to Inbox</b> adalah tombol untuk …',o:['kembali ke kotak masuk, tempat semua surat yang diterima disimpan','menghapus e-mail','membalas surat','meneruskan surat'],a:0},
+ {s:'Menerima e-mail',q:'Tombol untuk menghapus e-mail adalah …',o:['Delete','Reply','Forward','Send'],a:0},
+ {s:'Menerima e-mail',q:'<b>Reply (Balas)</b> dipilih ketika kita ingin …',o:['membalas surat','menghapus surat','meneruskan surat ke orang lain','melampirkan berkas'],a:0},
+ {s:'Menerima e-mail',q:'<b>Forward (Teruskan)</b> dipilih ketika kita ingin …',o:['meneruskan surat kepada orang lain','membalas surat','menghapus surat','menyimpan surat'],a:0},
+ {s:'Menerapkan',q:'Dewi menerima e-mail pengumuman dari guru dan ingin mengirimkannya ke Sinta. Tombol yang dipilih Dewi adalah …',o:['Forward','Reply','Delete','Back to Inbox'],a:0},
+ {s:'Menerapkan',q:'Hani ingin mengirimkan foto liburannya bersama e-mail. Hani menggunakan …',o:['Attach files','Subject','Delete','Bcc'],a:0},
+ {s:'Menerapkan',q:'Wulan mengirim undangan ke banyak teman sekaligus, tetapi ia tidak ingin alamat e-mail temannya terlihat satu sama lain. Wulan memakai …',o:['Bcc','Cc','From','Subject'],a:0},
+ {s:'Keamanan',q:'Anak-anak boleh memiliki e-mail, tetapi sebaiknya …',o:['di bawah pengawasan orang tua','dipakai diam-diam','dibagikan kata sandinya ke semua orang','dipakai untuk mengirim pesan ke orang asing'],a:0}
+];
+/* =================== KOMPUTER TOPIK 3: PENGOLAH KATA & PRESENTASI =================== */
+BANK.k3=[
+ {s:'Pengolah kata',q:'Program pengolah kata adalah program komputer yang digunakan untuk …',o:['mengolah tulisan','menghitung angka','membuat folder','mengirim e-mail'],a:0},
+ {s:'Pengolah kata',k:'multi',q:'Pilih SEMUA contoh program <b>pengolah kata</b>.',o:['Microsoft Word','OpenOffice Writer','Google Docs','Microsoft Excel','Microsoft PowerPoint'],a:[0,1,2]},
+ {s:'Pengolah kata',q:'Microsoft Word adalah program pengolah kata yang …',o:['berbayar (harus dibeli) dari Microsoft','gratis dari Linux','daring dari Google','untuk menghitung angka'],a:0},
+ {s:'Pengolah kata',q:'OpenOffice Writer adalah program pengolah kata yang …',o:['gratis dari Linux, diunduh di openoffice.org','berbayar dari Microsoft','hanya ada di ponsel','untuk membuat presentasi'],a:0},
+ {s:'Pengolah kata',q:'Google Docs adalah aplikasi pengolah kata yang …',o:['daring (online) dari Google','berbayar dari Microsoft','gratis dari Linux','untuk menghitung angka'],a:0},
+ {s:'Pengolah kata',q:'Semua program dan aplikasi pengolah kata umumnya memiliki tampilan yang …',o:['mirip','sangat berbeda','tanpa tombol','hanya berisi angka'],a:0},
+ {s:'Bullets & numbering',q:'Fitur <b>Bullets</b> dan <b>Numbering</b> berguna untuk membuat …',o:['daftar','tabel angka','folder','e-mail'],a:0},
+ {s:'Bullets & numbering',q:'Daftar yang menggunakan <b>simbol</b> (misalnya ●) dibuat dengan fitur …',o:['Bullets','Numbering','WordArt','Sum'],a:0},
+ {s:'Bullets & numbering',q:'Daftar yang menggunakan <b>nomor</b> (1, 2, 3) dibuat dengan fitur …',o:['Numbering','Bullets','Picture','Chart'],a:0},
+ {s:'Bullets & numbering',q:'Rani membuat teks berikut. Fitur yang digunakan Rani adalah …',v:'<div style="text-align:left;font-weight:700"><b>Makanan di Kantin</b><br>• Roti<br>• Mi ayam<br>• Mi goreng<br>• Lontong sayur</div>',o:['Bullets','Numbering','WordArt','Sum'],a:0},
+ {s:'Bullets & numbering',q:'Adi membuat teks berikut. Fitur yang digunakan Adi adalah …',v:'<div style="text-align:left;font-weight:700"><b>Anggota Kelompok 2:</b><br>a. Adi<br>b. Bintang<br>c. Dewi<br>d. Rani</div>',o:['Numbering','Bullets','Insert Picture','Forward'],a:0},
+ {s:'Bullets & numbering',q:'Sebelum mengeklik ikon Bullets atau Numbering, bagian teks yang akan diberi daftar harus …',o:['diblok terlebih dahulu','dihapus','dicetak','dikirim'],a:0},
+ {s:'Fitur lain',k:'multi',q:'Atribut format huruf yang dapat diatur di Microsoft Word adalah … (pilih SEMUA)',o:['ukuran','jenis','warna','ekstensi file','alamat e-mail'],a:[0,1,2]},
+ {s:'Fitur lain',q:'Untuk menyisipkan gambar di Microsoft Word, kita klik menu … lalu klik Picture.',o:['Insert','Home','File','Send'],a:0},
+ {s:'Fitur lain',q:'Fitur untuk membuat tulisan berhias yang menarik di Microsoft Word adalah …',o:['WordArt','Sum','Bcc','Range'],a:0},
+ {s:'Fitur lain',q:'Hani menyimpan latihannya dengan format nama-kelas-latihan1. Nama file yang benar adalah …',o:['Hani-kelas4-latihan1','latihan','kelas4','file baru'],a:0},
+ {s:'Presentasi',q:'Presentasi adalah kegiatan …',o:['menyampaikan informasi','menghitung uang','mengirim surat','membuat folder'],a:0},
+ {s:'Presentasi',q:'Orang yang menyampaikan informasi dalam presentasi disebut …',o:['presenter','penonton','penulis','pengirim'],a:0},
+ {s:'Presentasi',q:'Program untuk membuat presentasi adalah …',o:['Microsoft PowerPoint atau Google Slides','Microsoft Excel atau OpenOffice Calc','Microsoft Word atau Google Docs','e-mail'],a:0},
+ {s:'Presentasi',q:'Pada Microsoft PowerPoint, untuk menambahkan tabel di slide kita memilih tema …',o:['Title and Content','Title only','Blank','Picture'],a:0},
+ {s:'Presentasi',q:'Ikon yang dipilih untuk membuat tabel di PowerPoint adalah …',o:['Insert Table','Insert Chart','Bullets','Sum'],a:0},
+ {s:'Presentasi',q:'Saat membuat tabel, <b>Number of columns</b> diisi dengan banyak …',o:['kolom','baris','slide','gambar'],a:0},
+ {s:'Presentasi',q:'Saat membuat tabel, <b>Number of rows</b> diisi dengan banyak …',o:['baris','kolom','huruf','file'],a:0},
+ {s:'Presentasi',q:'Ikon yang dipilih untuk membuat diagram di PowerPoint adalah …',o:['Insert Chart','Insert Table','Numbering','Delete'],a:0},
+ {s:'Presentasi',q:'Diagram berbentuk lingkaran yang dipilih pada contoh di buku adalah diagram …',o:['Pie','Bar','Line','Area'],a:0},
+ {s:'Presentasi',q:'Setelah memilih diagram dan klik OK, akan muncul lembar kerja … untuk mengisi data.',o:['Microsoft Excel','Microsoft Word','Google Docs','e-mail'],a:0},
+ {s:'Presentasi',q:'Pada <b>Chart Elements</b>, kita dapat memberi tanda centang pada pilihan Data Labels dan …',o:['Legend','Bullets','Subject','Folder'],a:0},
+ {s:'Presentasi',q:'Saat melakukan presentasi di depan kelas, kita sebaiknya …',o:['penuh percaya diri dan berbicara dengan jelas','berbicara sangat pelan','membelakangi teman','bercanda terus'],a:0},
+ {s:'Presentasi',q:'Teman memberikan kritik dan saran setelah presentasimu. Sikap yang tepat adalah …',o:['menerimanya dengan baik untuk perbaikan','marah','menangis','tidak mau presentasi lagi'],a:0}
+];
+/* =================== KOMPUTER TOPIK 4: PENGOLAH ANGKA (EXCEL) =================== */
+BANK.k4=[
+ {s:'Pengolah angka',q:'Program pengolah angka membantu kita melakukan …',o:['penghitungan yang panjang dan rumit','pengiriman surat','penggambaran komik','pembuatan folder'],a:0},
+ {s:'Pengolah angka',k:'multi',q:'Pilih SEMUA contoh program <b>pengolah angka</b>.',o:['Microsoft Excel','OpenOffice Calc','Microsoft Word','Google Slides'],a:[0,1]},
+ {s:'Kolom & baris',q:'Data pada Microsoft Excel ditampilkan dalam bentuk …',o:['kolom dan baris','paragraf','slide','balon kata'],a:0},
+ {s:'Kolom & baris',q:'Kolom pada Microsoft Excel dilambangkan dengan …',o:['huruf (A, B, C, …)','angka (1, 2, 3, …)','simbol','warna'],a:0},
+ {s:'Kolom & baris',q:'Baris pada Microsoft Excel dilambangkan dengan …',o:['angka (1, 2, 3, …)','huruf (A, B, C, …)','gambar','warna'],a:0},
+ {s:'Sel & range',q:'Area perpotongan kolom dan baris disebut …',o:['sel (cell)','range','folder','slide'],a:0},
+ {s:'Sel & range',q:'Sekumpulan sel disebut …',o:['range','file','kolom','panel'],a:0},
+ {s:'Sel & range',q:'Perhatikan gambar. Kursor berada di sel …',v:XL({cols:5,rows:6,sel:'B4'}),o:['B4','4B','D2','C4'],a:0},
+ {s:'Sel & range',k:'type',q:'Perhatikan gambar. Ketik nama sel tempat kursor berada.',v:XL({cols:5,rows:6,sel:'C3'}),a:['C3'],h:'Tulis huruf kolomnya dulu, lalu angka barisnya.'},
+ {s:'Sel & range',q:'Sel <b>D2</b> berada di …',o:['kolom D, baris 2','kolom 2, baris D','kolom B, baris 4','kolom D, baris 4'],a:0},
+ {s:'Sel & range',q:'Perhatikan bagian yang diblok (abu-abu). Range tersebut ditulis …',v:XL({cols:5,rows:6,range:['B',2,'D',5]}),o:['B2:D5','B5:D2','2B:5D','B2-D2'],a:0},
+ {s:'Sel & range',q:'Range <b>B2:D5</b> artinya …',o:['sel B2 sampai dengan sel D5','sel B2 dan D5 saja','kolom B sampai baris 2','sel B sampai sel 5'],a:0},
+ {s:'Rumus',q:'Penulisan rumus pada Microsoft Excel diawali dengan tanda …',o:['= (sama dengan)','+ (tambah)','@','#'],a:0},
+ {s:'Rumus',q:'Simbol untuk <b>perkalian</b> pada Excel adalah …',o:['*','x','/','^'],a:0},
+ {s:'Rumus',q:'Simbol untuk <b>pembagian</b> pada Excel adalah …',o:['/',':','*','-'],a:0},
+ {s:'Rumus',q:'Simbol <b>^</b> pada Excel digunakan untuk …',o:['perpangkatan','penjumlahan','pengurangan','tanda kurung'],a:0},
+ {s:'Urutan operasi',q:'Operasi hitung dengan tingkatan tertinggi pada Excel adalah operasi yang berada …',o:['di dalam tanda kurung','paling kanan','paling kiri','di baris terakhir'],a:0},
+ {s:'Urutan operasi',q:'Jika tidak ada tanda kurung, urutan pengerjaan yang lebih dahulu adalah …',o:['perpangkatan, lalu perkalian/pembagian, lalu penjumlahan/pengurangan','penjumlahan, lalu perkalian','dari kiri ke kanan saja','pengurangan dulu'],a:0},
+ {s:'Urutan operasi',q:'Hasil dari <b>=3+4*5</b> adalah …',o:['23','35','27','12'],a:0,x:'Perkalian dikerjakan dulu: 4×5 = 20, lalu 3 + 20 = 23.'},
+ {s:'Urutan operasi',q:'Hasil dari <b>=(3+4)*5</b> adalah …',o:['35','23','12','60'],a:0,x:'Tanda kurung dikerjakan dulu: 3+4 = 7, lalu 7×5 = 35.'},
+ {s:'Urutan operasi',k:'type',q:'Berapa hasil dari <b>=10-2*3</b>?',a:['4'],h:'Kerjakan perkaliannya terlebih dahulu.'},
+ {s:'Urutan operasi',k:'type',q:'Berapa hasil dari <b>=(10-2)*3</b>?',a:['24'],h:'Kerjakan yang di dalam tanda kurung terlebih dahulu.'},
+ {s:'Lebar kolom',q:'Jika kolom kurang lebar, kita …',o:['arahkan mouse ke garis pembatas kolom, lalu klik dan tarik','menghapus kolom','mematikan komputer','membuat folder baru'],a:0},
+ {s:'Sum',q:'Ikon <b>Σ (Sum)</b> ada di menu Home, tepatnya di tab …',o:['Editing','Font','Insert','Chart'],a:0},
+ {s:'Sum',q:'Ikon <b>Σ (Sum)</b> digunakan untuk …',o:['menjumlahkan sel-sel','mengurangi angka','mengirim e-mail','memasukkan gambar'],a:0},
+ {s:'Sum',q:'Rumus <b>=SUM(C4:C5)</b> artinya …',o:['menjumlahkan sel C4 sampai C5','mengalikan C4 dan C5','mengurangi C4 dengan C5','membagi C4 dengan C5'],a:0},
+ {s:'Sum',q:'Setelah mengetik rumus, kita menekan tombol … pada keyboard.',o:['Enter','Delete','Shift','Esc'],a:0},
+ {s:'Uang jajan',q:'Aldi ingin menghitung jumlah pengeluaran uang jajan di sel C7. Rumus yang benar adalah …',v:XL(JAJAN),o:['=SUM(C4:C6)','=SUM(B3:C6)','=SUM(C4+C6)','=SUM(C4*C6)'],a:0},
+ {s:'Uang jajan',q:'Sisa uang = uang dari Ibu dikurangi jumlah pengeluaran. Rumus di sel B8 adalah …',v:XL(JAJAN2),o:['=B3-C6','=C6-B3','=B3+C6','=SUM(B3:C6)'],a:0},
+ {s:'Uang jajan',k:'type',q:'Pada tabel tadi, uang dari Ibu Rp20.000 dan jumlah pengeluaran Rp7.000. Berapa sisa uangnya? (ketik angkanya saja)',a:['13000','13.000'],h:'20.000 − 7.000'},
+ {s:'HOTS',q:'Aldi menghitung total harga kertas karton dengan rumus =B2*C2. Rumus untuk total harga spidol warna (baris 3) adalah …',v:XL(TOKO),o:['=B3*C3','=B2*C3','=B3+C3','=SUM(B3:C3)'],a:0},
+ {s:'HOTS',q:'Spidol warna harganya Rp3.000 dan dibeli 3 buah. Hasil dari =B3*C3 adalah …',o:['9000','6000','3003','33000'],a:0},
+ {s:'HOTS',q:'Jumlah Biaya adalah total harga seluruh barang (D2 sampai D5). Rumus di sel D7 adalah …',v:XL(TOKO),o:['=SUM(D2:D5)','=SUM(B2:B5)','=D2*D5','=SUM(C2:C5)'],a:0},
+ {s:'HOTS',q:'Kembalian = Pembayaran (D8) dikurangi Jumlah Biaya (D7). Rumus di sel D9 adalah …',o:['=D8-D7','=D7-D8','=D8+D7','=SUM(D7:D8)'],a:0}
+];
+/* =================== KOMPUTER TOPIK 5: SIKAP MENGGUNAKAN KOMPUTER =================== */
+BANK.k5=[
+ {s:'Sikap tubuh',k:'multi',q:'Ketika menggunakan komputer, kita harus memperhatikan … (pilih SEMUA)',o:['kondisi ruangan','posisi tubuh','letak komputer','pencahayaan','warna baju','merek mouse'],a:[0,1,2,3]},
+ {s:'Sikap tubuh',q:'Posisi duduk yang tepat saat menggunakan komputer adalah …',v:scene([['🧑‍💻','duduk di depan komputer']]),o:['tegak','membungkuk','berbaring','miring'],a:0},
+ {s:'Sikap tubuh',q:'Posisi mata yang tepat adalah … dengan layar.',o:['sejajar','jauh di bawah','jauh di atas','menempel'],a:0},
+ {s:'Sikap tubuh',q:'Jarak layar komputer yang tepat adalah …',o:['selengan jauhnya dari tubuh','menempel di wajah','tiga meter','satu jengkal'],a:0},
+ {s:'Sikap tubuh',q:'Saat duduk di depan komputer, siku dan lutut menekuk …',o:['90°','45°','180°','10°'],a:0},
+ {s:'Sikap tubuh',q:'Saat duduk di depan komputer, kaki sebaiknya …',o:['menapak ke lantai','menggantung','diangkat ke meja','dilipat di kursi'],a:0},
+ {s:'Ruangan & layar',q:'Pencahayaan ruangan diatur cukup terang agar …',o:['mata tidak cepat lelah','layar cepat rusak','komputer lebih cepat','ruangan panas'],a:0},
+ {s:'Ruangan & layar',q:'Kecerahan layar diatur agar …',o:['layar terlihat dengan baik','layar gelap gulita','mata silau','baterai cepat habis'],a:0},
+ {s:'Ruangan & layar',q:'Selain mengatur cahaya, kita juga perlu menjaga … layar.',o:['kebersihan','kekotoran','kepanasan','kebasahan'],a:0},
+ {s:'Sikap tubuh',q:'Budi menggunakan komputer sambil membungkuk dengan wajah sangat dekat ke layar. Sikap Budi …',o:['tidak tepat, karena dapat membuat punggung sakit dan mata lelah','sudah tepat','membuat mata sehat','membuat badan kuat'],a:0},
+ {s:'Kesehatan',k:'multi',q:'Terlalu lama bekerja di depan komputer dapat menimbulkan … (pilih SEMUA)',o:['sakit punggung','gangguan mata','pusing','kelelahan','badan makin sehat','mata makin tajam'],a:[0,1,2,3]},
+ {s:'Kesehatan',q:'Setelah menggunakan komputer selama 2 jam, kita sebaiknya beristirahat selama …',o:['15 menit','1 menit','5 jam','tidak perlu istirahat'],a:0},
+ {s:'CVS',q:'Masalah penglihatan karena terlalu lama menatap layar disebut CVS, singkatan dari …',o:['computer vision syndrome','computer video system','color view screen','cepat via surel'],a:0},
+ {s:'CVS',k:'multi',q:'Pilih SEMUA contoh gejala CVS.',o:['mata terasa perih','mata kering dan gatal','pandangan kabur','sakit kepala','perut kenyang','rambut rontok'],a:[0,1,2,3]},
+ {s:'Aturan 20-20-20',q:'Aturan 20-20-20: setelah … menit, berhenti menatap layar.',o:['20','2','15','60'],a:0},
+ {s:'Aturan 20-20-20',q:'Aturan 20-20-20: carilah benda yang berjarak 20 kaki, yaitu sekitar …',o:['6 meter','20 meter','2 meter','1 meter'],a:0},
+ {s:'Aturan 20-20-20',q:'Aturan 20-20-20: tatap benda yang jauh itu selama …',o:['20 detik','20 menit','2 jam','1 detik'],a:0},
+ {s:'Aturan 20-20-20',k:'build',q:'Susun langkah aturan 20-20-20.',w:['setelah 20 menit, berhenti menatap layar','carilah benda yang berjarak 20 kaki (6 meter)','tatap benda itu selama 20 detik']},
+ {s:'Kesehatan',q:'Salah satu cara menjaga kesehatan ketika menggunakan komputer adalah …',o:['mengistirahatkan mata setiap 20 menit','menggunakan komputer di ruangan remang-remang','meletakkan layar sejauh mungkin dari mata','mengatur layar agar sangat terang'],a:0},
+ {s:'Kesehatan',q:'Menatap layar komputer, televisi, atau ponsel terus-menerus dapat menyebabkan …',o:['masalah penglihatan','mata makin sehat','tubuh makin tinggi','badan makin kuat'],a:0}
+];
+/* ---------------- peta konsep ---------------- */
+var MAP={
+ s1:{t:'🖍️ Seni Bab 1: Perspektif & Komik',c:[
+  {t:'👀 Perspektif',c:['Cara menggambar objek menurut <b>pandangan mata penggambar</b>','Benda <b>dekat</b> tampak <b>besar</b>','Benda <b>jauh</b> tampak <b>kecil</b>','Pedoman: <b>garis horizon</b> & <b>titik hilang</b>']},
+  {t:'➖ Garis horizon',c:['Garis yang menunjukkan <b>ketinggian mata pengamat</b>','= batas pandangan mata terjauh','Digambar berupa garis <b>mendatar</b>','Horizon = kaki langit; cakrawala']},
+  {t:'🔴 Titik hilang',c:['Titik <b>terjauh</b> dari jangkauan mata','Diletakkan <b>pada garis horizon</b>','Rel kereta & jalan makin menyempit menuju titik hilang']},
+  {t:'✏️ Langkah menggambar',c:['1. Buat garis horizon (mendatar)','2. Tentukan titik hilang pada garis horizon','3. Tarik garis bantu ke titik hilang','4. Gambar benda: dekat besar, jauh kecil','Amati benda dari berbagai sisi dulu (teliti)']},
+  {t:'💬 Komik',c:['Cerita bergambar yang mudah dicerna & lucu','Terdiri atas <b>gambar</b> dan <b>tulisan</b>','Dikemas dalam beberapa <b>panel</b>','Gambar = tokoh; tulisan = percakapan di <b>balon kata</b>']},
+  {t:'🧩 Unsur komik (5)',c:['<b>Judul</b>: nama cerita (mis. “Nino dan Rehan”)','<b>Tokoh</b>: pelaku cerita','<b>Balon kata</b>: tempat percakapan','<b>Latar</b>: tempat/suasana cerita','<b>Panel</b>: kotak bingkai gambar']},
+  {t:'🎨 Membuat komik',c:['Komik juga bisa memakai prinsip perspektif','Kolase: menempel potongan gambar (mis. dari majalah)','Sikap: <b>kreatif</b>']}
+ ]},
+ s2:{t:'♻️ Seni Bab 2: Kerajinan dari Barang Bekas',c:[
+  {t:'✋ Pengertian',c:['<b>Kerajinan tangan</b>: produk dari keterampilan tangan, <b>tanpa mesin</b> (manual)','<b>Barang bekas</b>: barang yang sudah tidak digunakan lagi','Kerajinan bisa dari barang <b>baru</b> (boneka ayam benang wol) atau <b>bekas</b> (celengan botol)']},
+  {t:'📦 Jenis barang bekas',c:['Plastik: botol, sedotan, tutup botol','Kertas: koran, kardus, karton','Logam: kaleng','Kain: kain perca/kain bekas','Kayu: stik es krim']},
+  {t:'🪴 Pemanfaatan',c:['Botol plastik → pot tanaman, celengan, tempat pensil, mainan robot','Stik es krim → papan nomor rumah','Kertas bekas → bingkai foto','Contoh lain: tempat aksesori, kue mainan, helikopter & bus mainan','Manfaat: <b>mengurangi sampah</b>']},
+  {t:'🔁 3R',c:['<b>Reduce</b>: mengurangi (bawa botol minum sendiri)','<b>Reuse</b>: menggunakan kembali (kantong belanja dipakai lagi)','<b>Recycle</b>: mendaur ulang (kertas bekas → kertas baru)']},
+  {t:'🧽 Menyiapkan barang bekas',c:['Botol: <b>dicuci, lalu dikeringkan</b>','Kain bekas: cukup <b>dilap</b>']},
+  {t:'📝 Rancangan',c:['Dibuat <b>sebelum</b> membuat karya','Bentuk: <b>tulisan</b> atau <b>sketsa (gambar)</b> sederhana',{t:'Celengan gajah',c:['Alat: pensil, penghapus, cutter, gunting, lem','Bahan: botol plastik, kertas karton, tutup botol, mata mainan']},{t:'Tempat pensil lukis',c:['Alat: kuas, pensil, palet, cutter','Bahan: kaleng bekas, cat akrilik']}]},
+  {t:'😊 Sikap',c:['Menyiapkan alat sendiri = <b>mandiri</b>','Hati-hati memakai cutter & gunting']}
+ ]},
+ s3:{t:'🖐️ Seni Bab 3: Tekstur',c:[
+  {t:'❓ Tekstur',c:['Sifat permukaan benda: <b>kasar</b> atau <b>halus</b>','Diketahui dengan <b>meraba</b>','Glosarium: ukuran & susunan bagian suatu benda']},
+  {t:'✅ Tekstur nyata',c:['Terlihat kasar, diraba <b>kasar</b>','Terlihat halus, diraba <b>halus</b>','Kesan dilihat = kesan diraba']},
+  {t:'🎭 Tekstur semu',c:['Terlihat kasar, diraba <b>halus</b>','Terlihat halus, diraba <b>kasar</b>','Semu = tampak asli, padahal bukan','Contoh: foto kulit pohon, hasil frottage, karya cetak']},
+  {t:'🌳 Alami & buatan',c:['Kulit pohon mangga: <b>kasar</b>, proses <b>alami</b>','Gerabah: <b>halus</b>, <b>dibuat manusia</b>']},
+  {t:'🪵 Membuat tekstur nyata',c:['Bahan alam: tanah liat, pasir, bubuk batu bata, serbuk kayu',{t:'Langkah',c:['Siapkan bubuk kayu, kertas, lem kayu','Oleskan lem kayu pada kertas','Tempelkan bubuk kayu','Jadi!']}]},
+  {t:'🍂 Membuat tekstur semu',c:['Teknik <b>frottage</b> = teknik <b>menjiplak</b>','Daun/uang logam di bawah kertas, digosok krayon','Contoh: frottage uang logam (Galih)']},
+  {t:'🥕 Karya cetak',c:['Cetak = cap; acuan','Acuan bisa dari <b>wortel</b> (Satya)','Tekstur karya cetak termasuk <b>semu</b>','Membuat acuan sendiri = <b>kreatif & mandiri</b>']}
+ ]},
+ s4:{t:'🪁 Seni Bab 4: Mainan Tradisional',c:[
+  {t:'🎎 Mainan tradisional',c:['Tradisional = menurut tradisi (adat)','Contoh: <b>layang-layang</b> dan <b>wayang</b>']},
+  {t:'🎨 Motif layang-layang',c:['Motif = pola; corak','Garis, gambar wajah, gambar hewan, tulisan','Banyak memakai <b>motif daerah</b>',{t:'Jawa',c:['Sisik melik','Melinjo']},{t:'Kalimantan',c:['Iris pundak','Ombak sinapur karang']}]},
+  {t:'📐 Bentuk',c:['Ada yang <b>dua dimensi</b>','Ada yang <b>tiga dimensi</b>','Dimensi = ukuran (panjang, lebar, tinggi, luas)']},
+  {t:'📝 Rancangan layang-layang',c:[{t:'Bahan',c:['Rangka: <b>bambu</b> (2 bilah, 35 cm)','Kover: <b>kertas minyak</b>','Ekor: <b>kertas krep</b>']},{t:'Alat',c:['Gunting','Benang','Lem']}]},
+  {t:'🪁 Langkah membuat',c:['1. Siapkan alat & bahan','2. Satukan 2 bilah bambu dengan tali','3. Kaitkan benang di ujung-ujung bambu','4. Ukur kertas memakai rangka','5. Gunting kertas sesuai rangka','6. Tempelkan kertas ke rangka','7. Tambah ekor krep & tali simpul','Hati-hati memakai alat!']},
+  {t:'🎭 Wayang',c:['Boneka tiruan orang untuk memerankan tokoh dalam pertunjukan','Sumber inspirasi mainan tradisional','<b>Wayang kulit</b>: dari kulit, pipih','<b>Wayang golek</b>: boneka kayu tiga dimensi','<b>Wayang beber</b>: gambar pada lembaran yang dibentangkan','Ada juga boneka wayang hewan']},
+  {t:'🐉 Boneka wayang naga',c:['Bahan: gelas kertas, tusuk sate, tali, kertas karton, mata mainan','Alat: cat akrilik/poster, kuas, palet, lem kertas, spidol hitam','Rancangan memudahkan pembuatan','Kerja kelompok: bagi tugas & saling bantu']}
+ ]},
+ k1:{t:'📁 Komputer Topik 1: File & Folder',c:[
+  {t:'💻 TIK mempelajari',c:['Pengelolaan file & folder','Menggunakan perangkat TIK (e-mail, pengolah kata, presentasi, pengolah angka)','Sikap yang tepat ketika menggunakan komputer']},
+  {t:'🗄️ Lemari Lintang',c:['Laci = <b>folder</b>','Barang di laci = <b>file</b>','Label nama memudahkan mencari barang']},
+  {t:'📂 Folder',c:['Tempat <b>menyimpan dan mengelola</b> file di komputer','Folder bisa berisi folder lain (folder kelas → folder kelompok → folder anggota)']},
+  {t:'📄 File',c:['Kumpulan informasi berupa pekerjaan yang dibuat dengan software/program','Jenis: video, audio, gambar, teks','Disimpan di folder yang benar → mudah & cepat ditemukan']},
+  {t:'🔚 Ekstensi',c:['Akhiran nama file yang menunjukkan jenis file','Gambar: <b>.png .jpg .bmp</b>','Teks: <b>.doc .docx .rtf .txt</b>']},
+  {t:'➕ Membuat folder',c:['Komputer dengan sistem operasi Windows','Klik kanan di Desktop → <b>New</b> → <b>Folder</b>','Ketik nama folder','Simpan file latihan ke folder','Jangan lupa <b>shut down</b>']}
+ ]},
+ k2:{t:'📧 Komputer Topik 2: E-mail',c:[
+  {t:'📨 E-mail',c:['<b>Electronic mail</b> = surat elektronik (<b>surel</b>)','Berkirim surat lewat <b>internet</b>','Memakai komputer atau ponsel pintar','Komputer = contoh perangkat TIK']},
+  {t:'🏷️ Alamat e-mail',c:['Contoh: <b>wulan@erlmail.com</b>','wulan = nama pengguna (username)','erlmail.com = situs penyedia layanan e-mail','Selalu ada tanda <b>@</b>']},
+  {t:'✉️ Bagian e-mail',c:['<b>From</b>: nama & alamat pengirim','<b>To</b>: nama & alamat yang dituju','<b>Subject</b>: judul e-mail','<b>Cc</b>: kirim ke beberapa orang','<b>Bcc</b>: kirim ke beberapa orang, alamat tidak saling terlihat','<b>Attach files</b>: lampirkan dokumen, gambar, video, audio','<b>Send</b>: kirim']},
+  {t:'📥 Kotak masuk',c:['E-mail sampai di <b>inbox</b> penerima','<b>Back to Inbox</b>: kembali ke kotak masuk','<b>Delete</b>: hapus','<b>Reply</b>: balas','<b>Forward</b>: teruskan ke orang lain']},
+  {t:'👨‍👩‍👧 Aman',c:['E-mail anak di bawah <b>pengawasan orang tua</b>']}
+ ]},
+ k3:{t:'📝 Komputer Topik 3: Pengolah Kata & Presentasi',c:[
+  {t:'📝 Pengolah kata',c:['Program untuk <b>mengolah tulisan</b>','<b>Microsoft Word</b>: berbayar','<b>OpenOffice Writer</b>: gratis (Linux)','<b>Google Docs</b>: daring dari Google','Tampilannya mirip']},
+  {t:'• Bullets & Numbering',c:['Untuk membuat <b>daftar</b>','Bullets = simbol (●)','Numbering = nomor (1, 2, 3 / a, b, c)','Blok teks dulu, lalu klik ikonnya']},
+  {t:'✨ Fitur lain Word',c:['Format huruf: ukuran, jenis, warna','Gambar: <b>Insert → Picture</b>','<b>WordArt</b>: tulisan berhias','Simpan: nama-kelas-latihan1']},
+  {t:'📊 Presentasi',c:['Kegiatan <b>menyampaikan informasi</b>','Penyampainya: <b>presenter</b>','Program: <b>Microsoft PowerPoint</b>, Google Slides']},
+  {t:'🧮 Tabel & diagram di slide',c:['Tema <b>Title and Content</b>','<b>Insert Table</b>: isi Number of columns (kolom) & rows (baris)','<b>Insert Chart</b> → Pie → muncul lembar kerja Excel','Chart Elements: <b>Data Labels</b> & <b>Legend</b>']},
+  {t:'🎤 Sikap',c:['Presentasi dengan percaya diri','Terima kritik & saran dengan baik']}
+ ]},
+ k4:{t:'🔢 Komputer Topik 4: Pengolah Angka',c:[
+  {t:'🧮 Pengolah angka',c:['Membantu penghitungan yang panjang & rumit','<b>Microsoft Excel</b>, <b>OpenOffice Calc</b>']},
+  {t:'🔲 Kolom, baris, sel',c:['Kolom = <b>huruf</b> (A, B, C)','Baris = <b>angka</b> (1, 2, 3)','Perpotongan = <b>sel (cell)</b>, mis. B4','Sekumpulan sel = <b>range</b>, mis. B2:D5']},
+  {t:'➗ Rumus',c:['Diawali tanda <b>=</b>','( ) kurung','^ perpangkatan','* perkalian','/ pembagian','+ penjumlahan','− pengurangan']},
+  {t:'🥇 Urutan pengerjaan',c:['1. Dalam tanda kurung','2. Perpangkatan','3. Perkalian/pembagian','4. Penjumlahan/pengurangan','3+4×5 = 23','(3+4)×5 = 35']},
+  {t:'Σ Sum',c:['Menu Home, tab Editing','Menjumlahkan range: <b>=SUM(C4:C5)</b>','Tekan <b>Enter</b>','Sisa uang: <b>=B3-C6</b>','Lebarkan kolom: tarik garis pembatas kolom']},
+  {t:'🛒 Contoh HOTS',c:['Total harga = harga × jumlah: <b>=B2*C2</b>','Jumlah biaya: <b>=SUM(D2:D5)</b>','Kembalian: <b>=D8-D7</b>']}
+ ]},
+ k5:{t:'🪑 Komputer Topik 5: Sikap Menggunakan Komputer',c:[
+  {t:'👀 Perhatikan',c:['Kondisi ruangan','Posisi tubuh','Letak komputer','Pencahayaan','Waktu istirahat']},
+  {t:'🧍 Posisi tubuh',c:['Duduk <b>tegak</b>','Mata <b>sejajar</b> layar','Layar <b>selengan</b> dari tubuh','Siku & lutut <b>90°</b>','Kaki <b>menapak</b> lantai']},
+  {t:'💡 Ruangan & layar',c:['Jaga kebersihan layar','Pencahayaan cukup → mata tidak cepat lelah','Atur kecerahan layar']},
+  {t:'⚠️ Terlalu lama',c:['Sakit punggung','Gangguan mata','Pusing','Kelelahan','Istirahat <b>15 menit</b> setelah <b>2 jam</b>']},
+  {t:'👁️ CVS',c:['Computer vision syndrome','Mata perih, kering, gatal','Pandangan kabur, sakit kepala']},
+  {t:'⏱️ Aturan 20-20-20',c:['Setiap <b>20 menit</b> berhenti menatap layar','Lihat benda sejauh <b>20 kaki (6 meter)</b>','Selama <b>20 detik</b>']}
+ ]}
+};
+
+/* ---------------- kamus: kata sulit (bukan jawaban) ---------------- */
+var VOCAB=[];
+function V(c,g,pairs){ pairs.forEach(function(p){ VOCAB.push({c:c,g:g,w:p[0],m:p[1]}); }); }
+V('s1','Kata sulit',[['objek','benda yang digambar atau diamati'],['pengamat','orang yang melihat dengan teliti'],['jangkauan','sejauh yang bisa dicapai'],['mendatar','lurus ke samping, tidak naik atau turun'],['cakrawala','batas langit dan bumi yang terlihat jauh'],['percakapan','obrolan antartokoh'],['imajinasi','khayalan atau gagasan di dalam pikiran'],['majalah','bacaan bergambar yang terbit berkala'],['spidol','alat tulis bertinta warna']]);
+V('s2','Kata sulit',[['produk','barang hasil kerja'],['keterampilan','kecakapan atau kepandaian melakukan sesuatu'],['mesin','alat yang bekerja dengan tenaga listrik atau motor'],['celengan','tempat menyimpan uang'],['aksesori','barang hiasan, misalnya jepit rambut dan gelang'],['dikeringkan','dibuat menjadi kering'],['daur ulang','mengolah lagi menjadi barang baru'],['cutter','pisau lipat untuk memotong kertas'],['lem tembak','lem lilin yang dicairkan dengan alat seperti pistol'],['karton','kertas tebal dan kaku']]);
+V('s3','Kata sulit',[['permukaan','bagian luar atau atas suatu benda'],['meraba','menyentuh dengan telapak atau ujung jari'],['gerabah','barang dari tanah liat yang dibakar, misalnya kendi dan pot'],['tanah liat','tanah lengket yang bisa dibentuk'],['bubuk','butiran yang sangat halus'],['serbuk kayu','serpihan halus sisa menggergaji kayu'],['mengoleskan','meratakan sesuatu (misalnya lem) di permukaan'],['krayon','pewarna berbentuk batang dari lilin'],['menggosok','menggesekkan berulang-ulang'],['merak','burung berekor panjang dan indah']]);
+V('s4','Kata sulit',[['bilah','potongan tipis dan panjang'],['rangka','kerangka; bagian yang menjadi tulang benda'],['kertas minyak','kertas tipis yang agak tembus pandang'],['kertas krep','kertas berkerut yang lentur'],['simpul','ikatan tali'],['pertunjukan','tontonan; pementasan'],['tusuk sate','lidi bambu yang runcing'],['palet','papan tempat mencampur cat'],['cat poster','cat air yang pekat untuk mewarnai'],['inspirasi','ilham; ide untuk membuat sesuatu']]);
+V('k1','Kata sulit',[['mengelola','mengatur dan mengurus'],['software','program komputer; perangkat lunak'],['program','aplikasi di komputer untuk mengerjakan sesuatu'],['ikon','gambar kecil di layar yang mewakili sesuatu'],['Desktop','tampilan layar utama komputer'],['sistem operasi','program utama yang menjalankan komputer, misalnya Windows'],['klik kanan','menekan tombol kanan pada mouse'],['shut down','mematikan komputer dengan benar']]);
+V('k2','Kata sulit',[['internet','jaringan yang menghubungkan komputer di seluruh dunia'],['ponsel pintar','telepon genggam yang bisa memakai internet (smartphone)'],['situs','tempat di internet; website'],['penyedia layanan','pihak yang menyediakan jasa'],['berkas','file; dokumen'],['inbox','kotak masuk e-mail'],['pengawasan','penjagaan dan perhatian']]);
+V('k3','Kata sulit',[['berbayar','harus dibeli atau dibayar'],['gratis','tidak perlu membayar'],['daring','dalam jaringan; online'],['mengunduh','mengambil file dari internet; download'],['memblok','menandai teks dengan menyeret mouse'],['tema','pilihan tata letak dan gaya slide'],['diagram','gambar untuk menunjukkan data'],['kritik','tanggapan tentang kekurangan']]);
+V('k4','Kata sulit',[['rumit','sulit dan berbelit-belit'],['perpotongan','tempat bertemunya dua garis'],['kursor','penanda di layar yang bisa digerakkan'],['rumus','cara menghitung yang ditulis dengan simbol'],['perpangkatan','perkalian bilangan yang sama berulang-ulang'],['pengeluaran','uang yang dibelanjakan'],['kembalian','sisa uang yang dikembalikan penjual'],['harga satuan','harga untuk satu buah barang']]);
+V('k5','Kata sulit',[['pencahayaan','pengaturan cahaya atau terang'],['sejajar','sama tinggi'],['selengan','sepanjang satu lengan'],['menapak','menginjak dengan telapak kaki'],['kecerahan','tingkat terangnya layar'],['gawai','alat elektronik, misalnya ponsel dan tablet'],['gejala','tanda-tanda adanya penyakit'],['kaki (ukuran)','satuan panjang; 1 kaki kira-kira 30 cm']]);
+
+var GAME={store:'seni-komputer-kakatua-v1',
+ SUBJ:[{id:'s',name:'🎨 Seni Rupa',ch:['s1','s2','s3','s4']},{id:'k',name:'💻 Komputer',ch:['k1','k2','k3','k4','k5']}],
+ CH:[{id:'s1',name:'Bab 1',sub:'Perspektif & komik'},{id:'s2',name:'Bab 2',sub:'Barang bekas & 3R'},{id:'s3',name:'Bab 3',sub:'Tekstur'},{id:'s4',name:'Bab 4',sub:'Layang-layang & wayang'},
+     {id:'k1',name:'Topik 1',sub:'File & folder'},{id:'k2',name:'Topik 2',sub:'E-mail'},{id:'k3',name:'Topik 3',sub:'Word & PowerPoint'},{id:'k4',name:'Topik 4',sub:'Excel'},{id:'k5',name:'Topik 5',sub:'Sikap & kesehatan'}],
+ BANK:BANK,STORIES:STORIES,VOCAB:VOCAB,MAP:MAP,
+ L:{of:'dari',qs:'soal',allCh:'Semua bab',modeTest:'Ujian',modeRand:'Acak',modeMist:'Soal salahku',pickAll:'Pilih SEMUA jawaban yang benar.',typeHere:'Ketik jawabanmu di sini',tapWords:'Ketuk sesuai urutan yang benar…',
+ check:'Periksa',next:'Lanjut ▶',nudge:'Pilih jawaban dulu, ya!',tryAgain:'Belum tepat! Kamu punya 1 kesempatan lagi.',answerIs:'Jawabannya:',triesLeft:'kesempatan',
+ done:'Selesai!',finished:'Bab ini selesai!',firstTry:'benar di percobaan pertama',toPractice:'Ayo latih lagi soal ini:',practiceMist:'Latih soal salahku',again:'Ulang dari awal',bigWin:'Hebat sekali! Koko bangga padamu!',keepGoing:'Bagus! Ayo latihan lagi!',
+ soundOn:'🔊 Suara nyala',soundOff:'🔇 Suara mati',resetAsk:'Hapus semua skor dan kemajuan?',vThis:'Bab ini',vAll:'Semua',vNone:'Kata tidak ditemukan.',
+ idle:['Halo! Aku Koko si Kakatua. Ayo belajar Seni dan Komputer!','Baca soalnya pelan-pelan, ya.','Semangat! Kamu pasti bisa!','Koko-koko! Ayo kita mulai!'],
+ happy:['Benar! Jambulku sampai berdiri!','Hebat, tepat sekali!','Wah, pintar! Koko menari!','Keren! Lanjutkan!'],
+ praise:['Benar!','Hebat!','Mantap!','Keren!'],
+ comfort:['Ups! Coba sekali lagi.','Hampir! Baca soalnya lagi, ya.','Tenang, masih ada 1 kesempatan.'],
+ sadMsg:['Tidak apa-apa, ayo kita ingat jawabannya!','Salah itu bagian dari belajar. Ayo lanjut!']}};
+
+/* ---------- shared quiz engine: 2 tries per question, then the answer is shown ---------- */
+var L=GAME.L, CH=GAME.CH, BANK=GAME.BANK, STORIES=GAME.STORIES||{};
+var ALL={}; /* chapter id -> list of questions (with ids) */
+CH.forEach(function(c){ ALL[c.id]=BANK[c.id].map(function(q,i){ q.id=c.id+'-'+(i+1); q.ch=c.id; q.n=i+1; return q; }); });
+ALL.all=[].concat.apply([],CH.map(function(c){ return ALL[c.id]; }));
+var SUBJ=GAME.SUBJ||null;
+if(SUBJ) SUBJ.forEach(function(sj){ ALL['all-'+sj.id]=[].concat.apply([],sj.ch.map(function(id){ return ALL[id]; })); });
+function subjOf(ch){ if(!SUBJ) return null; for(var i=0;i<SUBJ.length;i++){ if(SUBJ[i].ch.indexOf(ch)>=0||ch==='all-'+SUBJ[i].id) return SUBJ[i]; } return SUBJ[0]; }
+var BYID={}; ALL.all.forEach(function(q){ BYID[q.id]=q; });
+
+var STORE=GAME.store;
+var st=(function(){ try{ return JSON.parse(localStorage.getItem(STORE))||null; }catch(e){ return null; } })();
+if(!st||st.v!==1) st={v:1,ch:CH[0].id,mode:'test',points:0,streak:0,right:0,total:0,sound:true,pos:{},res:{},rd:{},mist:null};
+function save(){ try{ localStorage.setItem(STORE, JSON.stringify(st)); }catch(e){} }
+
+var stage=$('stage'), card=$('card'), bubble=$('bubble'), fb=$('feedback'), goBtn=$('go'), area=$('answerArea');
+var q=null, phase='ask', tries=0, sel=null, multi=[], built=[], order=[], wrongPicks=[];
+
+/* ---------- sounds ---------- */
+var ac=null;
+function audio(){ if(!st.sound) return null; try{ if(!ac){ var AC=window.AudioContext||window.webkitAudioContext; if(!AC) return null; ac=new AC(); } if(ac.state==='suspended') ac.resume(); return ac; }catch(e){ return null; } }
+function note(a,freq,start,dur,type,vol,slideTo){
+  var o=a.createOscillator(), g=a.createGain(), t=a.currentTime+start;
+  o.type=type; o.frequency.setValueAtTime(freq,t); if(slideTo) o.frequency.exponentialRampToValueAtTime(slideTo,t+dur);
+  g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.connect(g); g.connect(a.destination); o.start(t); o.stop(t+dur+0.05);
+}
+function playHappy(){ var a=audio(); if(!a) return; [[523.25,0],[659.25,0.1],[783.99,0.2],[1046.5,0.32],[783.99,0.46],[1046.5,0.56],[1318.5,0.68]].forEach(function(n,i){ note(a,n[0],n[1],i===6?0.45:0.14,'triangle',0.2); }); }
+function playSad(){ var a=audio(); if(!a) return; [[440,0,0.35],[415.3,0.4,0.35],[349.23,0.8,0.7,293.66]].forEach(function(n){ note(a,n[0],n[1],n[2],'sine',0.16,n[3]); }); }
+function playOops(){ var a=audio(); if(!a) return; note(a,330,0,0.18,'triangle',0.15,260); note(a,300,0.2,0.25,'triangle',0.12,220); }
+function playTap(){ var a=audio(); if(a) note(a,700,0,0.07,'triangle',0.08); }
+function confetti(n){
+  var colors=['#ff5c8a','#0fb5a3','#ffc93c','#7b5cff','#ffffff'];
+  for(var i=0;i<(n||16);i++){
+    var d=document.createElement('span'), ang=Math.random()*Math.PI*2, r=90+Math.random()*110;
+    d.className='bit'; d.style.background=colors[i%colors.length]; if(i%3===0) d.style.borderRadius='50%';
+    d.style.setProperty('--dx',(Math.cos(ang)*r).toFixed(0)+'px'); d.style.setProperty('--dy',(Math.sin(ang)*r-60).toFixed(0)+'px'); d.style.setProperty('--r',(Math.random()*540-270).toFixed(0)+'deg');
+    stage.appendChild(d); (function(el){ setTimeout(function(){ el.remove(); },1200); })(d);
+  }
+}
+function mood(m){ stage.setAttribute('data-mood','idle'); void stage.offsetWidth; stage.setAttribute('data-mood',m); }
+
+/* ---------- decks ---------- */
+function list(){ return ALL[st.ch]; }
+function mistakes(){ return ALL.all.filter(function(x){ return st.res[x.id]==='fail' || st.res[x.id]==='ok2'; }); }
+function current(){
+  if(st.mode==='mist'){
+    if(!st.mist||!st.mist.ids.length){ var m=shuffle(mistakes().map(function(x){return x.id;})); st.mist={ids:m,i:0}; }
+    if(st.mist.i>=st.mist.ids.length) return null;
+    return BYID[st.mist.ids[st.mist.i]];
+  }
+  if(st.mode==='rand'){
+    var d=st.rd[st.ch];
+    if(!d||d.i>=d.ids.length||d.ids.length!==list().length){ d=st.rd[st.ch]={ids:shuffle(list().map(function(x){return x.id;})),i:0}; }
+    return BYID[d.ids[d.i]];
+  }
+  var p=st.pos[st.ch]||0;
+  return p<list().length ? list()[p] : null;
+}
+function advanceDeck(){
+  if(st.mode==='mist') st.mist.i++;
+  else if(st.mode==='rand') st.rd[st.ch].i++;
+  else st.pos[st.ch]=(st.pos[st.ch]||0)+1;
+}
+
+/* ---------- head ---------- */
+function showStats(){
+  $('sPoints').textContent=st.points; $('sStreak').textContent=st.streak;
+  $('sRight').textContent=st.right+' '+L.of+' '+st.total; $('sStars').textContent=Math.floor(st.points/100);
+  var done=ALL.all.filter(function(x){ return st.res[x.id]==='ok1'||st.res[x.id]==='ok2'; }).length;
+  $('meter').style.width=(100*done/ALL.all.length).toFixed(1)+'%';
+}
+function setSeg(id,val){ [].forEach.call($(id).children,function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-v')===String(val)?'true':'false'); }); }
+function buildSeg(){
+  if(SUBJ){
+    var sj=subjOf(st.ch);
+    $('segSubj').innerHTML=SUBJ.map(function(x){ return '<button type="button" data-v="'+x.id+'" aria-pressed="'+(x===sj)+'">'+esc(x.name)+'<small>'+ALL['all-'+x.id].length+' '+esc(L.qs)+'</small></button>'; }).join('');
+    $('segCh').innerHTML=CH.filter(function(c){ return sj.ch.indexOf(c.id)>=0; }).map(function(c){ return '<button type="button" data-v="'+c.id+'">'+esc(c.name)+'<small>'+esc(c.sub)+' · '+ALL[c.id].length+'</small></button>'; }).join('')+'<button type="button" data-v="all-'+sj.id+'">'+esc(L.allCh)+'<small>'+ALL['all-'+sj.id].length+' '+esc(L.qs)+'</small></button>';
+    return;
+  }
+  var h=CH.map(function(c){ return '<button type="button" data-v="'+c.id+'">'+esc(c.name)+'<small>'+esc(c.sub)+' · '+ALL[c.id].length+'</small></button>'; }).join('');
+  h+='<button type="button" data-v="all">'+esc(L.allCh)+'<small>'+ALL.all.length+' '+esc(L.qs)+'</small></button>';
+  $('segCh').innerHTML=h;
+}
+function showModes(){
+  var n=mistakes().length, b=$('mistBtn');
+  b.innerHTML=esc(L.modeMist)+'<small>'+n+' '+esc(L.qs)+'</small>';
+  b.disabled=!n && st.mode!=='mist';
+  setSeg('segMode',st.mode); setSeg('segCh',st.ch);
+  $('segCh').style.opacity=st.mode==='mist'?.45:1;
+}
+function showHead(){
+  var tot, at;
+  if(st.mode==='mist'){ tot=st.mist?st.mist.ids.length:0; at=st.mist?Math.min(st.mist.i+1,tot):0; $('qLabel').textContent=L.modeMist; }
+  else if(st.mode==='rand'){ tot=list().length; at=st.rd[st.ch]?st.rd[st.ch].i+1:1; $('qLabel').textContent=L.modeRand+' · '+chName(st.ch); }
+  else { tot=list().length; at=Math.min((st.pos[st.ch]||0)+1,tot); $('qLabel').textContent=L.modeTest+' · '+chName(st.ch); }
+  $('qCount').textContent=at+' / '+tot;
+  $('barFill').style.width=(100*(at-1)/Math.max(tot,1))+'%';
+}
+function chName(id){ if(id==='all') return L.allCh; if(/^all-/.test(id)) return L.allCh+' '+subjOf(id).name; if(SUBJ){ for(var j=0;j<CH.length;j++) if(CH[j].id===id) return subjOf(id).name+' '+CH[j].name; } for(var i=0;i<CH.length;i++) if(CH[i].id===id) return CH[i].name; return id; }
+function setVisible(on){ ['qsec','storyBox','qtext','qvis','answerArea','tries','feedback','go'].forEach(function(id){ $(id).style.display=on?'':'none'; }); }
+
+/* ---------- render ---------- */
+function render(){
+  q=current();
+  if(SUBJ) buildSeg();
+  showModes(); showStats();
+  if(!q){ summary(); return; }
+  setVisible(true);
+  card.setAttribute('data-state','ask'); phase='ask'; tries=0; sel=null; multi=[]; built=[]; wrongPicks=[];
+  showHead();
+  $('qsec').textContent=(st.ch==='all'||/^all-/.test(st.ch)||st.mode==='mist'?chName(q.ch)+' · ':'')+(q.s||'');
+  var sb=$('storyBox');
+  if(q.r&&STORIES[q.r]){ var S=STORIES[q.r]; sb.innerHTML='<details class="story" open><summary>📖 '+esc(S.title)+'</summary>'+S.text.map(function(p){ return '<p>'+p+'</p>'; }).join('')+'</details>'; }
+  else sb.innerHTML='';
+  $('qtext').innerHTML=q.q;
+  $('qvis').innerHTML=q.v||'';
+  var k=q.k||'mc', h='';
+  if(k==='mc'||k==='multi'){
+    order=q.keep?q.o.map(function(_,i){return i;}):shuffle(q.o.map(function(_,i){return i;}));
+    var two=q.o.length===2 && k==='mc';
+    if(k==='multi') h+='<p class="mhint">'+esc(L.pickAll)+'</p>';
+    h+='<div class="choices'+(two?' two':'')+'">'+order.map(function(oi,j){
+      return '<button type="button" class="cbtn" data-i="'+oi+'" aria-pressed="false">'+(k==='multi'?'<i class="ck" aria-hidden="true"></i>':(two?'':'<b>'+'ABCDEF'[j]+'</b>'))+'<span>'+q.o[oi]+'</span></button>';
+    }).join('')+'</div>';
+    area.innerHTML=h;
+    [].forEach.call(area.querySelectorAll('.cbtn'),function(b){ b.addEventListener('click',function(){ pickChoice(b); }); });
+  } else if(k==='type'){
+    area.innerHTML='<input class="typebox" id="typebox" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="'+esc(L.typeHere)+'" aria-label="'+esc(L.typeHere)+'">';
+    $('typebox').addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); goPress(); } });
+  } else if(k==='build'){
+    var words=q.w.concat(q.extra||[]);
+    order=shuffle(words.map(function(_,i){return i;}));
+    area.innerHTML='<div class="line" id="line" data-ph="'+esc(L.tapWords)+'"></div><div class="tiles" id="tiles">'+order.map(function(wi){ return '<button type="button" class="tile" data-i="'+wi+'">'+esc(words[wi])+'</button>'; }).join('')+'</div>';
+    [].forEach.call(area.querySelectorAll('#tiles .tile'),function(b){ b.addEventListener('click',function(){ addTile(b); }); });
+  }
+  showTries();
+  fb.innerHTML='';
+  goBtn.textContent=L.check; goBtn.className='go';
+  bubble.textContent=q.bub||pick(L.idle);
+  stage.setAttribute('data-mood','idle');
+}
+function showTries(){ $('tries').innerHTML=phase==='ask'||phase==='retry'?'<span title="'+esc(L.triesLeft)+'">'+(tries===0?'💚💚':'💚🤍')+'</span>':''; }
+function pickChoice(b){
+  if(phase!=='ask'&&phase!=='retry') return;
+  if(b.classList.contains('badc')) return;
+  playTap();
+  var i=+b.getAttribute('data-i');
+  if((q.k||'mc')==='multi'){
+    var at=multi.indexOf(i); if(at<0) multi.push(i); else multi.splice(at,1);
+    b.setAttribute('aria-pressed',at<0?'true':'false');
+  } else {
+    sel=i;
+    [].forEach.call(area.querySelectorAll('.cbtn'),function(x){ x.setAttribute('aria-pressed',x===b?'true':'false'); });
+  }
+  if(card.getAttribute('data-state')==='nudge'){ card.setAttribute('data-state','ask'); fb.innerHTML=''; }
+}
+function addTile(b){
+  if(phase!=='ask'&&phase!=='retry') return;
+  playTap();
+  var i=+b.getAttribute('data-i'); built.push(i); b.disabled=true; drawLine();
+}
+function drawLine(){
+  var words=q.w.concat(q.extra||[]), line=$('line');
+  line.innerHTML=built.map(function(i,pos){ return '<button type="button" class="tile" data-p="'+pos+'">'+esc(words[i])+'</button>'; }).join('');
+  [].forEach.call(line.querySelectorAll('.tile'),function(t){ t.addEventListener('click',function(){
+    if(phase!=='ask'&&phase!=='retry') return;
+    var p=+t.getAttribute('data-p'), wi=built[p]; built.splice(p,1);
+    var src=area.querySelector('#tiles .tile[data-i="'+wi+'"]'); if(src) src.disabled=false;
+    playTap(); drawLine();
+  }); });
+}
+
+/* ---------- checking ---------- */
+function norm(s){ return String(s).toLowerCase().replace(/[’‘`]/g,"'").replace(/[.,!?;:"“”]/g,' ').replace(/\s+/g,' ').trim(); }
+function answerText(){
+  var k=q.k||'mc';
+  if(k==='mc') return q.o[q.a];
+  if(k==='multi') return q.a.map(function(i){ return q.o[i]; }).join(' · ');
+  if(k==='type') return q.a[0];
+  return q.w.join(' ');
+}
+function hasAnswer(){
+  var k=q.k||'mc';
+  if(k==='mc') return sel!==null;
+  if(k==='multi') return multi.length>0;
+  if(k==='type') return norm($('typebox').value).length>0;
+  return built.length>0;
+}
+function isRight(){
+  var k=q.k||'mc';
+  if(k==='mc') return sel===q.a;
+  if(k==='multi') return multi.length===q.a.length && q.a.every(function(i){ return multi.indexOf(i)>=0; });
+  if(k==='type'){ var v=norm($('typebox').value); return q.a.some(function(a){ return norm(a)===v; }); }
+  var words=q.w.concat(q.extra||[]), got=norm(built.map(function(i){ return words[i]; }).join(' '));
+  return [q.w.join(' ')].concat(q.alt||[]).some(function(a){ return norm(a)===got; });
+}
+function check(){
+  if(!hasAnswer()){ card.setAttribute('data-state','nudge'); fb.textContent=L.nudge; return; }
+  var k=q.k||'mc';
+  if(isRight()){
+    var gain=(tries===0?10:5)+(st.streak>=3&&tries===0?5:0), before=Math.floor(st.points/100);
+    st.points+=gain; st.streak++; st.right++; st.total++;
+    st.res[q.id]=tries===0?'ok1':(st.res[q.id]==='ok1'?'ok1':'ok2');
+    if(st.mode==='mist'&&tries===0) st.res[q.id]='ok1';
+    phase='right'; card.setAttribute('data-state','right');
+    markRight();
+    fb.innerHTML=esc(pick(L.praise))+' +'+gain+(q.x?'<small>'+q.x+'</small>':'');
+    bubble.textContent=pick(L.happy); mood('happy'); playHappy(); confetti(Math.floor(st.points/100)>before?40:16);
+    goBtn.textContent=L.next; goBtn.className='go next';
+  } else {
+    tries++; st.streak=0;
+    if(tries<2){
+      phase='retry'; card.setAttribute('data-state','wrong'); playOops();
+      if(k==='mc'){ var b=area.querySelector('.cbtn[data-i="'+sel+'"]'); if(b){ b.classList.add('badc'); b.setAttribute('aria-pressed','false'); b.disabled=true; } sel=null; }
+      if(k==='type') $('typebox').select();
+      fb.innerHTML=esc(L.tryAgain)+(q.h?'<small>💡 '+q.h+'</small>':'');
+      bubble.textContent=pick(L.comfort); mood('sad');
+      setTimeout(function(){ if(phase==='retry') stage.setAttribute('data-mood','idle'); },1600);
+    } else {
+      st.total++; st.res[q.id]='fail';
+      phase='out'; card.setAttribute('data-state','out');
+      markRight(true);
+      fb.innerHTML=esc(L.answerIs)+' <span>'+answerText()+'</span>'+(q.x?'<small>'+q.x+'</small>':'');
+      bubble.textContent=pick(L.sadMsg); mood('sad'); playSad();
+      goBtn.textContent=L.next; goBtn.className='go next';
+    }
+  }
+  showTries(); save(); showStats(); showModes();
+}
+function markRight(reveal){
+  var k=q.k||'mc';
+  if(k==='mc'||k==='multi'){
+    var good=k==='mc'?[q.a]:q.a;
+    [].forEach.call(area.querySelectorAll('.cbtn'),function(b){
+      var i=+b.getAttribute('data-i'); b.disabled=true;
+      if(good.indexOf(i)>=0){ b.classList.add('good'); b.classList.remove('badc'); }
+      else if(reveal && (i===sel||multi.indexOf(i)>=0)) b.classList.add('badc');
+    });
+  } else if(k==='type'){ var t=$('typebox'); t.classList.add(reveal?'badc':'good'); t.readOnly=true; }
+  else { $('line').classList.add(reveal?'badc':'good'); [].forEach.call(area.querySelectorAll('.tile'),function(t){ t.disabled=true; }); }
+}
+function advance(){ advanceDeck(); save(); render(); var c=$('card'); if(window.innerWidth<820) c.scrollIntoView({behavior:'smooth',block:'start'}); }
+function goPress(){ if(phase==='ask'||phase==='retry') check(); else if(phase==='right'||phase==='out') advance(); }
+
+/* ---------- summary ---------- */
+function summary(){
+  setVisible(false); phase='done';
+  var set = st.mode==='mist' ? (st.mist?st.mist.ids.map(function(i){return BYID[i];}):[]) : list();
+  var ok1=set.filter(function(x){ return st.res[x.id]==='ok1'; }).length;
+  var bad=set.filter(function(x){ return st.res[x.id]==='fail'||st.res[x.id]==='ok2'; });
+  var pct=set.length?ok1/set.length:0, stars=pct>=.9?3:pct>=.7?2:pct>=.4?1:0;
+  $('qLabel').textContent=L.done; $('qCount').textContent=''; $('barFill').style.width='100%';
+  var h='<div class="summary"><p class="big">'+esc(L.finished)+'</p><p class="stars" aria-label="'+stars+' / 3">'+'★★★'.slice(0,stars)+'<span style="color:#dee2e6">'+'★★★'.slice(0,3-stars)+'</span></p>';
+  h+='<p><b>'+ok1+' / '+set.length+'</b> '+esc(L.firstTry)+'</p>';
+  if(bad.length) h+='<p>'+esc(L.toPractice)+'</p><ul>'+bad.slice(0,12).map(function(x){ return '<li>'+chName(x.ch)+' #'+x.n+': '+esc(strip(x.q)).slice(0,70)+'</li>'; }).join('')+(bad.length>12?'<li>…</li>':'')+'</ul>';
+  h+='<div class="row">'+(mistakes().length?'<button type="button" id="sumMist">'+esc(L.practiceMist)+'</button>':'')+'<button type="button" id="sumAgain">'+esc(L.again)+'</button></div></div>';
+  $('qtext').style.display=''; $('qtext').innerHTML=h;
+  if($('sumMist')) $('sumMist').addEventListener('click',function(){ st.mode='mist'; st.mist=null; save(); render(); });
+  $('sumAgain').addEventListener('click',function(){
+    if(st.mode==='mist'){ st.mist=null; st.mode='test'; }
+    else { st.pos[st.ch]=0; list().forEach(function(x){ if(st.res[x.id]!=='fail'&&st.res[x.id]!=='ok2') delete st.res[x.id]; }); }
+    save(); render();
+  });
+  bubble.textContent=stars>=2?L.bigWin:L.keepGoing; mood(stars>=2?'happy':'idle'); if(stars>=2){ playHappy(); confetti(40); }
+}
+function strip(h){ var d=document.createElement('div'); d.innerHTML=h; return d.textContent; }
+
+/* ---------- controls ---------- */
+buildSeg();
+if(SUBJ) $('segSubj').addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b) return; var sj=SUBJ.filter(function(x){ return x.id===b.getAttribute('data-v'); })[0]; st.ch=sj.ch[0]; if(st.mode==='mist') st.mode='test'; save(); render(); });
+$('segCh').addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b) return; st.ch=b.getAttribute('data-v'); if(st.mode==='mist') st.mode='test'; save(); render(); });
+$('segMode').addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b||b.disabled) return; var m=b.getAttribute('data-v'); if(m==='mist') st.mist=null; st.mode=m; save(); render(); });
+goBtn.addEventListener('click',goPress);
+var soundBtn=$('sound');
+function showSound(){ soundBtn.setAttribute('aria-pressed',st.sound?'true':'false'); soundBtn.textContent=st.sound?L.soundOn:L.soundOff; }
+soundBtn.addEventListener('click',function(){ st.sound=!st.sound; save(); showSound(); });
+$('reset').addEventListener('click',function(){ if(!confirm(L.resetAsk)) return; var s=st.sound; st={v:1,ch:st.ch,mode:'test',points:0,streak:0,right:0,total:0,sound:s,pos:{},res:{},rd:{},mist:null}; save(); render(); });
+document.addEventListener('keydown',function(e){
+  if(!kamus.hidden){ if(e.key==='Escape') closeKamus(); return; }
+  var mmEl=$('mmap'); if(mmEl&&!mmEl.hidden) return;
+  if(e.target.tagName==='INPUT') return;
+  if(e.key==='Enter'&&!e.target.closest('button')){ e.preventDefault(); goPress(); }
+  if(/^[a-d]$/i.test(e.key)&&(q&&(q.k||'mc')==='mc')){ var bs=area.querySelectorAll('.cbtn'), b=bs['abcd'.indexOf(e.key.toLowerCase())]; if(b&&!b.disabled) pickChoice(b); }
+});
+
+/* ---------- vocabulary drawer (meanings only, never the answers) ---------- */
+var kamus=$('kamus'), kback=$('kback'), kfab=$('kfab'), ksearch=$('ksearch'), kch='cur', lastFocus=null;
+function kchips(){
+  var opts=[['cur',L.vThis]].concat(CH.map(function(c){ return [c.id,chName(c.id)]; })).concat([['all',L.vAll]]);
+  $('kchips').innerHTML=opts.map(function(o){ return '<button type="button" data-v="'+o[0]+'" aria-pressed="'+(kch===o[0])+'">'+esc(o[1])+'</button>'; }).join('');
+}
+function drawKamus(){
+  var want=kch==='cur'?(q?q.ch:st.ch):kch, s=norm(ksearch.value);
+  var items=GAME.VOCAB.filter(function(v){ return (want==='all'||v.c===want) && (!s || norm(v.w).indexOf(s)>=0 || norm(v.m).indexOf(s)>=0); });
+  if(!items.length){ $('kbody').innerHTML='<p class="none">'+esc(L.vNone)+'</p>'; return; }
+  var groups=[], by={};
+  items.forEach(function(v){ var g=(want==='all'?chName(v.c)+' · ':'')+v.g; if(!by[g]){ by[g]=[]; groups.push(g); } by[g].push(v); });
+  $('kbody').innerHTML=groups.map(function(g){ return '<h3>'+esc(g)+'</h3><dl>'+by[g].map(function(v){ return '<dt>'+esc(v.w)+'</dt><dd>'+esc(v.m)+'</dd>'; }).join('')+'</dl>'; }).join('');
+}
+function openKamus(){ lastFocus=document.activeElement; kchips(); drawKamus(); kamus.hidden=false; kback.hidden=false; kfab.setAttribute('aria-expanded','true'); ksearch.focus(); }
+function closeKamus(){ kamus.hidden=true; kback.hidden=true; kfab.setAttribute('aria-expanded','false'); if(lastFocus) lastFocus.focus(); }
+kfab.addEventListener('click',function(){ kamus.hidden?openKamus():closeKamus(); });
+kback.addEventListener('click',closeKamus); $('kclose').addEventListener('click',closeKamus);
+ksearch.addEventListener('input',drawKamus);
+$('kchips').addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b) return; kch=b.getAttribute('data-v'); kchips(); drawKamus(); });
+
+/* ---------- mind map ---------- */
+if(GAME.MAP){
+  var mm=$('mmap'), mmback=$('mmback'), mmCh=null, MMCOL=['#e8590c','#1c7ed6','#2f9e44','#ae3ec9','#f08c00','#0c8599','#e64980'];
+  function mmNode(n,depth){
+    if(typeof n==='string') return '<li class="mm-leaf">'+n+'</li>';
+    return '<li class="mm-sub"><span class="mm-subt">'+n.t+'</span>'+(n.c?'<ul>'+n.c.map(function(x){ return mmNode(x,depth+1); }).join('')+'</ul>':'')+'</li>';
+  }
+  function drawMap(){
+    var id=mmCh||(q?q.ch:(/^all/.test(st.ch)?(SUBJ?subjOf(st.ch).ch[0]:CH[0].id):st.ch)), M=GAME.MAP[id];
+    var pool=SUBJ?CH:CH;
+    $('mmchips').innerHTML=pool.map(function(c){ return '<button type="button" data-v="'+c.id+'" aria-pressed="'+(c.id===id)+'">'+esc(chName(c.id))+'</button>'; }).join('');
+    $('mmbody').innerHTML='<div class="mm-root">'+M.t+'</div><div class="mm-grid">'+M.c.map(function(b,i){
+      var col=MMCOL[i%MMCOL.length];
+      return '<details class="mm-br" open style="--c:'+col+'"><summary>'+b.t+'</summary><ul>'+(b.c||[]).map(function(x){ return mmNode(x,1); }).join('')+'</ul></details>';
+    }).join('')+'</div>';
+  }
+  function openMap(){ mmCh=null; drawMap(); mm.hidden=false; mmback.hidden=false; $('mmclose').focus(); }
+  function closeMap(){ mm.hidden=true; mmback.hidden=true; }
+  $('mapBtn').addEventListener('click',openMap); $('mmclose').addEventListener('click',closeMap); mmback.addEventListener('click',closeMap);
+  $('mmchips').addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b) return; mmCh=b.getAttribute('data-v'); drawMap(); });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&!mm.hidden) closeMap(); });
+}
+
+showSound(); render();
+
+})();
+</script>
+</body>
+</html>
