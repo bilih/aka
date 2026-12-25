@@ -3,402 +3,302 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Learning Games: Soccer, Garuda, Camel, Kangaroo, Ant, Rhino, Squirrel, Dolphin, Elephant, Capybara, Monkey &amp; Cat</title>
+<title>Learning Games</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
-  :root{color-scheme:light;--ink:#2b2118;--wood:#8d5a2b;--leaf:#2f9e44;--leaf-dark:#1b6b2c;--sun:#ffd43b;--cream:#fffbea;--grape:#7b5cff;--coral:#ff5c8a}
-  *{box-sizing:border-box}
-  html,body{margin:0;min-height:100%}
-  body{font-family:'Baloo 2',system-ui,sans-serif;color:var(--ink);min-height:100vh;
-       background:radial-gradient(circle at 88% 10%,#fff3bf 0 70px,transparent 71px),linear-gradient(#a5d8ff 0%,#d3f9d8 60%,#8ce99a 100%)}
-  .deco{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
-  .deco span{position:absolute;font-size:90px;opacity:.85}
-  .cloud{position:absolute;top:60px;font-size:60px;opacity:.9;animation:drift 40s linear infinite}
-  @keyframes drift{from{transform:translateX(-150px)}to{transform:translateX(110vw)}}
-  .wrap{position:relative;z-index:1;max-width:980px;margin:0 auto;padding:36px 18px 60px;text-align:center}
-  h1{margin:0;font-size:clamp(38px,7vw,68px);font-weight:800;color:var(--leaf-dark);
-     text-shadow:3px 3px 0 var(--sun),6px 6px 0 rgba(0,0,0,.1)}
-  .tag{margin:4px 0 28px;font-size:clamp(18px,2.6vw,22px);font-weight:600;color:#2b8a3e}
-  .games{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:24px}
-  .game{display:flex;flex-direction:column;align-items:center;gap:8px;text-decoration:none;color:var(--ink);
-        background:var(--cream);border:4px solid var(--wood);border-radius:28px;padding:22px 20px 24px;
-        box-shadow:0 8px 0 #5c3a1a,0 16px 30px rgba(0,0,0,.15);transition:transform .15s, box-shadow .15s}
-  .game:hover,.game:focus-visible{transform:translateY(-6px) rotate(-1deg);box-shadow:0 14px 0 #5c3a1a,0 22px 34px rgba(0,0,0,.18);outline:none}
-  .game:active{transform:translateY(4px);box-shadow:0 3px 0 #5c3a1a}
-  .game svg{width:150px;height:130px}
-  .game:hover svg{animation:hop .6s ease-in-out}
-  @keyframes hop{50%{transform:translateY(-16px) rotate(-5deg)}}
-  .game h2{margin:0;font-size:32px;line-height:1.1}
-  .game p{margin:0;font-size:18px;color:#495057;max-width:320px}
-  .chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:4px 0}
-  .chip{background:#fff;border:2px solid var(--ink);border-radius:999px;padding:0 10px;font-weight:700;font-size:15px;color:var(--ink)}
-  .play{margin-top:8px;display:inline-block;font-weight:800;font-size:22px;padding:8px 28px;border:3px solid var(--ink);border-radius:16px;
-        box-shadow:0 4px 0 var(--ink);color:var(--ink)}
-  .capy .play{background:#c5f6fa} .monkey .play{background:var(--sun)}
-  .capy h2{color:#0b7285} .monkey h2{color:var(--wood)} .cat h2{color:#6741d9} .cat .play{background:#e5dbff}
-  .ele h2{color:#5c6b8a} .ele .play{background:#d0ebff}
-  .bajing h2{color:#b8652f} .bajing .play{background:#ffe8cc}
-  .dolphin h2{color:#1c7ed6} .dolphin .play{background:#a5d8ff}
-  .garuda h2{color:#c92a2a} .garuda .play{background:#ffc9c9}
-  .garuda svg{width:180px;height:160px}
-  .unta h2{color:#b97a3f} .unta .play{background:#ffe8b0}
-  .unta svg{width:190px;height:150px}
-  .roo h2{color:#b5652a} .roo .play{background:#ffd8a8}
-  .semut h2{color:#c2410c} .semut .play{background:#b2f2bb}
-  .roo svg,.semut svg{width:170px;height:140px}
-  .kakatua h2{color:#7048e8} .kakatua .play{background:#d3f9d8}
-  .kakatua svg{width:180px;height:160px}
-  .badak h2{color:#5b6478} .badak .play{background:#ffe8a3}
-  /* featured: the current objective */
-  .now{position:relative;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:8px 26px;text-align:left;margin:0 0 28px;
-       border-color:#e64980;background:linear-gradient(#fffbea,#fff0f6);box-shadow:0 8px 0 #a61e4d,0 16px 30px rgba(0,0,0,.15)}
-  .now:hover,.now:focus-visible{box-shadow:0 14px 0 #a61e4d,0 22px 34px rgba(0,0,0,.18);transform:translateY(-6px)}
-  .now:active{box-shadow:0 3px 0 #a61e4d}
-  .now svg{width:190px;height:150px;grid-row:1 / span 5}
-  .now h2{color:#c2255c;font-size:38px}
-  .now p{max-width:none}
-  .now .chips{justify-content:flex-start}
-  .now .play{background:#ff8fab;justify-self:start}
-  .ribbon{display:inline-block;justify-self:start;background:#e64980;color:#fff;font-weight:800;font-size:16px;letter-spacing:.04em;padding:2px 14px;border-radius:999px;box-shadow:0 3px 0 #a61e4d}
-  .section{margin:0 0 14px;font-size:24px;font-weight:800;color:var(--leaf-dark)}
-  @media (max-width:640px){
-    .now{grid-template-columns:1fr;text-align:center;justify-items:center}
-    .now svg{grid-row:auto;width:150px;height:120px}
-    .now .chips{justify-content:center}
-    .now .play,.ribbon{justify-self:center}
-  }
-  footer{margin-top:34px;font-size:15px;color:#2b8a3e;font-weight:600}
+:root{color-scheme:light;--ink:#2b2118;--wood:#8d5a2b;--leaf-dark:#1b6b2c;--sun:#ffd43b;--cream:#fffbea}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:'Baloo 2',system-ui,sans-serif;color:var(--ink);min-height:100vh;background:radial-gradient(circle at 92% 70px,#fff3bf 0 60px,transparent 61px),linear-gradient(#a5d8ff,#d3f9d8 60%,#8ce99a)}
+.wrap{max-width:980px;margin:0 auto;padding:22px 16px 40px}
+h1{margin:0 0 14px;font-size:clamp(32px,6vw,50px);line-height:1.1;font-weight:800;color:var(--leaf-dark);text-shadow:2px 2px 0 var(--sun)}
+h2{margin:22px 0 8px;font-size:22px;line-height:1.2;font-weight:800;color:var(--leaf-dark)}
+.games{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));gap:14px}
+.game{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink);background:var(--cream);border:3px solid var(--wood);border-radius:20px;padding:10px 14px;box-shadow:0 5px 0 #5c3a1a;transition:transform .15s}
+.game:hover{transform:translateY(-3px)}
+.game:active{transform:translateY(3px);box-shadow:0 2px 0 #5c3a1a}
+.game:focus-visible{outline:4px solid #7b5cff;outline-offset:3px}
+.game svg{width:84px;height:72px;flex:none}
+.game b{display:block;font-size:22px;line-height:1.15;font-weight:800;color:var(--c)}
+.game small{display:block;font-size:16px;line-height:1.3;font-weight:500;color:#495057}
+.now{gap:22px;padding:14px 22px;border-color:#0b7f73;box-shadow:0 6px 0 #075e55;background:#f0fffa}
+.now svg{width:170px;height:118px}
+.now b{font-size:clamp(25px,4vw,34px)} .now small{font-size:18px}
+@media (max-width:480px){.games{grid-template-columns:1fr 1fr;gap:12px}.games .game{flex-direction:column;text-align:center;gap:4px;padding:10px 8px}.games svg{height:64px}.games b{font-size:19px}.games small{font-size:15px}.now{gap:12px;padding:12px 14px}.now svg{width:112px;height:80px}.now small{font-size:16px}}
+@media (prefers-reduced-motion:reduce){.game{transition:none}}
 </style>
 </head>
 <body>
-<div class="deco" aria-hidden="true">
-  <span class="cloud">☁️</span>
-  <span style="left:-20px;bottom:-12px">🌴</span>
-  <span style="right:-14px;bottom:-14px">🌴</span>
-  <span style="left:35%;bottom:-40px;font-size:70px">🌿</span>
-</div>
-
 <main class="wrap">
-  <h1>🎮 Learning Games</h1>
-  <p class="tag">Pick a buddy and start practicing!</p>
-
-  <a class="game now" href="sts-soccer.html">
-    <svg viewBox="0 0 190 150" aria-hidden="true">
-      <rect x="0" y="96" width="190" height="54" rx="10" fill="#7fd36e"/><rect x="60" y="96" width="30" height="54" fill="#6cc75c"/><rect x="120" y="96" width="30" height="54" fill="#6cc75c"/>
-      <g transform="translate(118 44)"><rect x="0" y="0" width="64" height="56" fill="rgba(255,255,255,.5)"/><path d="M8 0v56M16 0v56M24 0v56M32 0v56M40 0v56M48 0v56M56 0v56M0 8h64M0 16h64M0 24h64M0 32h64M0 40h64M0 48h64" stroke="#fff" stroke-width="1.5"/><path d="M0 58V0h64v58" fill="none" stroke="#fff" stroke-width="6" stroke-linejoin="round"/></g>
-      <g transform="translate(22 18) scale(.62)">
-        <rect x="44" y="118" width="14" height="46" rx="7" fill="#c98f63"/><rect x="44" y="146" width="14" height="22" rx="5" fill="#0fb5a3"/><ellipse cx="54" cy="172" rx="13" ry="7" fill="#2a180d"/>
-        <rect x="62" y="118" width="14" height="46" rx="7" fill="#e8b48a" transform="rotate(-24 69 118)"/><rect x="62" y="146" width="14" height="22" rx="5" fill="#0fb5a3" transform="rotate(-24 69 118)"/>
-        <rect x="30" y="40" width="12" height="38" rx="6" fill="#c98f63" transform="rotate(-20 36 76)"/>
-        <rect x="40" y="106" width="44" height="26" rx="9" fill="#2b2157"/><rect x="36" y="64" width="52" height="50" rx="16" fill="#ff5c8a"/>
-        <text x="62" y="98" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="22" fill="#fff">10</text>
-        <rect x="82" y="40" width="12" height="38" rx="6" fill="#e8b48a" transform="rotate(20 88 76)"/>
-        <circle cx="62" cy="40" r="25" fill="#e8b48a"/><path d="M38 38c0-18 12-26 26-26s24 8 23 22c-6-6-14-8-22-6-6 2-14 2-27 10z" fill="#3a2314"/>
-        <path d="M67 41q5-7 10 0" fill="none" stroke="#3a2314" stroke-width="3.5" stroke-linecap="round"/><path d="M64 52q9 13 18 0z" fill="#7a2038"/>
-      </g>
-      <g transform="translate(96 62)"><circle r="11" fill="#fff" stroke="#2b2157" stroke-width="2"/><path d="M0 -5l5 3.5-2 5.5h-6l-2-5.5z" fill="#2b2157"/></g>
-    </svg>
-    <span class="ribbon">⭐ CURRENT GOAL · STS TEST WEEK</span>
-    <h2>STS Soccer Study</h2>
-    <p>The study checklist for the <b>Sumatif Akhir Semester Ganjil</b> tests (30 Nov – 7 Dec). Tick each topic after you study it and score a goal!</p>
-    <div class="chips"><span class="chip">📅 6 test days</span><span class="chip">📚 12 subjects</span><span class="chip">⚽ 1 topic = 1 goal</span><span class="chip">🏆 Trophies</span></div>
-    <span class="play">Start studying ▶</span>
-  </a>
-
-  <h2 class="section">Practice games</h2>
-  <div class="games">
-    <a class="game kakatua" href="seni-komputer-kakatua.html">
-      <svg viewBox="0 -8 300 258" aria-hidden="true">
+<h1>🎮 Learning Games</h1>
+<a class="game now" href="nusantara-komodo.html" style="--c:#0b7f73">
+<svg viewBox="0 0 250 170" aria-hidden="true"><g>
+    <ellipse cx="128" cy="160" rx="96" ry="7" fill="#0b5b50" opacity=".18"/>
+    <path d="M92 104 Q48 100 26 126 Q12 142 4 132 Q10 156 34 148 Q60 136 96 140 Z" fill="#5f8f5a"/>
+    <g fill="#4d7a49"><rect x="80" y="122" width="22" height="36" rx="10"/><rect x="146" y="122" width="22" height="36" rx="10"/></g>
+    <ellipse cx="122" cy="112" rx="58" ry="33" fill="#74a86c"/><ellipse cx="126" cy="126" rx="42" ry="17" fill="#dcebb8"/>
+    <g fill="#5f8f5a"><circle cx="98" cy="96" r="5"/><circle cx="116" cy="90" r="6"/><circle cx="136" cy="94" r="5"/><circle cx="106" cy="110" r="4"/></g>
+    <path d="M150 116 Q156 78 172 58 L204 84 Q184 104 176 126 Z" fill="#74a86c"/>
+        <path d="M154 58 Q156 24 192 24 Q214 26 222 48 Q246 54 244 72 Q240 90 208 92 Q160 94 154 58 Z" fill="#74a86c"/>
+    <path d="M190 90 Q236 92 244 73 Q226 82 196 80 Z" fill="#dcebb8"/>
+    <path d="M157 46 Q180 30 213 36 L216 28 Q184 14 160 34 Z" fill="#e03131"/><path d="M156 53 Q180 38 216 44 L214 36 Q180 30 157 45 Z" fill="#fff"/><path d="M158 42 l-20 -7 l5 12 l-8 9 l22 -2z" fill="#e03131"/>
+    <circle cx="236" cy="63" r="2.5" fill="#2f4a2c"/><circle cx="178" cy="76" r="7" fill="#ff5c8a" opacity=".45"/>
+        <g><path d="M186 63 q10 -14 20 0" fill="none" stroke="#1f2330" stroke-width="4.5" stroke-linecap="round"/><path d="M206 80 q16 14 30 -3z" fill="#7a2038"/></g>
+       </g></svg>
+<span><b>Jelajah Nusantara</b><small>New! Find all 38 provinces with Komo si Komodo</small></span></a>
+<section><h2>Math</h2><div class="games">
+<a class="game" href="math-elephant.html" style="--c:#5c6b8a">
+<svg viewBox="0 0 350 250" aria-hidden="true">
+<ellipse cx="165" cy="238" rx="128" ry="10" fill="#9a7a2a" opacity=".25"/>
+<path d="M56 126 q-20 20 -14 52" fill="none" stroke="#8590a8" stroke-width="6" stroke-linecap="round"/><ellipse cx="42" cy="182" rx="6" ry="9" fill="#5d6578"/>
+<g fill="#8590a8"><rect x="68" y="166" width="36" height="70" rx="14"/><rect x="112" y="172" width="34" height="64" rx="14"/><rect x="174" y="172" width="34" height="64" rx="14"/><rect x="212" y="166" width="36" height="70" rx="14"/></g>
+<ellipse cx="152" cy="140" rx="104" ry="68" fill="#a3adc2"/>
+<circle cx="258" cy="96" r="56" fill="#a3adc2"/>
+<path d="M252 42 q-4 -12 4 -18 M262 41 q2 -12 12 -14" fill="none" stroke="#5d6578" stroke-width="4" stroke-linecap="round"/>
+<path d="M300 106 C332 96 338 62 320 40" fill="none" stroke="#a3adc2" stroke-width="26" stroke-linecap="round"/>
+<g fill="#4db8ff"><circle cx="318" cy="18" r="6"/><circle cx="336" cy="10" r="5"/><circle cx="304" cy="6" r="4.5"/></g>
+<path d="M284 128 q4 22 28 24 q-16 -10 -18 -26z" fill="#fffaf0" stroke="#d8cdb4" stroke-width="2"/>
+<path d="M270 132 q14 22 30 4z" fill="#7a2038" stroke="#2a2f3d" stroke-width="4" stroke-linejoin="round"/>
+<ellipse cx="214" cy="104" rx="42" ry="54" fill="#8590a8"/><ellipse cx="217" cy="107" rx="28" ry="38" fill="#f4b6c8"/>
+<path d="M262 88 q10 -13 20 0" fill="none" stroke="#2a2f3d" stroke-width="5" stroke-linecap="round"/><circle cx="266" cy="108" r="9" fill="#ff5c8a" opacity=".5"/>
+</svg>
+<span><b>Elephant Math</b><small>Grade 4 tests, Bab 1–7</small></span></a>
+<a class="game" href="math-capybara.html" style="--c:#0b7285">
+<svg viewBox="0 0 340 240" aria-hidden="true">
+<ellipse cx="168" cy="224" rx="124" ry="11" fill="#3c7f3a" opacity=".25"/>
+<g fill="#8c5a35"><rect x="74" y="184" width="27" height="40" rx="11"/><rect x="114" y="190" width="27" height="34" rx="11"/><rect x="186" y="190" width="27" height="34" rx="11"/><rect x="226" y="184" width="27" height="40" rx="11"/></g>
+<ellipse cx="160" cy="158" rx="110" ry="60" fill="#b87a4b"/>
+<ellipse cx="218" cy="60" rx="11" ry="14" fill="#8c5a35"/><ellipse cx="258" cy="58" rx="11" ry="14" fill="#8c5a35"/>
+<rect x="188" y="56" width="114" height="102" rx="42" fill="#b87a4b"/>
+<rect x="252" y="84" width="72" height="66" rx="26" fill="#cf9462"/>
+<ellipse cx="308" cy="102" rx="9" ry="7" fill="#4a2c1a"/>
+<circle cx="234" cy="42" r="15" fill="#ff9d2e"/><path d="M234 28 q10 -12 18 -4 q-8 8 -18 4z" fill="#5fbf5a"/>
+<path d="M230 101 q10 -13 20 0" fill="none" stroke="#3a2314" stroke-width="5" stroke-linecap="round"/>
+<circle cx="246" cy="122" r="10" fill="#ff5c8a" opacity=".55"/>
+<path d="M272 126 q16 24 32 0z" fill="#7a2038" stroke="#3a2314" stroke-width="4" stroke-linejoin="round"/>
+</svg>
+<span><b>Capybara Math</b><small>Multiply and divide</small></span></a>
+<a class="game" href="math-monkey.html" style="--c:#8d5a2b">
+<svg viewBox="0 0 140 150" aria-hidden="true">
+<ellipse cx="70" cy="108" rx="32" ry="30" fill="#a0632e"/>
+<ellipse cx="70" cy="114" rx="20" ry="20" fill="#f3c98b"/>
+<ellipse cx="50" cy="136" rx="13" ry="9" fill="#8d5a2b"/><ellipse cx="90" cy="136" rx="13" ry="9" fill="#8d5a2b"/>
+<path d="M44 96 C 28 90, 20 76, 22 64" stroke="#8d5a2b" stroke-width="11" fill="none" stroke-linecap="round"/>
+<path d="M96 96 C 112 90, 120 76, 118 64" stroke="#8d5a2b" stroke-width="11" fill="none" stroke-linecap="round"/>
+<circle cx="30" cy="50" r="15" fill="#a0632e"/><circle cx="30" cy="50" r="8" fill="#f3c98b"/>
+<circle cx="110" cy="50" r="15" fill="#a0632e"/><circle cx="110" cy="50" r="8" fill="#f3c98b"/>
+<circle cx="70" cy="50" r="38" fill="#a0632e"/>
+<path d="M70 24 C 50 24, 40 40, 44 56 C 40 72, 52 82, 70 82 C 88 82, 100 72, 96 56 C 100 40, 90 24, 70 24 Z" fill="#f3c98b"/>
+<ellipse cx="57" cy="48" rx="7" ry="9" fill="#fff"/><circle cx="58" cy="49" r="4.5" fill="#2b2118"/>
+<ellipse cx="83" cy="48" rx="7" ry="9" fill="#fff"/><circle cx="82" cy="49" r="4.5" fill="#2b2118"/>
+<circle cx="48" cy="64" r="5" fill="#ff8787" opacity=".55"/><circle cx="92" cy="64" r="5" fill="#ff8787" opacity=".55"/>
+<path d="M58 67 Q70 80 82 67 Q70 72 58 67 Z" fill="#c92a2a"/>
+<text x="4" y="30" font-size="22">🍌</text>
+</svg>
+<span><b>Math Monkey</b><small>Fractions</small></span></a>
+</div></section>
+<section><h2>Science</h2><div class="games">
+<a class="game" href="science-cat.html" style="--c:#6741d9">
+<svg viewBox="0 0 170 190" aria-hidden="true">
+<path d="M118 160 C 160 160, 168 120, 150 96 C 142 86, 132 92, 140 102 C 152 118, 146 146, 112 150" fill="#f59f00" stroke="#2d2340" stroke-width="3"/>
+<ellipse cx="85" cy="140" rx="45" ry="42" fill="#ffa94d" stroke="#2d2340" stroke-width="3"/>
+<ellipse cx="85" cy="148" rx="26" ry="28" fill="#fff4e6"/>
+<ellipse cx="66" cy="178" rx="14" ry="9" fill="#fff4e6" stroke="#2d2340" stroke-width="3"/>
+<ellipse cx="104" cy="178" rx="14" ry="9" fill="#fff4e6" stroke="#2d2340" stroke-width="3"/>
+<path d="M40 62 L46 18 L78 44 Z" fill="#ffa94d" stroke="#2d2340" stroke-width="3" stroke-linejoin="round"/><path d="M48 52 L50 30 L66 44 Z" fill="#ffc9c9"/>
+<path d="M130 62 L124 18 L92 44 Z" fill="#ffa94d" stroke="#2d2340" stroke-width="3" stroke-linejoin="round"/><path d="M122 52 L120 30 L104 44 Z" fill="#ffc9c9"/>
+<ellipse cx="85" cy="78" rx="50" ry="42" fill="#ffa94d" stroke="#2d2340" stroke-width="3"/>
+<ellipse cx="85" cy="96" rx="24" ry="17" fill="#fff4e6"/>
+<path d="M57 80 q8 -11 16 0 M97 80 q8 -11 16 0" fill="none" stroke="#2d2340" stroke-width="4" stroke-linecap="round"/>
+<path d="M80 88 h10 l-5 6 z" fill="#f06595" stroke="#2d2340" stroke-width="2"/>
+<path d="M85 94 q-5 8 -12 4 M85 94 q5 8 12 4" fill="none" stroke="#2d2340" stroke-width="3" stroke-linecap="round"/>
+<g stroke="#2d2340" stroke-width="2" stroke-linecap="round"><path d="M58 92 L28 86 M58 97 L28 99 M112 92 L142 86 M112 97 L142 99"/></g>
+<text x="122" y="40" font-size="30">🐟</text>
+</svg>
+<span><b>Science Cat</b><small>Primary 4, 7 chapters</small></span></a>
+<a class="game" href="ipas-dolphin.html" style="--c:#1864ab">
+<svg viewBox="0 0 340 230" aria-hidden="true">
+<rect x="0" y="150" width="340" height="80" rx="16" fill="#74c0fc"/><path d="M0 156 q20 -12 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0" fill="none" stroke="#fff" stroke-width="5"/>
+<g fill="#fff"><circle cx="70" cy="140" r="7"/><circle cx="54" cy="126" r="5"/><circle cx="84" cy="122" r="4"/><circle cx="280" cy="142" r="6"/><circle cx="296" cy="128" r="4"/></g>
+<g transform="rotate(-14 170 110)">
+<path d="M66 146 C48 128 32 112 14 106 C26 124 36 138 52 148 C36 158 22 172 16 190 C34 180 52 166 68 152 Z" fill="#3d8bd0"/>
+<path d="M176 84 C186 64 204 56 222 56 C212 66 210 78 216 90 Z" fill="#3d8bd0"/>
+<path d="M60 140 C80 95 160 70 235 88 C262 94 282 104 296 112 C312 114 326 118 332 124 C324 131 306 133 292 131 C270 150 200 168 130 162 C100 160 78 156 60 152 Z" fill="#5aa9e6"/>
+<path d="M110 152 C170 160 236 150 286 130 C268 148 200 166 130 162 C118 161 112 158 110 152 Z" fill="#e3f2ff"/>
+<path d="M188 140 C196 160 186 178 166 186 C174 168 172 154 170 146 Z" fill="#3d8bd0"/>
+<path d="M256 108 q10 -12 20 0" fill="none" stroke="#1f2330" stroke-width="4" stroke-linecap="round"/>
+<path d="M304 126 q-16 18 -36 4z" fill="#7a2038" stroke="#1f2330" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="256" cy="122" r="8" fill="#ff5c8a" opacity=".5"/>
+</g>
+</svg>
+<span><b>IPAS Lumba-Lumba</b><small>181 soal, Bab 1–5</small></span></a>
+</div></section>
+<section><h2>Languages</h2><div class="games">
+<a class="game" href="bindo-badak.html" style="--c:#5b6478">
+<svg viewBox="0 0 280 200" aria-hidden="true">
+<ellipse cx="135" cy="191" rx="102" ry="8" fill="#6b7f2a" opacity=".25"/>
+<path d="M40 104 q-14 8 -12 26" fill="none" stroke="#7d869a" stroke-width="5" stroke-linecap="round"/><ellipse cx="28" cy="134" rx="5" ry="8" fill="#7d869a"/>
+<g fill="#7d869a"><rect x="58" y="138" width="26" height="50" rx="10"/><rect x="92" y="146" width="26" height="42" rx="10"/><rect x="148" y="146" width="26" height="42" rx="10"/><rect x="182" y="138" width="26" height="50" rx="10"/></g>
+<ellipse cx="125" cy="118" rx="90" ry="54" fill="#9aa3b5"/>
+<path d="M152 70 q-10 48 0 96 M78 74 q8 44 -2 88" fill="none" stroke="#7d869a" stroke-width="4" stroke-linecap="round"/>
+<ellipse cx="194" cy="66" rx="9" ry="16" fill="#7d869a"/><ellipse cx="214" cy="62" rx="9" ry="16" fill="#7d869a"/>
+<ellipse cx="212" cy="106" rx="48" ry="40" fill="#9aa3b5"/><ellipse cx="246" cy="122" rx="28" ry="24" fill="#b6bdcd"/>
+<path d="M244 102 Q252 70 268 54 Q268 86 260 106 Z M224 92 Q226 78 234 72 Q238 86 236 96 Z" fill="#f5ecd6" stroke="#cdbb8e" stroke-width="2.5" stroke-linejoin="round"/>
+<ellipse cx="264" cy="120" rx="3.5" ry="5" fill="#4b5265"/>
+<path d="M204 102 q8 -11 16 0" fill="none" stroke="#2f3446" stroke-width="4" stroke-linecap="round"/><circle cx="222" cy="120" r="8" fill="#ff5c8a" opacity=".5"/>
+<path d="M236 134 q12 18 24 0z" fill="#7a2038" stroke="#2f3446" stroke-width="3" stroke-linejoin="round"/>
+<rect x="170" y="140" width="44" height="30" rx="4" fill="#ff5c8a"/><rect x="173" y="143" width="38" height="24" rx="2" fill="#fff"/><path d="M192 143v24" stroke="#ff5c8a" stroke-width="2.5"/>
+</svg>
+<span><b>Bahasa Indonesia</b><small>Bima si Badak · 142 soal</small></span></a>
+<a class="game" href="sunda-bajing.html" style="--c:#a3531f">
+<svg viewBox="0 0 240 210" aria-hidden="true">
+<ellipse cx="128" cy="200" rx="88" ry="8" fill="#3c7f3a" opacity=".25"/>
+<ellipse cx="62" cy="120" rx="40" ry="66" fill="#b8652f" transform="rotate(-18 62 120)"/><ellipse cx="74" cy="52" rx="30" ry="26" fill="#b8652f"/>
+<ellipse cx="66" cy="122" rx="20" ry="44" fill="#dc9455" transform="rotate(-18 66 122)"/><ellipse cx="78" cy="54" rx="15" ry="12" fill="#dc9455"/>
+<ellipse cx="118" cy="190" rx="26" ry="10" fill="#9c5426"/>
+<ellipse cx="132" cy="150" rx="46" ry="48" fill="#c8783f"/><ellipse cx="150" cy="160" rx="24" ry="32" fill="#f6dcb4"/>
+<ellipse cx="170" cy="192" rx="17" ry="8" fill="#9c5426"/>
+<path d="M148 66 L152 30 L170 62 Z M176 62 L190 28 L198 64 Z" fill="#9c5426"/>
+<circle cx="172" cy="94" r="38" fill="#c8783f"/><ellipse cx="190" cy="108" rx="21" ry="17" fill="#f6dcb4"/>
+<ellipse cx="209" cy="98" rx="6.5" ry="5" fill="#4a2c1a"/>
+<path d="M177 88 q7 -10 14 0" fill="none" stroke="#3a2314" stroke-width="4" stroke-linecap="round"/>
+<circle cx="176" cy="104" r="8" fill="#ff5c8a" opacity=".5"/>
+<path d="M194 110 q10 16 20 0z" fill="#7a2038" stroke="#3a2314" stroke-width="3" stroke-linejoin="round"/>
+<ellipse cx="190" cy="146" rx="12" ry="14" fill="#8c5a35"/><path d="M177 140 q13 -14 26 0 q-13 -5 -26 0z" fill="#5f3a1e"/>
+<ellipse cx="180" cy="146" rx="7" ry="6" fill="#9c5426"/><ellipse cx="200" cy="146" rx="7" ry="6" fill="#9c5426"/>
+</svg>
+<span><b>Basa Sunda</b><small>Si Bajing · 128 soal</small></span></a>
+<a class="game" href="kangaroo-english.html" style="--c:#a0551f">
+<svg viewBox="0 0 260 260" aria-hidden="true">
 <g class="whole">
- <path d="M126 196 Q112 232 122 246 Q136 232 140 206 Z" fill="#f1f3f5" stroke="#ced4da" stroke-width="3"/>
- <path d="M150 200 Q150 238 164 248 Q170 228 162 200 Z" fill="#f8f9fa" stroke="#ced4da" stroke-width="3"/>
- <ellipse cx="150" cy="148" rx="56" ry="66" fill="#fff" stroke="#ced4da" stroke-width="3"/>
- <ellipse cx="150" cy="164" rx="34" ry="44" fill="#f8f9fa"/>
- <path d="M96 132 Q84 176 112 204 Q126 178 120 136 Z" fill="#f1f3f5" stroke="#ced4da" stroke-width="3"/>
- <path d="M204 132 Q216 176 188 204 Q174 178 180 136 Z" fill="#f1f3f5" stroke="#ced4da" stroke-width="3"/>
- <path d="M104 152 q6 20 10 34 M196 152 q-6 20 -10 34" stroke="#fff3bf" stroke-width="5" fill="none" stroke-linecap="round"/>
- <rect x="20" y="206" width="260" height="16" rx="8" fill="#8d5a2b"/>
- <path d="M40 206 q-14 -16 -2 -26 q8 12 2 26z M262 206 q14 -18 2 -28 q-8 12 -2 28z" fill="#37b24d"/>
- <g fill="#868e96"><path d="M128 206 q-8 6 -10 14 M136 206 q0 8 -2 14 M164 206 q0 8 2 14 M172 206 q8 6 10 14" stroke="#868e96" stroke-width="6" stroke-linecap="round" fill="none"/></g>
- <g class="crest">
-  <path d="M138 44 Q112 4 104 26 Q118 30 134 52 Z" fill="#ffd43b" stroke="#f59f00" stroke-width="2.5"/>
-  <path d="M146 40 Q132 -6 118 10 Q134 18 142 48 Z" fill="#ffe066" stroke="#f59f00" stroke-width="2.5"/>
-  <path d="M152 40 Q154 -8 138 2 Q148 16 148 46 Z" fill="#ffd43b" stroke="#f59f00" stroke-width="2.5"/>
-  <path d="M158 42 Q176 4 160 2 Q158 20 152 46 Z" fill="#ffe066" stroke="#f59f00" stroke-width="2.5"/>
- </g>
- <circle cx="150" cy="80" r="44" fill="#fff" stroke="#ced4da" stroke-width="3"/>
- <circle cx="130" cy="78" r="12" fill="#d0ebff"/><circle cx="170" cy="78" r="12" fill="#d0ebff"/>
- <circle fill="#ff5c8a" opacity=".5" cx="118" cy="98" r="7"/><circle fill="#ff5c8a" opacity=".5" cx="182" cy="98" r="7"/>
- <g><circle fill="#1f2330" cx="130" cy="78" r="6.5"/><circle fill="#fff" cx="132.5" cy="75.5" r="2.3"/><circle fill="#1f2330" cx="170" cy="78" r="6.5"/><circle fill="#fff" cx="172.5" cy="75.5" r="2.3"/></g>
- <g style="display:none"><path class="stroke" d="M122 80 q8 -11 16 0 M162 80 q8 -11 16 0"/><path d="M142 106 q8 16 16 0 z" fill="#ff8fab" stroke="#495057" stroke-width="2.5"/></g>
- <g style="display:none"><path class="stroke" d="M120 66 l14 5 M180 66 l-14 5"/><circle fill="#1f2330" cx="130" cy="80" r="6"/><circle fill="#1f2330" cx="170" cy="80" r="6"/><path class="tear" d="M126 90 q-6 10 0 14 q6 -4 0 -14z"/></g>
- <path d="M138 90 Q150 82 162 90 Q162 108 150 116 Q142 112 140 104 Q146 104 150 100 Q144 98 138 90 Z" fill="#495057"/>
- <path d="M142 92 Q150 88 158 92" stroke="#868e96" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M84 196 Q30 210 6 246 Q40 236 92 214 Z" fill="#b5652a"/>
+<ellipse cx="118" cy="150" rx="50" ry="64" fill="#c97b3d"/>
+<ellipse cx="132" cy="160" rx="28" ry="44" fill="#f2c79a"/>
+<path d="M112 176 Q132 196 152 176" fill="none" stroke="#c97b3d" stroke-width="3"/>
+<text x="132" y="186" font-size="18" text-anchor="middle">📘</text>
+<ellipse cx="104" cy="200" rx="34" ry="36" fill="#b5652a"/>
+<path d="M92 228 L170 232 Q182 244 168 248 L92 246 Z" fill="#8f4f1f"/>
+<path class="arm" d="M150 124 Q176 132 178 152" fill="none" stroke="#b5652a" stroke-width="12" stroke-linecap="round"/>
+<ellipse cx="148" cy="38" rx="9" ry="26" fill="#b5652a" transform="rotate(-14 148 38)"/>
+<ellipse cx="172" cy="36" rx="9" ry="26" fill="#b5652a" transform="rotate(12 172 36)"/>
+<ellipse cx="148" cy="40" rx="4" ry="16" fill="#f2a28a" transform="rotate(-14 148 40)"/>
+<ellipse cx="172" cy="38" rx="4" ry="16" fill="#f2a28a" transform="rotate(12 172 38)"/>
+<ellipse cx="162" cy="80" rx="34" ry="30" fill="#c97b3d"/>
+<ellipse cx="190" cy="92" rx="24" ry="17" fill="#e0a06a"/>
+<ellipse cx="210" cy="86" rx="7" ry="5" fill="#3a2314"/>
+<g><circle fill="#1f2330" cx="168" cy="72" r="5.5"/><circle fill="#fff" cx="170" cy="70" r="2"/><path fill="none" stroke="#1f2330" stroke-width="4" stroke-linecap="round" d="M190 102 q8 4 16 -2"/><circle fill="#ff5c8a" opacity=".5" cx="158" cy="90" r="7"/></g>
 </g></svg>
-      <h2>Koko si Kakatua · Seni &amp; Komputer</h2>
-      <p>Kuis <b>Seni Rupa</b> (Bab 1–4) dan <b>Komputer</b> (5 topik) untuk STS: 273 soal dengan peta konsep tiap bab, 2 kesempatan per soal, dan kamus kata sulit. Bantu Koko mengangkat jambulnya!</p>
-      <div class="chips"><span class="chip">👀 Perspektif &amp; komik</span><span class="chip">♻️ Barang bekas &amp; 3R</span><span class="chip">🖐️ Tekstur</span><span class="chip">🪁 Layang-layang &amp; wayang</span><span class="chip">📁 File &amp; folder</span><span class="chip">📧 E-mail</span><span class="chip">📝 Word &amp; PowerPoint</span><span class="chip">🔢 Excel</span><span class="chip">🪑 Sikap di depan komputer</span></div>
-      <span class="play">Play ▶</span>
-    </a>
-    <a class="game garuda" href="pancasila-garuda.html">
-      <svg viewBox="0 0 280 250" aria-hidden="true">
+<span><b>English</b><small>Kangaroo Roo · 131 questions</small></span></a>
+</div></section>
+<section><h2>Other subjects</h2><div class="games">
+<a class="game" href="pancasila-garuda.html" style="--c:#c92a2a">
+<svg viewBox="0 0 280 250" aria-hidden="true">
 <g class="whole">
- <g class="wingL"><path d="M96 128 Q40 96 10 120 Q30 128 22 140 Q44 140 40 152 Q62 150 62 162 Q86 156 100 150 Z" fill="#c8860a"/><path d="M96 132 Q56 118 32 128 M96 140 Q66 136 46 146" stroke="#8a5a00" stroke-width="3" fill="none"/></g>
- <g class="wingR"><path d="M184 128 Q240 96 270 120 Q250 128 258 140 Q236 140 240 152 Q218 150 218 162 Q194 156 180 150 Z" fill="#c8860a"/><path d="M184 132 Q224 118 248 128 M184 140 Q214 136 234 146" stroke="#8a5a00" stroke-width="3" fill="none"/></g>
- <path d="M118 196 L104 232 L122 220 L140 236 L158 220 L176 232 L162 196 Z" fill="#c8860a"/>
- <ellipse cx="140" cy="150" rx="50" ry="56" fill="#f2a900"/>
- <ellipse cx="140" cy="166" rx="30" ry="36" fill="#ffe08a"/>
- <path d="M112 236 v-12 M120 236 v-14 M160 236 v-14 M168 236 v-12" stroke="#e8590c" stroke-width="5" stroke-linecap="round"/>
- <circle cx="140" cy="84" r="46" fill="#f2a900"/>
- <path d="M116 44 Q122 14 136 40 Q142 8 152 40 Q166 16 166 46 Z" fill="#c8860a"/>
- <path d="M104 116 Q140 136 176 116 L176 128 Q140 146 104 128 Z" fill="#e03131"/>
- <path d="M104 128 Q140 146 176 128 L176 138 Q140 156 104 138 Z" fill="#fff"/>
- <path d="M150 132 l16 28 l-14 -4 l-6 12 z" fill="#e03131"/>
- <path d="M126 94 Q140 88 154 94 Q148 112 140 114 Q132 112 126 94 Z" fill="#ff922b"/>
- <path d="M126 94 Q140 100 154 94" stroke="#c2410c" stroke-width="2" fill="none"/>
- <g><circle fill="#1f2330" cx="122" cy="78" r="7"/><circle fill="#1f2330" cx="158" cy="78" r="7"/><circle fill="#fff" cx="124" cy="75" r="2.4"/><circle fill="#fff" cx="160" cy="75" r="2.4"/><circle fill="#ff5c8a" opacity=".5" cx="110" cy="96" r="7"/><circle fill="#ff5c8a" opacity=".5" cx="170" cy="96" r="7"/></g>
- 
- 
+<g class="wingL"><path d="M96 128 Q40 96 10 120 Q30 128 22 140 Q44 140 40 152 Q62 150 62 162 Q86 156 100 150 Z" fill="#c8860a"/><path d="M96 132 Q56 118 32 128 M96 140 Q66 136 46 146" stroke="#8a5a00" stroke-width="3" fill="none"/></g>
+<g class="wingR"><path d="M184 128 Q240 96 270 120 Q250 128 258 140 Q236 140 240 152 Q218 150 218 162 Q194 156 180 150 Z" fill="#c8860a"/><path d="M184 132 Q224 118 248 128 M184 140 Q214 136 234 146" stroke="#8a5a00" stroke-width="3" fill="none"/></g>
+<path d="M118 196 L104 232 L122 220 L140 236 L158 220 L176 232 L162 196 Z" fill="#c8860a"/>
+<ellipse cx="140" cy="150" rx="50" ry="56" fill="#f2a900"/>
+<ellipse cx="140" cy="166" rx="30" ry="36" fill="#ffe08a"/>
+<path d="M112 236 v-12 M120 236 v-14 M160 236 v-14 M168 236 v-12" stroke="#e8590c" stroke-width="5" stroke-linecap="round"/>
+<circle cx="140" cy="84" r="46" fill="#f2a900"/>
+<path d="M116 44 Q122 14 136 40 Q142 8 152 40 Q166 16 166 46 Z" fill="#c8860a"/>
+<path d="M104 116 Q140 136 176 116 L176 128 Q140 146 104 128 Z" fill="#e03131"/>
+<path d="M104 128 Q140 146 176 128 L176 138 Q140 156 104 138 Z" fill="#fff"/>
+<path d="M150 132 l16 28 l-14 -4 l-6 12 z" fill="#e03131"/>
+<path d="M126 94 Q140 88 154 94 Q148 112 140 114 Q132 112 126 94 Z" fill="#ff922b"/>
+<path d="M126 94 Q140 100 154 94" stroke="#c2410c" stroke-width="2" fill="none"/>
+<g><circle fill="#1f2330" cx="122" cy="78" r="7"/><circle fill="#1f2330" cx="158" cy="78" r="7"/><circle fill="#fff" cx="124" cy="75" r="2.4"/><circle fill="#fff" cx="160" cy="75" r="2.4"/><circle fill="#ff5c8a" opacity=".5" cx="110" cy="96" r="7"/><circle fill="#ff5c8a" opacity=".5" cx="170" cy="96" r="7"/></g>
 </g></svg>
-
-      <h2>Gagah si Garuda · Pancasila</h2>
-      <p>Kuis <b>Pendidikan Pancasila</b> untuk STS (Bab 1–3): 134 soal dengan peta konsep tiap bab, 2 kesempatan per soal, dan kamus kata sulit. Bantu Gagah terbang tinggi!</p>
-      <div class="chips"><span class="chip">🪪 Identitas &amp; suku</span><span class="chip">🏠 Rumah adat</span><span class="chip">🙏 Agama &amp; toleransi</span><span class="chip">🏛️ Desa &amp; kelurahan</span><span class="chip">⚖️ Hak &amp; kewajiban</span><span class="chip">📜 Pasal UUD 1945</span><span class="chip">🤝 Gotong royong</span></div>
-      <span class="play">Play ▶</span>
-    </a>
-    <a class="game unta" href="fikih-tarikh-unta.html">
-      <svg viewBox="0 0 300 250" aria-hidden="true">
+<span><b>Pancasila</b><small>Gagah si Garuda · 134 soal</small></span></a>
+<a class="game" href="fikih-tarikh-unta.html" style="--c:#94591f">
+<svg viewBox="0 0 300 250" aria-hidden="true">
 <g class="whole">
- <path d="M64 120 q-26 10 -22 52" fill="none" stroke="#b97a3f" stroke-width="7" stroke-linecap="round"/><path d="M40 168 q2 12 8 4" fill="#8a5a2b"/>
- <g fill="#b97a3f" class="legs"><rect x="76" y="150" width="18" height="84" rx="8"/><rect x="104" y="156" width="18" height="78" rx="8"/><rect x="160" y="156" width="18" height="78" rx="8"/><rect x="186" y="150" width="18" height="84" rx="8"/></g>
- <g fill="#8a5a2b"><ellipse cx="85" cy="236" rx="13" ry="6"/><ellipse cx="113" cy="236" rx="13" ry="6"/><ellipse cx="169" cy="236" rx="13" ry="6"/><ellipse cx="195" cy="236" rx="13" ry="6"/></g>
- <ellipse cx="140" cy="140" rx="82" ry="40" fill="#d4a15e"/>
- <path d="M86 112 Q104 56 128 108 Q146 62 168 110 Z" fill="#d4a15e"/>
- <path d="M96 106 Q140 96 180 108" stroke="#e8590c" stroke-width="10" fill="none" stroke-linecap="round"/>
- <path d="M100 110 l6 14 M120 104 l4 16 M140 102 l0 16 M160 104 l-4 16" stroke="#ffd43b" stroke-width="4" stroke-linecap="round"/>
- <path d="M204 128 Q222 96 226 64" fill="none" stroke="#d4a15e" stroke-width="28" stroke-linecap="round"/>
- <ellipse cx="240" cy="58" rx="34" ry="24" fill="#d4a15e"/>
- <ellipse cx="266" cy="66" rx="16" ry="14" fill="#e6bf86"/>
- <ellipse cx="276" cy="60" rx="3" ry="4" fill="#5c3a1a"/>
- <ellipse cx="222" cy="38" rx="6" ry="11" fill="#b97a3f" transform="rotate(-25 222 38)"/>
- <path d="M226 36 q10 -14 22 -6" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
- <g><circle fill="#1f2330" cx="244" cy="52" r="5.5"/><circle fill="#fff" cx="246" cy="50" r="2"/><path fill="none" stroke="#1f2330" stroke-width="4" stroke-linecap="round" d="M262 76 q8 4 14 -2"/><circle fill="#ff5c8a" opacity=".5" cx="236" cy="66" r="6"/></g>
- 
- 
+<path d="M64 120 q-26 10 -22 52" fill="none" stroke="#b97a3f" stroke-width="7" stroke-linecap="round"/><path d="M40 168 q2 12 8 4" fill="#8a5a2b"/>
+<g fill="#b97a3f" class="legs"><rect x="76" y="150" width="18" height="84" rx="8"/><rect x="104" y="156" width="18" height="78" rx="8"/><rect x="160" y="156" width="18" height="78" rx="8"/><rect x="186" y="150" width="18" height="84" rx="8"/></g>
+<g fill="#8a5a2b"><ellipse cx="85" cy="236" rx="13" ry="6"/><ellipse cx="113" cy="236" rx="13" ry="6"/><ellipse cx="169" cy="236" rx="13" ry="6"/><ellipse cx="195" cy="236" rx="13" ry="6"/></g>
+<ellipse cx="140" cy="140" rx="82" ry="40" fill="#d4a15e"/>
+<path d="M86 112 Q104 56 128 108 Q146 62 168 110 Z" fill="#d4a15e"/>
+<path d="M96 106 Q140 96 180 108" stroke="#e8590c" stroke-width="10" fill="none" stroke-linecap="round"/>
+<path d="M100 110 l6 14 M120 104 l4 16 M140 102 l0 16 M160 104 l-4 16" stroke="#ffd43b" stroke-width="4" stroke-linecap="round"/>
+<path d="M204 128 Q222 96 226 64" fill="none" stroke="#d4a15e" stroke-width="28" stroke-linecap="round"/>
+<ellipse cx="240" cy="58" rx="34" ry="24" fill="#d4a15e"/>
+<ellipse cx="266" cy="66" rx="16" ry="14" fill="#e6bf86"/>
+<ellipse cx="276" cy="60" rx="3" ry="4" fill="#5c3a1a"/>
+<ellipse cx="222" cy="38" rx="6" ry="11" fill="#b97a3f" transform="rotate(-25 222 38)"/>
+<path d="M226 36 q10 -14 22 -6" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+<g><circle fill="#1f2330" cx="244" cy="52" r="5.5"/><circle fill="#fff" cx="246" cy="50" r="2"/><path fill="none" stroke="#1f2330" stroke-width="4" stroke-linecap="round" d="M262 76 q8 4 14 -2"/><circle fill="#ff5c8a" opacity=".5" cx="236" cy="66" r="6"/></g>
 </g></svg>
-
-      <h2>Unu si Unta · Fikih &amp; Tarikh</h2>
-      <p>Kuis <b>Fikih</b> (Bab 1–2) dan <b>Tarikh Islam</b> (Bab 1–3) untuk STS: 223 soal dengan peta konsep tiap bab, 2 kesempatan per soal, dan kamus kata sulit. Bantu Unu menyeberangi gurun!</p>
-      <div class="chips"><span class="chip">💧 Wudu &amp; tayamum</span><span class="chip">🚿 Mandi</span><span class="chip">🕌 Salat</span><span class="chip">🌙 Nabi Muhammad</span><span class="chip">🌿 Nabi Ayub &amp; Dzulkifli</span><span class="chip">9️⃣ Wali Songo</span><span class="chip">🧠 Peta konsep</span></div>
-      <span class="play">Play ▶</span>
-    </a>
-    <a class="game roo" href="kangaroo-english.html">
-      <svg viewBox="0 0 260 260" aria-hidden="true">
+<span><b>Fikih &amp; Tarikh</b><small>Unu si Unta · 223 soal</small></span></a>
+<a class="game" href="semut-pjok.html" style="--c:#c2410c">
+<svg viewBox="0 0 280 220" aria-hidden="true">
 <g class="whole">
- <path d="M84 196 Q30 210 6 246 Q40 236 92 214 Z" fill="#b5652a"/>
- <ellipse cx="118" cy="150" rx="50" ry="64" fill="#c97b3d"/>
- <ellipse cx="132" cy="160" rx="28" ry="44" fill="#f2c79a"/>
- <path d="M112 176 Q132 196 152 176" fill="none" stroke="#c97b3d" stroke-width="3"/>
- <text x="132" y="186" font-size="18" text-anchor="middle">📘</text>
- <ellipse cx="104" cy="200" rx="34" ry="36" fill="#b5652a"/>
- <path d="M92 228 L170 232 Q182 244 168 248 L92 246 Z" fill="#8f4f1f"/>
- <path class="arm" d="M150 124 Q176 132 178 152" fill="none" stroke="#b5652a" stroke-width="12" stroke-linecap="round"/>
- <ellipse cx="148" cy="38" rx="9" ry="26" fill="#b5652a" transform="rotate(-14 148 38)"/>
- <ellipse cx="172" cy="36" rx="9" ry="26" fill="#b5652a" transform="rotate(12 172 36)"/>
- <ellipse cx="148" cy="40" rx="4" ry="16" fill="#f2a28a" transform="rotate(-14 148 40)"/>
- <ellipse cx="172" cy="38" rx="4" ry="16" fill="#f2a28a" transform="rotate(12 172 38)"/>
- <ellipse cx="162" cy="80" rx="34" ry="30" fill="#c97b3d"/>
- <ellipse cx="190" cy="92" rx="24" ry="17" fill="#e0a06a"/>
- <ellipse cx="210" cy="86" rx="7" ry="5" fill="#3a2314"/>
- <g><circle fill="#1f2330" cx="168" cy="72" r="5.5"/><circle fill="#fff" cx="170" cy="70" r="2"/><path fill="none" stroke="#1f2330" stroke-width="4" stroke-linecap="round" d="M190 102 q8 4 16 -2"/><circle fill="#ff5c8a" opacity=".5" cx="158" cy="90" r="7"/></g>
- 
- 
+<g stroke="#3b1f0f" stroke-width="6" stroke-linecap="round" fill="none" class="legs">
+<path d="M104 140 L80 176 L64 200"/><path d="M120 146 L118 182 L108 206"/><path d="M136 142 L156 178 L170 202"/>
+</g>
+<ellipse cx="66" cy="128" rx="48" ry="38" fill="#c2410c"/>
+<path d="M40 112 q26 -8 52 0 M38 134 q28 -6 56 2" stroke="#9a3412" stroke-width="4" fill="none"/>
+<ellipse cx="124" cy="124" rx="24" ry="19" fill="#d9480f"/>
+<path d="M140 116 Q166 98 176 74" stroke="#3b1f0f" stroke-width="6" stroke-linecap="round" fill="none"/>
+<circle cx="178" cy="70" r="7" fill="#3b1f0f"/>
+<text x="166" y="64" font-size="30" text-anchor="middle">🏀</text>
+<circle cx="186" cy="118" r="38" fill="#e8590c"/>
+<rect x="150" y="96" width="74" height="12" rx="6" fill="#fff" transform="rotate(-8 186 102)"/>
+<rect x="150" y="96" width="74" height="5" rx="2" fill="#4dabf7" transform="rotate(-8 186 102)"/>
+<path d="M170 84 Q160 50 144 38" stroke="#3b1f0f" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="143" cy="36" r="6" fill="#3b1f0f"/>
+<path d="M196 82 Q206 48 226 38" stroke="#3b1f0f" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="228" cy="36" r="6" fill="#3b1f0f"/>
+<g><circle fill="#1f2330" cx="200" cy="120" r="6"/><circle fill="#fff" cx="202" cy="118" r="2"/><path fill="none" stroke="#1f2330" stroke-width="4" stroke-linecap="round" d="M198 138 q10 6 20 -2"/><circle fill="#ff5c8a" opacity=".5" cx="184" cy="134" r="7"/></g>
 </g></svg>
-
-      <h2>Kangaroo English</h2>
-      <p>An <b>English</b> quiz for the STS test (Chapter 1–3): 131 questions with stories, pictures, a town map and sentence building. 2 tries per question and a vocabulary list. Help Roo hop!</p>
-      <div class="chips"><span class="chip">🧑 Describing people</span><span class="chip">♻️ Upcycling</span><span class="chip">👉 this / that</span><span class="chip">🎒 mine / hers</span><span class="chip">🏙️ Places</span><span class="chip">🧭 Directions</span></div>
-      <span class="play">Play ▶</span>
-    </a>
-    <a class="game semut" href="semut-pjok.html">
-      <svg viewBox="0 0 280 220" aria-hidden="true">
+<span><b>PJOK</b><small>Semi si Semut · 99 soal</small></span></a>
+<a class="game" href="seni-komputer-kakatua.html" style="--c:#7048e8">
+<svg viewBox="0 -8 300 258" aria-hidden="true">
 <g class="whole">
- <g stroke="#3b1f0f" stroke-width="6" stroke-linecap="round" fill="none" class="legs">
-  <path d="M104 140 L80 176 L64 200"/><path d="M120 146 L118 182 L108 206"/><path d="M136 142 L156 178 L170 202"/>
- </g>
- <ellipse cx="66" cy="128" rx="48" ry="38" fill="#c2410c"/>
- <path d="M40 112 q26 -8 52 0 M38 134 q28 -6 56 2" stroke="#9a3412" stroke-width="4" fill="none"/>
- <ellipse cx="124" cy="124" rx="24" ry="19" fill="#d9480f"/>
- <path d="M140 116 Q166 98 176 74" stroke="#3b1f0f" stroke-width="6" stroke-linecap="round" fill="none"/>
- <circle cx="178" cy="70" r="7" fill="#3b1f0f"/>
- <text x="166" y="64" font-size="30" text-anchor="middle">🏀</text>
- <circle cx="186" cy="118" r="38" fill="#e8590c"/>
- <rect x="150" y="96" width="74" height="12" rx="6" fill="#fff" transform="rotate(-8 186 102)"/>
- <rect x="150" y="96" width="74" height="5" rx="2" fill="#4dabf7" transform="rotate(-8 186 102)"/>
- <path d="M170 84 Q160 50 144 38" stroke="#3b1f0f" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="143" cy="36" r="6" fill="#3b1f0f"/>
- <path d="M196 82 Q206 48 226 38" stroke="#3b1f0f" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="228" cy="36" r="6" fill="#3b1f0f"/>
- <g><circle fill="#1f2330" cx="200" cy="120" r="6"/><circle fill="#fff" cx="202" cy="118" r="2"/><path fill="none" stroke="#1f2330" stroke-width="4" stroke-linecap="round" d="M198 138 q10 6 20 -2"/><circle fill="#ff5c8a" opacity=".5" cx="184" cy="134" r="7"/></g>
- 
- 
+<path d="M126 196 Q112 232 122 246 Q136 232 140 206 Z" fill="#f1f3f5" stroke="#ced4da" stroke-width="3"/>
+<path d="M150 200 Q150 238 164 248 Q170 228 162 200 Z" fill="#f8f9fa" stroke="#ced4da" stroke-width="3"/>
+<ellipse cx="150" cy="148" rx="56" ry="66" fill="#fff" stroke="#ced4da" stroke-width="3"/>
+<ellipse cx="150" cy="164" rx="34" ry="44" fill="#f8f9fa"/>
+<path d="M96 132 Q84 176 112 204 Q126 178 120 136 Z" fill="#f1f3f5" stroke="#ced4da" stroke-width="3"/>
+<path d="M204 132 Q216 176 188 204 Q174 178 180 136 Z" fill="#f1f3f5" stroke="#ced4da" stroke-width="3"/>
+<path d="M104 152 q6 20 10 34 M196 152 q-6 20 -10 34" stroke="#fff3bf" stroke-width="5" fill="none" stroke-linecap="round"/>
+<rect x="20" y="206" width="260" height="16" rx="8" fill="#8d5a2b"/>
+<path d="M40 206 q-14 -16 -2 -26 q8 12 2 26z M262 206 q14 -18 2 -28 q-8 12 -2 28z" fill="#37b24d"/>
+<g fill="#868e96"><path d="M128 206 q-8 6 -10 14 M136 206 q0 8 -2 14 M164 206 q0 8 2 14 M172 206 q8 6 10 14" stroke="#868e96" stroke-width="6" stroke-linecap="round" fill="none"/></g>
+<g class="crest">
+<path d="M138 44 Q112 4 104 26 Q118 30 134 52 Z" fill="#ffd43b" stroke="#f59f00" stroke-width="2.5"/>
+<path d="M146 40 Q132 -6 118 10 Q134 18 142 48 Z" fill="#ffe066" stroke="#f59f00" stroke-width="2.5"/>
+<path d="M152 40 Q154 -8 138 2 Q148 16 148 46 Z" fill="#ffd43b" stroke="#f59f00" stroke-width="2.5"/>
+<path d="M158 42 Q176 4 160 2 Q158 20 152 46 Z" fill="#ffe066" stroke="#f59f00" stroke-width="2.5"/>
+</g>
+<circle cx="150" cy="80" r="44" fill="#fff" stroke="#ced4da" stroke-width="3"/>
+<circle cx="130" cy="78" r="12" fill="#d0ebff"/><circle cx="170" cy="78" r="12" fill="#d0ebff"/>
+<circle fill="#ff5c8a" opacity=".5" cx="118" cy="98" r="7"/><circle fill="#ff5c8a" opacity=".5" cx="182" cy="98" r="7"/>
+<g><circle fill="#1f2330" cx="130" cy="78" r="6.5"/><circle fill="#fff" cx="132.5" cy="75.5" r="2.3"/><circle fill="#1f2330" cx="170" cy="78" r="6.5"/><circle fill="#fff" cx="172.5" cy="75.5" r="2.3"/></g>
+<g style="display:none"><path class="stroke" d="M122 80 q8 -11 16 0 M162 80 q8 -11 16 0"/><path d="M142 106 q8 16 16 0 z" fill="#ff8fab" stroke="#495057" stroke-width="2.5"/></g>
+<g style="display:none"><path class="stroke" d="M120 66 l14 5 M180 66 l-14 5"/><circle fill="#1f2330" cx="130" cy="80" r="6"/><circle fill="#1f2330" cx="170" cy="80" r="6"/><path class="tear" d="M126 90 q-6 10 0 14 q6 -4 0 -14z"/></g>
+<path d="M138 90 Q150 82 162 90 Q162 108 150 116 Q142 112 140 104 Q146 104 150 100 Q144 98 138 90 Z" fill="#495057"/>
+<path d="M142 92 Q150 88 158 92" stroke="#868e96" stroke-width="2" fill="none" stroke-linecap="round"/>
 </g></svg>
-
-      <h2>Semi si Semut · PJOK</h2>
-      <p>Kuis <b>PJOK</b> untuk STS: 99 soal tentang gerak dasar, permainan bola besar dan kecil, bola basket, dan bahaya rokok. 2 kesempatan per soal dan kamus kata sulit. Bantu Semi melompat!</p>
-      <div class="chips"><span class="chip">🏃 Lokomotor</span><span class="chip">🙇 Non-lokomotor</span><span class="chip">🤾 Manipulatif</span><span class="chip">🏀 Bola basket</span><span class="chip">🏓 Bola kecil</span><span class="chip">🚭 Bahaya rokok</span></div>
-      <span class="play">Play ▶</span>
-    </a>
-    <a class="game badak" href="bindo-badak.html">
-      <svg viewBox="0 0 280 200" aria-hidden="true">
-        <ellipse cx="135" cy="191" rx="102" ry="8" fill="#6b7f2a" opacity=".25"/>
-        <path d="M40 104 q-14 8 -12 26" fill="none" stroke="#7d869a" stroke-width="5" stroke-linecap="round"/><ellipse cx="28" cy="134" rx="5" ry="8" fill="#7d869a"/>
-        <g fill="#7d869a"><rect x="58" y="138" width="26" height="50" rx="10"/><rect x="92" y="146" width="26" height="42" rx="10"/><rect x="148" y="146" width="26" height="42" rx="10"/><rect x="182" y="138" width="26" height="50" rx="10"/></g>
-        <ellipse cx="125" cy="118" rx="90" ry="54" fill="#9aa3b5"/>
-        <path d="M152 70 q-10 48 0 96 M78 74 q8 44 -2 88" fill="none" stroke="#7d869a" stroke-width="4" stroke-linecap="round"/>
-        <ellipse cx="194" cy="66" rx="9" ry="16" fill="#7d869a"/><ellipse cx="214" cy="62" rx="9" ry="16" fill="#7d869a"/>
-        <ellipse cx="212" cy="106" rx="48" ry="40" fill="#9aa3b5"/><ellipse cx="246" cy="122" rx="28" ry="24" fill="#b6bdcd"/>
-        <path d="M244 102 Q252 70 268 54 Q268 86 260 106 Z M224 92 Q226 78 234 72 Q238 86 236 96 Z" fill="#f5ecd6" stroke="#cdbb8e" stroke-width="2.5" stroke-linejoin="round"/>
-        <ellipse cx="264" cy="120" rx="3.5" ry="5" fill="#4b5265"/>
-        <path d="M204 102 q8 -11 16 0" fill="none" stroke="#2f3446" stroke-width="4" stroke-linecap="round"/><circle cx="222" cy="120" r="8" fill="#ff5c8a" opacity=".5"/>
-        <path d="M236 134 q12 18 24 0z" fill="#7a2038" stroke="#2f3446" stroke-width="3" stroke-linejoin="round"/>
-        <rect x="170" y="140" width="44" height="30" rx="4" fill="#ff5c8a"/><rect x="173" y="143" width="38" height="24" rx="2" fill="#fff"/><path d="M192 143v24" stroke="#ff5c8a" stroke-width="2.5"/>
-      </svg>
-      <h2>Bima si Badak · Bahasa Indonesia</h2>
-      <p>A <b>Bahasa Indonesia Kelas 4</b> quiz for the STS test (Bab 1–4): 142 questions with reading texts, pick-all questions, hints and a notes drawer. Help Bima the rhino!</p>
-      <div class="chips"><span class="chip">📖 Unsur intrinsik</span><span class="chip">💡 Gagasan pokok</span><span class="chip">⚖️ Fakta &amp; opini</span><span class="chip">📰 Eksposisi</span><span class="chip">🗣️ Argumentasi</span><span class="chip">📋 Petunjuk</span></div>
-      <span class="play">Play ▶</span>
-    </a>
-    <a class="game dolphin" href="ipas-dolphin.html">
-      <svg viewBox="0 0 340 230" aria-hidden="true">
-        <rect x="0" y="150" width="340" height="80" rx="16" fill="#74c0fc"/><path d="M0 156 q20 -12 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0" fill="none" stroke="#fff" stroke-width="5"/>
-        <g fill="#fff"><circle cx="70" cy="140" r="7"/><circle cx="54" cy="126" r="5"/><circle cx="84" cy="122" r="4"/><circle cx="280" cy="142" r="6"/><circle cx="296" cy="128" r="4"/></g>
-        <g transform="rotate(-14 170 110)">
-          <path d="M66 146 C48 128 32 112 14 106 C26 124 36 138 52 148 C36 158 22 172 16 190 C34 180 52 166 68 152 Z" fill="#3d8bd0"/>
-          <path d="M176 84 C186 64 204 56 222 56 C212 66 210 78 216 90 Z" fill="#3d8bd0"/>
-          <path d="M60 140 C80 95 160 70 235 88 C262 94 282 104 296 112 C312 114 326 118 332 124 C324 131 306 133 292 131 C270 150 200 168 130 162 C100 160 78 156 60 152 Z" fill="#5aa9e6"/>
-          <path d="M110 152 C170 160 236 150 286 130 C268 148 200 166 130 162 C118 161 112 158 110 152 Z" fill="#e3f2ff"/>
-          <path d="M188 140 C196 160 186 178 166 186 C174 168 172 154 170 146 Z" fill="#3d8bd0"/>
-          <path d="M256 108 q10 -12 20 0" fill="none" stroke="#1f2330" stroke-width="4" stroke-linecap="round"/>
-          <path d="M304 126 q-16 18 -36 4z" fill="#7a2038" stroke="#1f2330" stroke-width="3" stroke-linejoin="round"/>
-          <circle cx="256" cy="122" r="8" fill="#ff5c8a" opacity=".5"/>
-        </g>
-      </svg>
-      <h2>IPAS Lumba-Lumba</h2>
-      <p>An <b>IPAS Kelas 4</b> quiz for the STS test (Bab 1–5): 181 questions with pictures, matching and pick-all questions. The answer key opens after 3 wrong tries. Help Lumi leap!</p>
-      <div class="chips"><span class="chip">🧊 Wujud zat</span><span class="chip">🌱 Fotosintesis</span><span class="chip">⚡ Energi</span><span class="chip">🧲 Gaya</span><span class="chip">🗺️ Peta</span><span class="chip">🌦️ Iklim</span></div>
-      <span class="play">Play ▶</span>
-    </a>
-    <a class="game bajing" href="sunda-bajing.html">
-      <svg viewBox="0 0 240 210" aria-hidden="true">
-        <ellipse cx="128" cy="200" rx="88" ry="8" fill="#3c7f3a" opacity=".25"/>
-        <ellipse cx="62" cy="120" rx="40" ry="66" fill="#b8652f" transform="rotate(-18 62 120)"/><ellipse cx="74" cy="52" rx="30" ry="26" fill="#b8652f"/>
-        <ellipse cx="66" cy="122" rx="20" ry="44" fill="#dc9455" transform="rotate(-18 66 122)"/><ellipse cx="78" cy="54" rx="15" ry="12" fill="#dc9455"/>
-        <ellipse cx="118" cy="190" rx="26" ry="10" fill="#9c5426"/>
-        <ellipse cx="132" cy="150" rx="46" ry="48" fill="#c8783f"/><ellipse cx="150" cy="160" rx="24" ry="32" fill="#f6dcb4"/>
-        <ellipse cx="170" cy="192" rx="17" ry="8" fill="#9c5426"/>
-        <path d="M148 66 L152 30 L170 62 Z M176 62 L190 28 L198 64 Z" fill="#9c5426"/>
-        <circle cx="172" cy="94" r="38" fill="#c8783f"/><ellipse cx="190" cy="108" rx="21" ry="17" fill="#f6dcb4"/>
-        <ellipse cx="209" cy="98" rx="6.5" ry="5" fill="#4a2c1a"/>
-        <path d="M177 88 q7 -10 14 0" fill="none" stroke="#3a2314" stroke-width="4" stroke-linecap="round"/>
-        <circle cx="176" cy="104" r="8" fill="#ff5c8a" opacity=".5"/>
-        <path d="M194 110 q10 16 20 0z" fill="#7a2038" stroke="#3a2314" stroke-width="3" stroke-linejoin="round"/>
-        <ellipse cx="190" cy="146" rx="12" ry="14" fill="#8c5a35"/><path d="M177 140 q13 -14 26 0 q-13 -5 -26 0z" fill="#5f3a1e"/>
-        <ellipse cx="180" cy="146" rx="7" ry="6" fill="#9c5426"/><ellipse cx="200" cy="146" rx="7" ry="6" fill="#9c5426"/>
-      </svg>
-      <h2>Si Bajing · Basa Sunda</h2>
-      <p>A <b>Bahasa Sunda</b> quiz for the STS test: 128 questions with pictures, tappable word meanings, hints and a mini dictionary. Help Si Bajing collect nuts!</p>
-      <div class="chips"><span class="chip">🧒 Kaulinan barudak</span><span class="chip">🪑 Kecap barang</span><span class="chip">✍️ Kalimah aktif</span><span class="chip">📜 Sajak</span><span class="chip">📖 Kamus</span></div>
-      <span class="play">Play ▶</span>
-    </a>
-    <a class="game ele" href="math-elephant.html">
-      <svg viewBox="0 0 350 250" aria-hidden="true">
-        <ellipse cx="165" cy="238" rx="128" ry="10" fill="#9a7a2a" opacity=".25"/>
-        <path d="M56 126 q-20 20 -14 52" fill="none" stroke="#8590a8" stroke-width="6" stroke-linecap="round"/><ellipse cx="42" cy="182" rx="6" ry="9" fill="#5d6578"/>
-        <g fill="#8590a8"><rect x="68" y="166" width="36" height="70" rx="14"/><rect x="112" y="172" width="34" height="64" rx="14"/><rect x="174" y="172" width="34" height="64" rx="14"/><rect x="212" y="166" width="36" height="70" rx="14"/></g>
-        <ellipse cx="152" cy="140" rx="104" ry="68" fill="#a3adc2"/>
-        <circle cx="258" cy="96" r="56" fill="#a3adc2"/>
-        <path d="M252 42 q-4 -12 4 -18 M262 41 q2 -12 12 -14" fill="none" stroke="#5d6578" stroke-width="4" stroke-linecap="round"/>
-        <path d="M300 106 C332 96 338 62 320 40" fill="none" stroke="#a3adc2" stroke-width="26" stroke-linecap="round"/>
-        <g fill="#4db8ff"><circle cx="318" cy="18" r="6"/><circle cx="336" cy="10" r="5"/><circle cx="304" cy="6" r="4.5"/></g>
-        <path d="M284 128 q4 22 28 24 q-16 -10 -18 -26z" fill="#fffaf0" stroke="#d8cdb4" stroke-width="2"/>
-        <path d="M270 132 q14 22 30 4z" fill="#7a2038" stroke="#2a2f3d" stroke-width="4" stroke-linejoin="round"/>
-        <ellipse cx="214" cy="104" rx="42" ry="54" fill="#8590a8"/><ellipse cx="217" cy="107" rx="28" ry="38" fill="#f4b6c8"/>
-        <path d="M262 88 q10 -13 20 0" fill="none" stroke="#2a2f3d" stroke-width="5" stroke-linecap="round"/><circle cx="266" cy="108" r="9" fill="#ff5c8a" opacity=".5"/>
-      </svg>
-      <h2>Elephant Math</h2>
-      <p>The <b>Grade 4 daily math tests</b> (Bab 1–7) as a game, plus endless practice. Help Elly reach the waterhole!</p>
-      <div class="chips"><span class="chip">🔢 Big numbers</span><span class="chip">➕ Operations</span><span class="chip">🍕 Fractions</span><span class="chip">📏 Measurement</span><span class="chip">📊 Data</span></div>
-      <span class="play">Play ▶</span>
-    </a>
-
-    <a class="game capy" href="math-capybara.html">
-      <svg viewBox="0 0 340 240" aria-hidden="true">
-        <ellipse cx="168" cy="224" rx="124" ry="11" fill="#3c7f3a" opacity=".25"/>
-        <g fill="#8c5a35"><rect x="74" y="184" width="27" height="40" rx="11"/><rect x="114" y="190" width="27" height="34" rx="11"/><rect x="186" y="190" width="27" height="34" rx="11"/><rect x="226" y="184" width="27" height="40" rx="11"/></g>
-        <ellipse cx="160" cy="158" rx="110" ry="60" fill="#b87a4b"/>
-        <ellipse cx="218" cy="60" rx="11" ry="14" fill="#8c5a35"/><ellipse cx="258" cy="58" rx="11" ry="14" fill="#8c5a35"/>
-        <rect x="188" y="56" width="114" height="102" rx="42" fill="#b87a4b"/>
-        <rect x="252" y="84" width="72" height="66" rx="26" fill="#cf9462"/>
-        <ellipse cx="308" cy="102" rx="9" ry="7" fill="#4a2c1a"/>
-        <circle cx="234" cy="42" r="15" fill="#ff9d2e"/><path d="M234 28 q10 -12 18 -4 q-8 8 -18 4z" fill="#5fbf5a"/>
-        <path d="M230 101 q10 -13 20 0" fill="none" stroke="#3a2314" stroke-width="5" stroke-linecap="round"/>
-        <circle cx="246" cy="122" r="10" fill="#ff5c8a" opacity=".55"/>
-        <path d="M272 126 q16 24 32 0z" fill="#7a2038" stroke="#3a2314" stroke-width="4" stroke-linejoin="round"/>
-      </svg>
-      <h2>Capybara Math</h2>
-      <p>A math quiz for <b>multiplication</b> and <b>division</b>. Answer with the number pad and make Capy happy!</p>
-      <div class="chips"><span class="chip">✖️ Multiply</span><span class="chip">➗ Divide</span></div>
-      <span class="play">Play ▶</span>
-    </a>
-
-    <a class="game monkey" href="math-monkey.html">
-      <svg viewBox="0 0 140 150" aria-hidden="true">
-        <ellipse cx="70" cy="108" rx="32" ry="30" fill="#a0632e"/>
-        <ellipse cx="70" cy="114" rx="20" ry="20" fill="#f3c98b"/>
-        <ellipse cx="50" cy="136" rx="13" ry="9" fill="#8d5a2b"/><ellipse cx="90" cy="136" rx="13" ry="9" fill="#8d5a2b"/>
-        <path d="M44 96 C 28 90, 20 76, 22 64" stroke="#8d5a2b" stroke-width="11" fill="none" stroke-linecap="round"/>
-        <path d="M96 96 C 112 90, 120 76, 118 64" stroke="#8d5a2b" stroke-width="11" fill="none" stroke-linecap="round"/>
-        <circle cx="30" cy="50" r="15" fill="#a0632e"/><circle cx="30" cy="50" r="8" fill="#f3c98b"/>
-        <circle cx="110" cy="50" r="15" fill="#a0632e"/><circle cx="110" cy="50" r="8" fill="#f3c98b"/>
-        <circle cx="70" cy="50" r="38" fill="#a0632e"/>
-        <path d="M70 24 C 50 24, 40 40, 44 56 C 40 72, 52 82, 70 82 C 88 82, 100 72, 96 56 C 100 40, 90 24, 70 24 Z" fill="#f3c98b"/>
-        <ellipse cx="57" cy="48" rx="7" ry="9" fill="#fff"/><circle cx="58" cy="49" r="4.5" fill="#2b2118"/>
-        <ellipse cx="83" cy="48" rx="7" ry="9" fill="#fff"/><circle cx="82" cy="49" r="4.5" fill="#2b2118"/>
-        <circle cx="48" cy="64" r="5" fill="#ff8787" opacity=".55"/><circle cx="92" cy="64" r="5" fill="#ff8787" opacity=".55"/>
-        <path d="M58 67 Q70 80 82 67 Q70 72 58 67 Z" fill="#c92a2a"/>
-        <text x="4" y="30" font-size="22">🍌</text>
-      </svg>
-      <h2>Math Monkey</h2>
-      <p>A math quiz for <b>fractions</b>: add, subtract, multiply and divide. Feed Momo a banana for every right answer!</p>
-      <div class="chips"><span class="chip">➕ Add</span><span class="chip">➖ Subtract</span><span class="chip">✖️ Multiply</span><span class="chip">➗ Divide</span></div>
-      <span class="play">Play ▶</span>
-    </a>
-
-    <a class="game cat" href="science-cat.html">
-      <svg viewBox="0 0 170 190" aria-hidden="true">
-        <path d="M118 160 C 160 160, 168 120, 150 96 C 142 86, 132 92, 140 102 C 152 118, 146 146, 112 150" fill="#f59f00" stroke="#2d2340" stroke-width="3"/>
-        <ellipse cx="85" cy="140" rx="45" ry="42" fill="#ffa94d" stroke="#2d2340" stroke-width="3"/>
-        <ellipse cx="85" cy="148" rx="26" ry="28" fill="#fff4e6"/>
-        <ellipse cx="66" cy="178" rx="14" ry="9" fill="#fff4e6" stroke="#2d2340" stroke-width="3"/>
-        <ellipse cx="104" cy="178" rx="14" ry="9" fill="#fff4e6" stroke="#2d2340" stroke-width="3"/>
-        <path d="M40 62 L46 18 L78 44 Z" fill="#ffa94d" stroke="#2d2340" stroke-width="3" stroke-linejoin="round"/><path d="M48 52 L50 30 L66 44 Z" fill="#ffc9c9"/>
-        <path d="M130 62 L124 18 L92 44 Z" fill="#ffa94d" stroke="#2d2340" stroke-width="3" stroke-linejoin="round"/><path d="M122 52 L120 30 L104 44 Z" fill="#ffc9c9"/>
-        <ellipse cx="85" cy="78" rx="50" ry="42" fill="#ffa94d" stroke="#2d2340" stroke-width="3"/>
-        <ellipse cx="85" cy="96" rx="24" ry="17" fill="#fff4e6"/>
-        <path d="M57 80 q8 -11 16 0 M97 80 q8 -11 16 0" fill="none" stroke="#2d2340" stroke-width="4" stroke-linecap="round"/>
-        <path d="M80 88 h10 l-5 6 z" fill="#f06595" stroke="#2d2340" stroke-width="2"/>
-        <path d="M85 94 q-5 8 -12 4 M85 94 q5 8 12 4" fill="none" stroke="#2d2340" stroke-width="3" stroke-linecap="round"/>
-        <g stroke="#2d2340" stroke-width="2" stroke-linecap="round"><path d="M58 92 L28 86 M58 97 L28 99 M112 92 L142 86 M112 97 L142 99"/></g>
-        <text x="122" y="40" font-size="30">🐟</text>
-      </svg>
-      <h2>Science Cat</h2>
-      <p>A <b>Primary 4 Science</b> quiz with all 7 chapters (Ch 1–4 now 145 questions from the textbook) and a mind map for every chapter. Feed Mochi a fish for every right answer!</p>
-      <div class="chips"><span class="chip">🌱 Plants</span><span class="chip">🔥 Heat</span><span class="chip">💡 Electricity</span><span class="chip">💧 Water</span><span class="chip">🌍 Environment</span><span class="chip">🐸 Life cycles</span><span class="chip">🐪 Adaptations</span></div>
-      <span class="play">Play ▶</span>
-    </a>
-  </div>
-
-  <footer>Have fun learning! 🌟</footer>
+<span><b>Seni &amp; Komputer</b><small>Koko si Kakatua · 273 soal</small></span></a>
+</div></section>
+<section><h2>Past goals</h2><div class="games">
+<a class="game" href="sts-soccer.html" style="--c:#c2255c">
+<svg viewBox="0 0 190 150" aria-hidden="true">
+<rect x="0" y="96" width="190" height="54" rx="10" fill="#7fd36e"/><rect x="60" y="96" width="30" height="54" fill="#6cc75c"/><rect x="120" y="96" width="30" height="54" fill="#6cc75c"/>
+<g transform="translate(118 44)"><rect x="0" y="0" width="64" height="56" fill="rgba(255,255,255,.5)"/><path d="M8 0v56M16 0v56M24 0v56M32 0v56M40 0v56M48 0v56M56 0v56M0 8h64M0 16h64M0 24h64M0 32h64M0 40h64M0 48h64" stroke="#fff" stroke-width="1.5"/><path d="M0 58V0h64v58" fill="none" stroke="#fff" stroke-width="6" stroke-linejoin="round"/></g>
+<g transform="translate(22 18) scale(.62)">
+<rect x="44" y="118" width="14" height="46" rx="7" fill="#c98f63"/><rect x="44" y="146" width="14" height="22" rx="5" fill="#0fb5a3"/><ellipse cx="54" cy="172" rx="13" ry="7" fill="#2a180d"/>
+<rect x="62" y="118" width="14" height="46" rx="7" fill="#e8b48a" transform="rotate(-24 69 118)"/><rect x="62" y="146" width="14" height="22" rx="5" fill="#0fb5a3" transform="rotate(-24 69 118)"/>
+<rect x="30" y="40" width="12" height="38" rx="6" fill="#c98f63" transform="rotate(-20 36 76)"/>
+<rect x="40" y="106" width="44" height="26" rx="9" fill="#2b2157"/><rect x="36" y="64" width="52" height="50" rx="16" fill="#ff5c8a"/>
+<text x="62" y="98" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="22" fill="#fff">10</text>
+<rect x="82" y="40" width="12" height="38" rx="6" fill="#e8b48a" transform="rotate(20 88 76)"/>
+<circle cx="62" cy="40" r="25" fill="#e8b48a"/><path d="M38 38c0-18 12-26 26-26s24 8 23 22c-6-6-14-8-22-6-6 2-14 2-27 10z" fill="#3a2314"/>
+<path d="M67 41q5-7 10 0" fill="none" stroke="#3a2314" stroke-width="3.5" stroke-linecap="round"/><path d="M64 52q9 13 18 0z" fill="#7a2038"/>
+</g>
+<g transform="translate(96 62)"><circle r="11" fill="#fff" stroke="#2b2157" stroke-width="2"/><path d="M0 -5l5 3.5-2 5.5h-6l-2-5.5z" fill="#2b2157"/></g>
+</svg>
+<span><b>STS Soccer Study</b><small>Checklist, 30 Nov – 7 Dec</small></span></a>
+</div></section>
 </main>
 </body>
 </html>
